@@ -49,3 +49,5 @@ No new process, rules or requirements unless I ask for them.
 A starter release is a tag on `main`, `starter-<version>`, with a `CHANGELOG.md` heading of the same
 version. `VERSION` is the plugin's own version, for whatever plugin is built from the starter: starter
 changes leave it alone, so taking a starter release never changes a plugin's version.
+
+No new process, rules or requirements unless I ask for them.
