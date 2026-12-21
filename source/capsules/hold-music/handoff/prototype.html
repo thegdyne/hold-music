@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  RUMINATION LAB SKETCH. A pedal tried out in a browser. Change this file; nothing else is needed.
+
+  IF YOU ARE AN AI AND SOMEONE GAVE YOU THIS FILE:
+  Your job is to turn their idea for an audio effect into a working version of this file, which they open in
+  Chrome and play. Later it is turned into a real plugin (C++), so what is here has to be complete and exact.
+  1. If they haven't said what the pedal does, ask. Ask at most three short questions, then build it.
+  2. The pedal below (drive, delay, reverb) is only an example. Replace its panel, controls, wiring and sound.
+     Put the pedal's name in the title and the nameplate.
+  3. Always reply with the whole file, ready to save as .html and open. Never a fragment, and never "the rest is
+     unchanged". Keep this comment and the six library links in the head exactly as they are.
+  4. Then say in a few lines what you changed and what to listen for.
+  5. Change only what they ask for. Keep every other control, id, range and cc as it was.
+  6. If a red error shows in the bar at the top of the page, ask them to paste it, and fix that.
+  7. When they say it is finished, fill in NOTES at the end of the file.
+
+  Rules for whoever edits it, people or AI:
+  - Keep it one file with these sections, in order: PANEL, CONTROLS, WIRING, SOUND, NOTES.
+  - Every control is one line in CONTROLS. Its id never changes once used. Give each a range, a default and a cc.
+    ids are lower_case_with_underscores. The defaults should sound good as soon as the page is opened.
+  - Take each cc from CONTROLLER below, and use each one once.
+  - A choice has 2 to 11 labels. Names are short: they have to fit under a knob.
+  - The panel can be any size: set its width on the panel element. Group controls by what they do, in plates and
+    wells, with the ones used while playing the biggest. Everything shows at once: no tabs, menus or pages.
+  - The controls come from Lab. Don't draw your own knobs, faders or buttons, or restyle these.
+  - All the sound is in SOUND. It can't see the page: it reads controls from c, and shows things with lab.show().
+  - Use the ready-made blocks for reverb, delay, pitch and looping. Write new code only for what is new.
+  - Don't edit, copy in or replace the library files loaded from the web below. Load nothing else from the web.
+  - The page's bar already has a test sound, an audio file, the microphone and MIDI. Don't add your own.
+  - Every section with knobs has a Reset, and one with attenuverters a Reset Mod (Lab.resets). Give them buttons
+    from the second group, 101 up, in panel order. They are part of every pedal, so don't leave them out.
+  - The sketch has no host, so no host tempo. If the pedal should follow it, add a Tempo control and say so in NOTES.
+
+  CONTROLLER. The sketch is played from a MIDI controller that is already set up, and never changes, so a
+  control's cc decides which knob, fader or button under the hands moves it. The last digit is the position, 1 to 8
+  from the left.
+                        first group     second group
+    encoders (knobs)    21 to 28        41 to 48
+    faders              51 to 58        71 to 78        and the one big fader: 59
+    buttons             81 to 87        101 to 107
+    encoder pushes      111 to 118      91 to 98
+  - Use the first group for what is played, then the second. Go in the panel's order, left to right then down, with
+    no gaps: five knobs are 21, 22, 23, 24, 25.
+  - Lab.knob takes an encoder, Lab.fader a fader, Lab.button and Lab.choice a button. The big fader suits the main mix.
+  - A button that belongs to a knob can be that encoder's push: the same last digit (knob 23, push 113).
+  - Use no other numbers. 99 is the plugin's FINE button. If these run out, leave cc out of the least important ones.
+  - Once a control has its cc it keeps it. A new control takes the next free one.
+
+  PANEL pieces (CSS classes):
+    panel (set its width), panel-row (side by side), plate (dark metal with screws), well (cut into the wood),
+    display (black glass, brass frame; put a canvas in it), controls (a spaced row), controls faders (for faders), controls big (large buttons),
+    section-label, hairline, nameplate, subbrand.
+
+  CONTROLS fields: id, name, min, max, def, unit ("%", "ms", "Hz", "st", "dB", ""), cc,
+    skew (0.3 gives the low end more travel), labels: [...] for a choice, kind: "toggle" or "trigger" for a button.
+
+  WIRING parts (each gives { el }):
+    Lab.knob(c.x, { colour })   Lab.fader(c.x)   Lab.amount(c.x, { tag: "Q1", tagClass: "q1" })  a small knob, -1 to 1
+    A modulated fader is always Lab.movedFader, so its attenuverter sits to its right and the fader keeps its full height.
+    Lab.resets(c, [{ id, knobs: [ids] }, { id, knobs: [ids], toZero: true }])  a section's Reset buttons, put in its section-label.
+    Every section with knobs has a Reset (its knobs back to def); one with attenuverters also a Reset Mod (them to 0).
+    Each is a control with kind: "trigger", named "Reset" or "Reset Mod". Switches and choices are left alone.
+    Lab.button(c.x)  toggle, trigger, or step through labels    Lab.choice(c.x)  a button for each label
+    Lab.crossfader(element, c.x)    Lab.capacitor({ name, colour }) with show(charge, burst)
+    Lab.lorenz(canvas) returns draw(x, z, stir)    Lab.reading(name, colour) with show(-1 to 1)
+    Lab.meter(element, 2) returns hit([left, right])
+    A knob or fader also has ghost(0 to 1), which shows where modulation has moved it.
+    Lab.moved(c.x, c.x_mod, { tag: "S1", tagClass: "q1", live })  a knob with its attenuverter beside it; show(0 to 1)
+                  puts a dot where modulation took it, and a line from where it is set. live() false hides them.
+    Lab.movedFader(c.x, c.x_mod, { tag, tagClass, colour, live })  the same for a fader. Use these for anything modulated.
+    Lab.waveBox(ctx, { x, y, w, h }, { wave, begin, size, head, on })  a buffer's peaks on a canvas, with the loop box
+
+  SOUND blocks, made once in setup(lab, rate). Each run() takes and gives { left, right }, n samples long:
+    lab.reverb()  set({ size 0.5-2, decay 0.5-2, preDelayMs, brightness 0-1, shimmer 0-1, freeze,
+                  type 0 Pedal 1 Room 2 Chamber 3 Hall 4 Plate 5 Spring 6 Shimmer })
+    lab.echo()    set({ seconds 0.002-3, feedback 0-0.95, pingPong 0-1, tone 0-1, flutter 0-1, hold })
+    lab.slip()    set({ seconds 0.003-0.5, feedback 0-0.95, semitones, tone 0-1, harmony 0-1, hold,
+                  direction 0 forward 1 both 2 reverse, interval 0 Oct Dn 1 Min 3rd 2 Maj 3rd 3 4th 4 5th 5 Oct Up 6 Detune })
+                  Use them as: const wet = s.echo.set({ seconds: 0.3 }).run(input);
+    lab.lorenz()  const l = s.lorenz.run(speed 0.001-4, stir = 0); then l.q[0] to l.q[3] are -1 to 1, and l.x, l.z draw it
+    lab.looper()  const loop = s.looper.run(input, { record, clear, heads: [four of { position, size -1 to 1 (minus is
+                  backwards), semitones, level 0-1, loop, trigger, pan -1 to 1 }] }, capacitors);
+                  record on starts, off sets the loop, on again overdubs. Gives left, right, state (0 empty, 1 recording,
+                  2 playing, 3 overdubbing), seconds, at[4] (0 to 1), on[4], wave (280 peaks)
+    lab.capacitors()  const caps = s.caps.run(s.lorenz, { fire: [four], reset, mix }); pass s.caps to looper.run.
+                  Gives charge[4], burst[4], stir (for lorenz.run), thrown[4] of { position, size, semitones, pan } to add to the heads
+
+    lab.freeze({ seconds: 4, stereo: false })  always recording the last seconds; frozen, loops a part of them.
+                  const f = s.freeze.run(input, { on, position 0-1 (0 oldest), length seconds, semitones },
+                  { position, octaves, semitones } of modulation, added on). Gives left, right (the loop only, silent
+                  when not frozen), on, where modulation took position, length and semitones, and begin, size, head
+                  and wave (200 peaks) for Lab.waveBox. Moving it never bends the pitch; joins are 20 ms.
+    lab.sloths(seed)  three slow chaotic double scrolls: const m = s.sloths.run(speed 0.1-5); m.x[k], m.y[k], m.z[k]
+                  are -1 to 1 for k 0 to 2; s.sloths.kick() throws them to the other side. For modulating many
+                  controls, give each kind of control all three in a different order and from a different side.
+    lab.breakup() set({ ms }) what a PT2399 does to a delay ms long: clean up to 1200 ms, then rougher and noisier.
+
+  In process(), n is always 128. Keep anything that lasts between calls in the object setup() returns.
+  Don't make arrays or objects per sample. Each block's output is reused, so copy it if you need it later.
+-->
+<head>
+<meta charset="UTF-8">
+<title>Hold Music</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@5e0f50c5419175be54c1c9a1118f14c6287481b3/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@5e0f50c5419175be54c1c9a1118f14c6287481b3/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@5e0f50c5419175be54c1c9a1118f14c6287481b3/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@5e0f50c5419175be54c1c9a1118f14c6287481b3/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@5e0f50c5419175be54c1c9a1118f14c6287481b3/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@5e0f50c5419175be54c1c9a1118f14c6287481b3/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+</head>
+<body>
+
+<!-- ===== PANEL ===== -->
+<div class="panel" id="panel" style="width: 1240px;">
+  <div class="panel-header">
+    <div class="subbrand">Rumination Lab</div>
+    <div class="nameplate">Hold Music</div>
+    <div><div id="meter" style="width:120px;"></div></div>
+  </div>
+
+  <div class="display" style="height: 230px;"><canvas id="screen" width="2400" height="440"></canvas></div>
+
+  <div class="panel-row">
+    <div class="plate" style="flex: 1.6;">
+      <div class="section-label" id="bufLabel"><span>Buffer</span></div>
+      <div class="controls" id="bufRow"></div>
+      <div class="controls big" id="freezeButton"></div>
+    </div>
+    <div class="well" style="flex: 1;">
+      <div class="section-label" id="clockLabel"><span>Clock</span></div>
+      <div class="controls" id="clockRow"></div>
+      <div class="controls" id="clockButtons"></div>
+    </div>
+  </div>
+
+  <div class="panel-row">
+    <div class="plate" style="flex: 1.7;">
+      <div class="section-label" id="zoneLabel"><span>Zones</span></div>
+      <div class="controls" id="zoneKnobs"></div>
+      <div class="controls" id="zoneButtons"></div>
+      <div class="controls faders" id="zoneFaders" style="height: 170px;"></div>
+    </div>
+    <div class="well" style="flex: 0.6;">
+      <div class="section-label" id="outLabel"><span>Output</span></div>
+      <div class="controls faders" id="outRow" style="height: 250px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONTROLS ===== -->
+<script>
+const c = Lab.controls([
+  // Buffer
+  { id: "position",      name: "Position", min: 0,    max: 1,     def: 0.967, unit: "%",  cc: 21 },
+  { id: "size",          name: "Size",     min: 0.04, max: 30,    def: 1,     unit: "s",  cc: 22, skew: 0.3 },
+  { id: "pitch",         name: "Pitch",    min: -24,  max: 24,    def: 0,     unit: "st", cc: 23 },
+  { id: "drift_rate",    name: "Drift",    min: 0.02, max: 2,     def: 0.15,  unit: "",   cc: 24, skew: 0.4 },
+  { id: "freeze",        name: "Freeze",   kind: "toggle", def: 0, cc: 81 },
+  { id: "position_mod",  name: "Position Mod", min: -1, max: 1,   def: 0,     unit: "%",  cc: 43 },
+  { id: "size_mod",      name: "Size Mod", min: -1,   max: 1,     def: 0,     unit: "%",  cc: 44 },
+
+  // Clock
+  { id: "tempo",         name: "Tempo",    min: 40,   max: 200,   def: 120,   unit: "",   cc: 25 },
+  { id: "division",      name: "Division", labels: ["1/16", "1/8", "1/4", "1/2", "1 Bar", "2 Bar", "4 Bar"], def: 2, cc: 115 },
+  { id: "clock_mode",    name: "Clock",    labels: ["Internal", "Host"], def: 0, cc: 107 },
+  { id: "pulse",         name: "Pulse",    kind: "toggle", def: 0, cc: 82 },
+  { id: "pulse_pattern", name: "Pattern",  labels: ["1:1", "1:3", "2:2", "1:7", "4:4"], def: 1, cc: 106 },
+  { id: "quantise",      name: "Quantise", kind: "toggle", def: 1, cc: 83 },
+
+  // Zones
+  { id: "split_low",     name: "Low/Mid",  min: 100,  max: 1000,  def: 250,   unit: "Hz", cc: 26, skew: 0.3 },
+  { id: "split_high",    name: "Mid/High", min: 1000, max: 12000, def: 3000,  unit: "Hz", cc: 27, skew: 0.3 },
+  { id: "tilt",          name: "Tilt",     min: -12,  max: 12,    def: 0,     unit: "dB", cc: 28 },
+  { id: "threshold",     name: "Threshold",min: -96,  max: 24,    def: -96,   unit: "dB", cc: 41 },
+  { id: "zones",         name: "Zones",    kind: "toggle", def: 0, cc: 84 },
+  { id: "freeze_low",    name: "Low",      kind: "toggle", def: 0, cc: 85 },
+  { id: "freeze_mid",    name: "Mid",      kind: "toggle", def: 0, cc: 86 },
+  { id: "freeze_high",   name: "High",     kind: "toggle", def: 0, cc: 87 },
+  { id: "level_low",     name: "Low",      min: -60,  max: 6,     def: 0,     unit: "dB", cc: 51 },
+  { id: "level_mid",     name: "Mid",      min: -60,  max: 6,     def: 0,     unit: "dB", cc: 52 },
+  { id: "level_high",    name: "High",     min: -60,  max: 6,     def: 0,     unit: "dB", cc: 53 },
+
+  // Output
+  { id: "trim",          name: "Trim",     min: -24,  max: 12,    def: 0,     unit: "dB", cc: 42 },
+  { id: "mix",           name: "Mix",      min: 0,    max: 1,     def: 1,     unit: "%",  cc: 59 },
+
+  // Resets, in panel order
+  { id: "buffer_reset",     name: "Reset",     kind: "trigger", cc: 101 },
+  { id: "buffer_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102 },
+  { id: "clock_reset",      name: "Reset",     kind: "trigger", cc: 103 },
+  { id: "zones_reset",      name: "Reset",     kind: "trigger", cc: 104 },
+  { id: "output_reset",     name: "Reset",     kind: "trigger", cc: 105 }
+]);
+</script>
+
+<!-- ===== WIRING ===== -->
+<script>
+const put = (id, part) => { document.getElementById(id).appendChild(part.el); return part; };
+const cream = "var(--cream)", amber = "var(--amber)", cyan = "var(--cyan)", coral = "var(--coral)";
+const toZero = control => () => control.setScaledValue(0);
+
+// Whole semitones, seconds below one as ms, and the tempo as BPM.
+c.pitch.text = () => { const n = Math.round(c.pitch.getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
+c.size.text = () => { const v = c.size.getScaledValue(); return v < 1 ? Math.round(v * 1000) + " ms" : v.toFixed(v < 10 ? 2 : 1) + " s"; };
+c.tempo.text = () => Math.round(c.tempo.getScaledValue()) + " BPM";
+
+// Position and Size, each with its attenuverter: Drift's x moves Position, its y moves Size.
+const posKnob = put("bufRow", Lab.moved(c.position, c.position_mod, { tag: "DX", tagClass: "q1", colour: cream, mark: "#e8765c", byReset: toZero(c.position_mod) }));
+const sizeKnob = put("bufRow", Lab.moved(c.size, c.size_mod, { tag: "DY", tagClass: "q2", colour: cream, mark: "#e8765c", byReset: toZero(c.size_mod) }));
+put("bufRow", Lab.knob(c.pitch, { colour: cream }));
+put("bufRow", Lab.knob(c.drift_rate, { colour: coral }));
+put("freezeButton", Lab.button(c.freeze));
+
+// Tempo, with Division under it as its push.
+const tempoCol = document.createElement("div");
+tempoCol.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px;";
+tempoCol.append(Lab.knob(c.tempo, { colour: amber }).el, Lab.button(c.division).el);
+put("clockRow", { el: tempoCol });
+put("clockRow", Lab.button(c.clock_mode));
+put("clockButtons", Lab.button(c.pulse));
+put("clockButtons", Lab.button(c.pulse_pattern));
+put("clockButtons", Lab.button(c.quantise));
+
+put("zoneKnobs", Lab.knob(c.split_low, { colour: cyan }));
+put("zoneKnobs", Lab.knob(c.split_high, { colour: cyan }));
+put("zoneKnobs", Lab.knob(c.tilt, { colour: cyan }));
+put("zoneKnobs", Lab.knob(c.threshold, { colour: cyan }));
+put("zoneButtons", Lab.button(c.zones));
+put("zoneButtons", Lab.button(c.freeze_low));
+put("zoneButtons", Lab.button(c.freeze_mid));
+put("zoneButtons", Lab.button(c.freeze_high));
+put("zoneFaders", Lab.fader(c.level_low));
+put("zoneFaders", Lab.fader(c.level_mid));
+put("zoneFaders", Lab.fader(c.level_high));
+
+put("outRow", Lab.knob(c.trim, { colour: cream }));
+put("outRow", Lab.fader(c.mix));
+
+// Every section with knobs has a Reset; the Buffer, with its attenuverters, also a Reset Mod.
+put("bufLabel", Lab.resets(c, [{ id: "buffer_reset", knobs: ["position", "size", "pitch", "drift_rate"] }, { id: "buffer_mod_reset", knobs: ["position_mod", "size_mod"], toZero: true }]));
+put("clockLabel", Lab.resets(c, [{ id: "clock_reset", knobs: ["tempo"] }]));
+put("zoneLabel", Lab.resets(c, [{ id: "zones_reset", knobs: ["split_low", "split_high", "tilt", "threshold", "level_low", "level_mid", "level_high"] }]));
+put("outLabel", Lab.resets(c, [{ id: "output_reset", knobs: ["trim", "mix"] }]));
+
+const hitMeter = Lab.meter(document.getElementById("meter"), 2);
+const canvas = document.getElementById("screen"), ctx = canvas.getContext("2d");
+const ink = a => `rgba(235, 220, 180, ${a})`;
+const zoneInk = ["#66d9cf", "#f4b848", "#e8765c"];
+const trail = [];
+const unitAt = (v, min, max, skew = 1) => Math.pow(Math.max(0, Math.min(1, (v - min) / (max - min))), skew);
+
+// Top: the 30 seconds, newest on the right, with the loop box. Bottom: what the zones are doing.
+function draw(t) {
+  const W = canvas.width, H = canvas.height, left = 30, wide = 1960;
+  ctx.fillStyle = "#12120e";
+  ctx.fillRect(0, 0, W, H);
+  ctx.font = "600 22px ui-monospace, SFMono-Regular, Menlo, monospace";
+
+  // State and clock
+  ctx.fillStyle = t.on ? "#ff8f5a" : ink(0.7);
+  ctx.fillText(t.on ? (t.pulsed ? "HELD BY PULSE" : "FROZEN") : "LIVE", left, 28);
+  ctx.fillStyle = `rgba(244, 184, 72, ${0.2 + 0.8 * t.beat})`;
+  ctx.beginPath(); ctx.arc(left + 300, 20, 9, 0, 7); ctx.fill();
+  ctx.fillStyle = ink(0.6);
+  ctx.fillText(t.bpm + " BPM  " + t.div + (t.host ? "  HOST" : "") + (t.pulse ? "  PULSE " + t.pattern : ""), left + 330, 28);
+  ctx.textAlign = "right";
+  ctx.fillText(t.on ? "" : "NOW", left + wide, 28);
+  ctx.textAlign = "left";
+
+  // The buffer
+  Lab.waveBox(ctx, { x: left, y: 52, w: wide, h: 140 }, { wave: t.wave, begin: t.begin, size: t.size, head: t.head, on: t.on });
+
+  // The drift, top right
+  const cx = 2200, cy = 120, r = 80, moving = t.posMod !== 0 || t.sizeMod !== 0;
+  ctx.fillStyle = ink(moving ? 0.6 : 0.25);
+  ctx.fillText("DRIFT", 2040, 28);
+  const x = cx + t.dx * r, y = cy - t.dy * r, last = trail[trail.length - 1];
+  if (!last || Math.hypot(x - last[0], y - last[1]) > 2) trail.push([x, y]);
+  if (trail.length > 200) trail.shift();
+  ctx.strokeStyle = ctx.fillStyle = "#e8765c";
+  ctx.lineWidth = 3;
+  ctx.globalAlpha = moving ? 0.5 : 0.15;
+  ctx.beginPath();
+  for (const [px, py] of trail) ctx.lineTo(px, py);
+  ctx.stroke();
+  ctx.globalAlpha = moving ? 1 : 0.3;
+  ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // The zones
+  const sTop = 230, sTall = 190, sLeft = left, sWide = W - 60;
+  ctx.fillStyle = ink(0.15);
+  ctx.fillRect(sLeft, sTop - 8, sWide, 1);
+  if (!t.zones) {
+    ctx.fillStyle = ink(0.45);
+    ctx.fillText("ZONES OFF: NO FFT, NO ADDED LATENCY", sLeft, sTop + 30);
+    return;
+  }
+  const edges = [0, t.splitLowX, t.splitHighX, 1];
+  for (let z = 0; z < 3; z++) {
+    if (!t.held[z]) continue;
+    ctx.fillStyle = zoneInk[z];
+    ctx.globalAlpha = 0.12;
+    ctx.fillRect(sLeft + edges[z] * sWide, sTop, (edges[z + 1] - edges[z]) * sWide, sTall);
+    ctx.globalAlpha = 1;
+  }
+  const n = t.spec.length, step = sWide / n;
+  for (let i = 0; i < n; i++) {
+    const at = i / (n - 1), z = at < t.splitLowX ? 0 : at < t.splitHighX ? 1 : 2;
+    const h = Math.max(1, Math.min(1, (t.spec[i] + 90) / 96) * sTall);
+    ctx.fillStyle = zoneInk[z];
+    ctx.globalAlpha = t.held[z] ? 0.9 : 0.45;
+    ctx.fillRect(sLeft + i * step, sTop + sTall - h, Math.max(1, step - 3), h);
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = ink(0.5);
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 6]);
+  for (const sx of [t.splitLowX, t.splitHighX]) {
+    ctx.beginPath(); ctx.moveTo(sLeft + sx * sWide, sTop); ctx.lineTo(sLeft + sx * sWide, sTop + sTall); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle = ink(0.7);
+  ["LOW", "MID", "HIGH"].forEach((name, z) => ctx.fillText(name + (t.held[z] ? " HELD" : ""), sLeft + edges[z] * sWide + 10, sTop + 26));
+}
+draw({ on: 0, pulsed: 0, bpm: 120, div: "1/4", host: 0, pulse: 0, pattern: "1:3", beat: 0, begin: 29 / 30, size: 1 / 30, head: 0,
+  wave: new Float32Array(200), posMod: 0, sizeMod: 0, dx: 0, dy: 0, zones: 0, splitLowX: 0.4, splitHighX: 0.7, held: [0, 0, 0], spec: new Float32Array(64) });
+
+Lab.fit(document.getElementById("panel"), 40, 100);
+
+Lab.sketch(c, (shown, peak) => {
+  hitMeter(peak.out);
+  const t = shown.tel;
+  if (!t) return;
+  posKnob.show(t.position);
+  sizeKnob.show(unitAt(t.length, 0.04, 30, 0.3));
+  draw(t);
+});
+</script>
+
+<!-- ===== SOUND ===== -->
+<script type="text/sound" id="sound">
+const DISP = 64;
+const DIV_BEATS = [0.25, 0.5, 1, 2, 4, 8, 16];
+const DIV_NAMES = ["1/16", "1/8", "1/4", "1/2", "1 BAR", "2 BAR", "4 BAR"];
+const PATTERNS = [[1, 1], [1, 3], [2, 2], [1, 7], [4, 4]];
+const PATTERN_NAMES = ["1:1", "1:3", "2:2", "1:7", "4:4"];
+
+function setup(lab, rate) {
+  const N = 2048; // The FFT size: 512, 1024, 2048 or 4096
+  const HOP = N / 4;
+  const HALF = (N >> 1) + 1;
+
+  // Hann window (COLA at 75% overlap with HOP = N/4)
+  const win = new Float32Array(N);
+  for (let i = 0; i < N; i++) win[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / N));
+  const olaScale = 1 / 1.5;
+
+  // Precompute bit-reversal table for radix-2 FFT
+  const bitrev = new Uint16Array(N);
+  const logN = Math.round(Math.log2(N));
+  for (let i = 0; i < N; i++) {
+    let x = i, r = 0;
+    for (let b = 0; b < logN; b++) { r = (r << 1) | (x & 1); x >>= 1; }
+    bitrev[i] = r;
+  }
+
+  // Precompute twiddle factors
+  const cosTab = new Float32Array(N >> 1), sinTab = new Float32Array(N >> 1);
+  for (let i = 0; i < (N >> 1); i++) {
+    const a = (-2 * Math.PI * i) / N;
+    cosTab[i] = Math.cos(a);
+    sinTab[i] = Math.sin(a);
+  }
+
+  const makeCh = () => ({
+    inRing: new Float32Array(N), outRing: new Float32Array(N),
+    re: new Float32Array(N), im: new Float32Array(N), mag: new Float32Array(HALF),
+    prevRe: new Float32Array(HALF), prevIm: new Float32Array(HALF),
+    gateGain: new Float32Array(HALF).fill(1),
+    freezeMag: new Float32Array(HALF), freezePhase: new Float32Array(HALF),
+    dryDelay: new Float32Array(N)
+  });
+
+  const dispMap = new Uint16Array(DISP);
+  for (let i = 0; i < DISP; i++) dispMap[i] = Math.max(1, Math.min(HALF - 1, Math.round(Math.pow(HALF - 1, i / (DISP - 1)))));
+
+  return {
+    lab, rate, N, HOP, HALF, win, olaScale, bitrev, cosTab, sinTab,
+    hops: (HOP / 128) * (48000 / rate),
+    ch: [makeCh(), makeCh()],
+
+    // The library's Freeze, at 30 seconds in stereo. It gives the loop only; the input is faded out under it
+    // over the same 15 ms as the loop fades in.
+    freeze: lab.freeze({ seconds: 30, stereo: true }),
+    on: false, under: 0, fadeIn: 1 - Math.exp(-1 / (0.015 * rate)),
+
+    // Drift: a Rossler attractor
+    rx: 1, ry: 0, rz: 0, dx: 0, dy: 0,
+
+    // Clock
+    tickIn: 0, ticks: 0, beat: 0, pulseHeld: false, pulseWas: false,
+
+    // Zones
+    pos: 0, dryPos: 0, z: 0, mixNow: 1, trimNow: 1, quick: 1 - Math.exp(-1 / (0.02 * rate)),
+    zoneOn: [false, false, false], zoneWas: [false, false, false], zoneAmt: [0, 0, 0], capture: [false, false, false],
+    wLow: new Float32Array(HALF), wMid: new Float32Array(HALF), wHigh: new Float32Array(HALF), lastLow: -1, lastHigh: -1,
+    held: new Uint8Array(HALF), capMask: new Uint8Array(HALF),
+    turnRe: new Float32Array(HALF), turnIm: new Float32Array(HALF), energy: new Float32Array(HALF),
+    planPeak: new Uint16Array(HALF), planTurn: new Float32Array(HALF),
+    freezePeak: new Uint16Array(HALF), freezeTurn: new Float32Array(HALF),
+    freezeDrift: new Float32Array(HALF), freezeStep: new Float32Array(HALF),
+    tiltGain: new Float32Array(HALF).fill(1), lastTilt: 999,
+    dispMap, dispMag: new Float32Array(DISP),
+    seed: 123456789,
+
+    tel: { on: 0, pulsed: 0, bpm: 120, div: "1/4", host: 0, pulse: 0, pattern: "1:3", beat: 0, begin: 0, size: 0, head: 0,
+      wave: new Float32Array(200), position: 0.967, length: 1, posMod: 0, sizeMod: 0, dx: 0, dy: 0,
+      zones: 0, splitLowX: 0, splitHighX: 0, held: [0, 0, 0], spec: new Float32Array(DISP) }
+  };
+}
+
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+
+// ---------- Drift ----------
+
+// Rossler, a = 0.2, b = 0.2, c = 5.7: one smooth loop, no side switching. A midpoint step.
+function rossler(s, h) {
+  const a = 0.2, b = 0.2, cc = 5.7;
+  const x = s.rx + 0.5 * h * (-s.ry - s.rz), y = s.ry + 0.5 * h * (s.rx + a * s.ry), z = s.rz + 0.5 * h * (b + s.rz * (s.rx - cc));
+  s.rx += h * (-y - z); s.ry += h * (x + a * y); s.rz += h * (b + z * (x - cc));
+  if (!(Math.abs(s.rx) < 40 && Math.abs(s.rz) < 60)) { s.rx = 1; s.ry = 0; s.rz = 0; }
+}
+
+// ---------- Spectrum (from Spectral Five) ----------
+
+function fftRadix2(re, im, N, bitrev, cosTab, sinTab, inverse) {
+  for (let i = 0; i < N; i++) {
+    const j = bitrev[i];
+    if (j > i) {
+      let tr = re[i]; re[i] = re[j]; re[j] = tr;
+      let ti = im[i]; im[i] = im[j]; im[j] = ti;
+    }
+  }
+  const sign = inverse ? -1 : 1;
+  for (let size = 2; size <= N; size <<= 1) {
+    const half = size >> 1, step = N / size;
+    for (let start = 0; start < N; start += size) {
+      for (let k = 0; k < half; k++) {
+        const idx = k * step, wr = cosTab[idx], wi = sign * sinTab[idx];
+        const a = start + k, b = a + half;
+        const tr = wr * re[b] - wi * im[b];
+        const ti = wr * im[b] + wi * re[b];
+        re[b] = re[a] - tr; im[b] = im[a] - ti;
+        re[a] += tr; im[a] += ti;
+      }
+    }
+  }
+  if (inverse) {
+    const invN = 1 / N;
+    for (let i = 0; i < N; i++) { re[i] *= invN; im[i] *= invN; }
+  }
+}
+
+function nextRand(s) {
+  let x = s.seed;
+  x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+  s.seed = x >>> 0;
+  return (s.seed / 4294967296) * 2 - 1;
+}
+
+// Blends two angles as directions, so a wrap at +/-180 degrees can't flip the result
+function blendPhase(live, held, blend) {
+  return Math.atan2(Math.sin(live) * (1 - blend) + Math.sin(held) * blend, Math.cos(live) * (1 - blend) + Math.cos(held) * blend);
+}
+
+// How far each bin's phase really turns per hop, averaged over the last few hops: its true pitch.
+function trackPitch(s, chObj, isLeft) {
+  const { HALF, turnRe, turnIm } = s;
+  const { re, im, prevRe, prevIm } = chObj;
+  const keep = isLeft ? 0.75 : 1;
+  for (let k = 0; k < HALF; k++) {
+    turnRe[k] = turnRe[k] * keep + re[k] * prevRe[k] + im[k] * prevIm[k];
+    turnIm[k] = turnIm[k] * keep + im[k] * prevRe[k] - re[k] * prevIm[k];
+    prevRe[k] = re[k]; prevIm[k] = im[k];
+  }
+}
+
+// Spectral Five's planFreeze, into planTurn and planPeak, so a zone frozen later doesn't change one already held.
+function planFreeze(s) {
+  const { N, HOP, HALF, turnRe, turnIm, energy, planPeak, planTurn } = s;
+  for (let k = 0; k < HALF; k++) {
+    energy[k] = Math.hypot(turnRe[k], turnIm[k]);
+    planTurn[k] = energy[k] > 0 ? Math.atan2(turnIm[k], turnRe[k]) : (2 * Math.PI * HOP * k) / N;
+    planPeak[k] = k;
+  }
+  let last = -1;
+  for (let k = 1; k < HALF - 1; k++) {
+    const e = energy[k];
+    const peak = e > energy[k - 1] && e >= energy[k + 1] && (k < 2 || e > energy[k - 2]) && (k + 2 >= HALF || e >= energy[k + 2]);
+    if (!peak) continue;
+    let split = last + 1;
+    if (last >= 0) {
+      for (let j = last + 1; j < k; j++) if (energy[j] < energy[split]) split = j;
+      for (let j = last + 1; j < split; j++) planPeak[j] = last;
+    }
+    for (let j = split; j < k; j++) planPeak[j] = k;
+    last = k;
+  }
+  if (last >= 0) for (let j = last + 1; j < HALF; j++) planPeak[j] = last;
+}
+
+function stepFreeze(s) {
+  const { N, HOP, HALF, freezePeak, freezeTurn, freezeDrift, freezeStep, held } = s;
+  const radPerCent = (2 * Math.PI * HOP / N) * (Math.LN2 / 1200);
+  for (let k = 0; k < HALF; k++) {
+    if (held[k] && freezePeak[k] === k) freezeDrift[k] += nextRand(s) * 0.3 * Math.sqrt(s.hops) - freezeDrift[k] * 0.004 * s.hops;
+  }
+  for (let k = 0; k < HALF; k++) {
+    const pk = freezePeak[k];
+    freezeStep[k] = freezeTurn[pk] + freezeDrift[pk] * pk * radPerCent;
+  }
+}
+
+function updateTilt(s, slope) {
+  if (slope === s.lastTilt) return;
+  s.lastTilt = slope;
+  const binHz = s.rate / s.N;
+  for (let k = 0; k < s.HALF; k++) {
+    const oct = Math.log2(Math.max(20, k * binHz) / 1000);
+    s.tiltGain[k] = Math.pow(10, clamp(slope * oct, -24, 24) / 20);
+  }
+}
+
+// How much of each bin belongs to each zone, crossfading over half an octave at each split.
+function updateZones(s, low, high) {
+  if (low === s.lastLow && high === s.lastHigh) return;
+  s.lastLow = low; s.lastHigh = high;
+  const binHz = s.rate / s.N;
+  const smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
+  for (let k = 0; k < s.HALF; k++) {
+    const f = Math.max(1, k * binHz);
+    const t1 = smooth(Math.log2(f / low) / 0.5 + 0.5), t2 = smooth(Math.log2(f / high) / 0.5 + 0.5);
+    s.wHigh[k] = t2; s.wMid[k] = (1 - t2) * t1; s.wLow[k] = (1 - t2) * (1 - t1);
+  }
+}
+
+// Once per hop on the left, before either side: which bins to capture now, and which are free again.
+function planZones(s) {
+  const { HALF, wLow, wMid, wHigh, held, capMask } = s;
+  const w = [wLow, wMid, wHigh];
+  let any = false;
+  for (let z = 0; z < 3; z++) {
+    s.capture[z] = s.zoneOn[z] && !s.zoneWas[z];
+    any = any || s.capture[z];
+    s.zoneWas[z] = s.zoneOn[z];
+    s.zoneAmt[z] += ((s.zoneOn[z] ? 1 : 0) - s.zoneAmt[z]) * 0.5;
+    if (s.zoneAmt[z] < 1e-3 && !s.zoneOn[z]) s.zoneAmt[z] = 0;
+  }
+  if (any) planFreeze(s);
+  for (let k = 0; k < HALF; k++) {
+    let cap = 0, used = 0;
+    for (let z = 0; z < 3; z++) {
+      if (w[z][k] <= 0) continue;
+      if (s.capture[z] && !held[k]) cap = 1;
+      if (s.zoneOn[z] || s.zoneAmt[z] > 0) used = 1;
+    }
+    capMask[k] = cap;
+    if (cap) { held[k] = 1; s.freezeDrift[k] = 0; }
+    else if (!used) held[k] = 0;
+  }
+  if (any) {
+    for (let k = 0; k < HALF; k++) {
+      if (!capMask[k]) continue;
+      const pk = s.planPeak[k];
+      s.freezePeak[k] = capMask[pk] ? pk : k;
+      s.freezeTurn[k] = s.planTurn[k];
+    }
+  }
+  stepFreeze(s);
+}
+
+function processSpectralFrame(s, c, chObj, isLeft) {
+  const { N, HALF, win, bitrev, cosTab, sinTab, pos, wLow, wMid, wHigh, held, capMask } = s;
+  const { inRing, outRing, re, im, mag, gateGain, freezeMag, freezePhase } = chObj;
+
+  for (let i = 0; i < N; i++) { re[i] = inRing[(pos + i) & (N - 1)] * win[i]; im[i] = 0; }
+  fftRadix2(re, im, N, bitrev, cosTab, sinTab, false);
+  trackPitch(s, chObj, isLeft);
+  if (isLeft) planZones(s);
+
+  const normMag = 4 / N;
+  const smoothCoeff = Math.pow(0.05 + 0.92 * 0.35, s.hops);
+  const gateOn = c.threshold > -95.5;
+  const gL = Math.pow(10, c.level_low / 20), gM = Math.pow(10, c.level_mid / 20), gH = Math.pow(10, c.level_high / 20);
+  const [aL, aM, aH] = s.zoneAmt;
+
+  for (let k = 0; k < HALF; k++) {
+    const m = Math.hypot(re[k], im[k]) * normMag;
+    const p = Math.atan2(im[k], re[k]);
+
+    // Tilt, then the bin gate, as in Spectral Five
+    let curMag = m * s.tiltGain[k], curPhase = p;
+    if (gateOn) {
+      const levelDb = 20 * Math.log10(Math.max(1e-9, curMag));
+      const x = clamp((levelDb - c.threshold) / 6 + 0.5, 0, 1);
+      gateGain[k] += (x * x * (3 - 2 * x) - gateGain[k]) * (1 - smoothCoeff);
+    } else gateGain[k] = 1;
+    curMag *= gateGain[k];
+
+    // Each zone's Locked freeze, on its own bins
+    if (capMask[k]) { freezeMag[k] = curMag; freezePhase[k] = curPhase; }
+    else if (held[k]) {
+      const turned = freezePhase[k] + s.freezeStep[k];
+      freezePhase[k] = turned - 2 * Math.PI * Math.round(turned / (2 * Math.PI));
+    }
+    const f = held[k] ? wLow[k] * aL + wMid[k] * aM + wHigh[k] * aH : 0;
+    if (f > 0) {
+      curMag = curMag * (1 - f) + freezeMag[k] * f;
+      curPhase = blendPhase(curPhase, freezePhase[k], f);
+    }
+
+    curMag *= wLow[k] * gL + wMid[k] * gM + wHigh[k] * gH;
+    mag[k] = curMag;
+    const outM = curMag / normMag;
+    re[k] = outM * Math.cos(curPhase);
+    im[k] = outM * Math.sin(curPhase);
+  }
+
+  for (let k = 1; k < HALF - 1; k++) { re[N - k] = re[k]; im[N - k] = -im[k]; }
+  fftRadix2(re, im, N, bitrev, cosTab, sinTab, true);
+  const scale = s.olaScale;
+  for (let i = 0; i < N; i++) outRing[(pos + i) & (N - 1)] += re[i] * win[i] * scale;
+
+  if (isLeft) for (let i = 0; i < DISP; i++) s.dispMag[i] = 20 * Math.log10(Math.max(1e-5, mag[s.dispMap[i]]));
+}
+
+
+// Leaves anything under 0.9 alone, and never passes 1.
+function ceiling(v) {
+  if (!Number.isFinite(v)) return 0;
+  const a = Math.abs(v);
+  return a <= 0.9 ? v : Math.sign(v) * (0.9 + 0.1 * Math.tanh((a - 0.9) / 0.1));
+}
+
+// ---------- Each block ----------
+
+function process(s, c, input, output, n) {
+  const { N, HOP, rate, tel } = s;
+  const [L, R] = s.ch;
+
+  // The clock, counted in samples. The sketch has no host, so Host uses Tempo too. The library's Freeze takes
+  // its settings once a block, so a tick lands within a block (2.7 ms).
+  const perTick = Math.max(n, Math.round(rate * 60 / c.tempo * DIV_BEATS[Math.round(c.division)]));
+  if (s.tickIn > perTick) s.tickIn = perTick;
+  const pattern = PATTERNS[Math.round(c.pulse_pattern)];
+  const pulseOn = c.pulse >= 0.5, quantise = c.quantise >= 0.5, manual = c.freeze >= 0.5;
+  if (pulseOn && !s.pulseWas) s.ticks = 0;
+  if (!pulseOn) s.pulseHeld = false;
+  s.pulseWas = pulseOn;
+  const zoneWant = [c.freeze_low >= 0.5, c.freeze_mid >= 0.5, c.freeze_high >= 0.5];
+  let ticked = false;
+  s.tickIn -= n;
+  while (s.tickIn <= 0) {
+    s.tickIn += perTick;
+    ticked = true;
+    if (pulseOn) s.pulseHeld = s.ticks % (pattern[0] + pattern[1]) >= pattern[0];
+    s.ticks++;
+  }
+  if (ticked) s.beat = 1;
+  // Pulse only changes on a tick. Quantise makes Freeze and the zone freezes wait for one too.
+  if (ticked || !quantise) {
+    s.on = manual || s.pulseHeld;
+    for (let z = 0; z < 3; z++) s.zoneOn[z] = zoneWant[z];
+  }
+
+  // Drift, once a block. Rate is roughly turns a second. Each attenuverter sets how far and which way:
+  // Position up to half the buffer each way, Size up to two octaves.
+  const pace = c.drift_rate * 5.9 * n / rate, steps = Math.max(1, Math.ceil(pace / 0.02));
+  for (let j = 0; j < steps; j++) rossler(s, pace / steps);
+  s.dx = Math.sin(clamp(s.rx / 11, -1.5, 1.5));
+  s.dy = Math.sin(clamp(s.ry / 11, -1.5, 1.5));
+  const bend = amount => amount * Math.abs(amount);
+
+  // The buffer: always recording, the loop only when frozen.
+  const f = s.freeze.run(input, { on: s.on, position: c.position, length: c.size, semitones: Math.round(c.pitch) },
+    { position: s.dx * bend(c.position_mod) * 0.5, octaves: s.dy * bend(c.size_mod) * 2 });
+
+  // Zones
+  updateTilt(s, c.tilt);
+  updateZones(s, c.split_low, c.split_high);
+  const zonesTo = c.zones >= 0.5 ? 1 : 0, mixTo = c.mix, trimTo = Math.pow(10, c.trim / 20), onTo = s.on ? 1 : 0;
+
+  for (let i = 0; i < n; i++) {
+    const inL = input.left[i], inR = input.right[i];
+    s.under += (onTo - s.under) * s.fadeIn;
+    const bL = inL * (1 - s.under) + f.left[i], bR = inR * (1 - s.under) + f.right[i];
+
+    // The buffer's output through the spectrum, and the dry side delayed to match.
+    const p = s.pos;
+    L.inRing[p] = bL; R.inRing[p] = bR;
+    const zL = L.outRing[p], zR = R.outRing[p];
+    L.outRing[p] = 0; R.outRing[p] = 0;
+    const dL = L.dryDelay[s.dryPos], dR = R.dryDelay[s.dryPos];
+    L.dryDelay[s.dryPos] = inL; R.dryDelay[s.dryPos] = inR;
+    s.dryPos = (s.dryPos + 1) & (N - 1);
+    s.pos = (p + 1) & (N - 1);
+    if (s.pos % HOP === 0) {
+      processSpectralFrame(s, c, L, true);
+      processSpectralFrame(s, c, R, false);
+    }
+
+    s.z += (zonesTo - s.z) * s.quick;
+    s.mixNow += (mixTo - s.mixNow) * s.quick;
+    s.trimNow += (trimTo - s.trimNow) * s.quick;
+    const holdL = bL + (zL - bL) * s.z, holdR = bR + (zR - bR) * s.z;
+    const dryL = inL + (dL - inL) * s.z, dryR = inR + (dR - inR) * s.z;
+    output.left[i] = ceiling((dryL + (holdL - dryL) * s.mixNow) * s.trimNow);
+    output.right[i] = ceiling((dryR + (holdR - dryR) * s.mixNow) * s.trimNow);
+  }
+  s.beat *= 0.8;
+
+  tel.on = f.on ? 1 : 0;
+  tel.pulsed = f.on && s.pulseHeld && !manual ? 1 : 0;
+  tel.bpm = Math.round(c.tempo);
+  tel.div = DIV_NAMES[Math.round(c.division)];
+  tel.host = Math.round(c.clock_mode) === 1 ? 1 : 0;
+  tel.pulse = pulseOn ? 1 : 0;
+  tel.pattern = PATTERN_NAMES[Math.round(c.pulse_pattern)];
+  tel.beat = s.beat;
+  tel.begin = f.begin; tel.size = f.size; tel.head = f.head;
+  tel.wave.set(f.wave);
+  tel.position = f.position; tel.length = f.length;
+  tel.posMod = c.position_mod; tel.sizeMod = c.size_mod;
+  tel.dx = s.dx; tel.dy = s.dy;
+  tel.zones = zonesTo;
+  const top = Math.log(s.HALF - 1), binHz = rate / N;
+  tel.splitLowX = clamp(Math.log(c.split_low / binHz) / top, 0, 1);
+  tel.splitHighX = clamp(Math.log(c.split_high / binHz) / top, 0, 1);
+  for (let z = 0; z < 3; z++) tel.held[z] = s.zoneAmt[z] > 0.5 ? 1 : 0;
+  tel.spec.set(s.dispMag);
+  s.lab.show("tel", tel);
+}
+</script>
+
+<!-- ===== NOTES =====
+  For whoever makes the plugin. Filled in when the sketch is finished.
+  What it is:
+    A 30 second buffer to put in front of anything. Live, it passes the input straight through. Freeze loops a part
+    of what was just played, and three spectral zones can each be held on their own. A clock runs the freezes.
+
+  Signal path, in order:
+    1. rumination::Freeze, prepare (rate, 30.0, 2): always recording, also while frozen. It gives the loop only.
+       The input is faded out under it over the same 15 ms (glideOver (0.015)) as the loop fades in.
+    2. Zones (off by default): the buffer's output through an FFT of 2048 with 75% overlap. Tilt and the bin gate
+       from Spectral Five (pivot 1 kHz, gate smoothing 0.35), then each zone's Locked freeze on its own bins, then
+       each zone's level. The splits crossfade over half an octave. A zone frozen later doesn't change one already
+       held: each bin is captured once, and its peak plan is kept until no zone holds it.
+    3. Mix between the input and the buffer's output, Trim, and a ceiling that leaves anything under 0.9 alone.
+
+  How it is played, and the controls that matter most:
+    - Freeze, Position, Size, Pitch. Mix at 100% with Freeze off is the input, untouched.
+    - The clock ticks once a Division. Pulse lets the input through for its first number of ticks, then holds for
+      its second (1:3 is one live, three held). Quantise makes Freeze and the zone freezes wait for the next tick.
+    - Drift: a Rossler attractor, Rate roughly turns a second. Its x moves Position through the DX attenuverter (up
+      to half the buffer each way), its y moves Size through DY (up to two octaves). Both start at 0. The attenuverter
+      is gentle round the middle (amount times its size), as in Sloth No More.
+
+  What the plugin must do that this sketch can't (host tempo, longer recording, and so on):
+    - Host mode: tick from the host's tempo and beat position, so ticks land on the bar. Tempo is ignored there.
+    - Ticks to the sample: the capsule calls Freeze.set every tickSamples (32), so ticks can land within 32 samples.
+    - Latency: Zones adds 2048 samples. Report it always (dry and buffer sides delayed to match with Zones off too),
+      or only with Zones on. Changing reported latency while playing isn't handled well by every host, so always is
+      the safer choice for a release. Undecided.
+    - Rossler: write it in the capsule as Rossler.h, then retro it into the library next to Lorenz.h after release.
+    - Not saved with a project: Freeze, Pulse, the three zone freezes and the five Reset buttons.
+    - Resets: Buffer (Position, Size, Pitch, Drift) and Buffer Mod (DX, DY to 0), Clock (Tempo), Zones (splits, Tilt,
+      Threshold, levels), Output (Trim, Mix). Switches and choices stay as they are. params::Resets in the plugin.
+    - The spectrum runs all the time here, so switching Zones on has no gap. The plugin can stop it while Zones is off,
+      if CPU matters.
+
+  Wanted in the library (left out of this sketch):
+    - Lock: send the loop back to its start on every tick. Freeze has no call to restart the loop; it needs a
+      restart() that crossfades like a join.
+
+  Anything undecided:
+    - Whether Pulse should follow the Division or have its own lengths.
+    - Latency reporting (above).
+-->
+</body>
+</html>

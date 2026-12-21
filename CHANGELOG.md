@@ -1,34 +1,14 @@
 # Changelog
 
-The starter's releases: each heading is a tag, `starter-<version>`, on the merged `main`.
-`VERSION` is not the starter's version; it belongs to the plugin built from it.
-
-## Unreleased
-
-- Library: `Drive.h`, level into a soft ceiling, 4 times oversampled.
-- Library: `Spectrum.h` and `SpectralNodes.h`, a reusable FFT base with tilt, bin gate and freeze, and
-  `sketch/spectral.html` to start a spectral pedal from.
-- A capsule can have latency (`latencySamples`): the host is told, and bypass is delayed to match.
-- UI: a capsule can supply its own whole page, `ui/index.html`, with images and fonts in any
-  folders. `plugin.js` links its controls to the parameters (`window.plugin.link`), and the same
-  file still opens in a browser as a mock-up. Capsules with only `ui/capsule.js` work as before.
-- UI: right-clicking a control opens the MIDI menu without also moving it.
-- UI: typed values work on a capsule's own page too. Mark the text that shows a value, or a
-  control's name, with `data-value` and double-clicking it opens the typing box (`typing.js`).
-
-## 0.2.0
-
-- Typed values: every knob shows its value in its unit ("340 ms", "1.20 s", "12.0 kHz",
-  "+6.0 dB", a step's name), and a value can be typed into it in those units. Any control can
-  use the typing box (`value-entry.js`); a capsule may describe its controls itself (#2).
-- MIDI: a controller button steps a pedal choice of any number of positions, not just 3.
-- UI: `local-state.js` (`announceLocal`) lets a capsule's own controls redraw after changes
-  made on the page, which JUCE's states don't report to their listeners; `value-entry.js`'s
-  default setter now tells the listeners too, so typed values show.
-- Editor: the window opens at the capsule's design size (`editorWidth`, `editorHeight` in
-  `Capsule.h`), not a fixed 360 x 280.
-
 ## 0.1.0
 
-- Plugin Starter: a pass-through with one parameter (Output Gain), a one-knob WebView UI, MIDI
-  learn and the default CC map, cut from Time Looper 1.0.0.
+First build, from the Hold Music sketch (v4, `source/capsules/hold-music/handoff/prototype.html`).
+
+- **A 30 second buffer, always recording, in stereo.** Live, it passes the input through untouched.
+- **Freeze** loops a part of what was just played, with Position, Size and Pitch. Moving the loop never bends the pitch.
+- **Drift:** a Rossler attractor, moving Position and Size through their attenuverters.
+- **Clock:** Internal or the host's tempo, a Division, Pulse (live ticks then held ticks), and Quantise for the freezes.
+- **Zones:** three spectral zones after the buffer, each frozen on its own, with Tilt, Threshold and a level each. Off by
+  default.
+- **Reset** on every section with knobs, and **Reset Mod** on the Buffer.
+- Latency is always 2048 samples, with or without Zones, so the host never sees it change.
