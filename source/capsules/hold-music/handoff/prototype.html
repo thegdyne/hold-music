@@ -255,6 +255,8 @@ const c = Lab.controls(Lab.withMods([
 
   // Which window the close-up shows: the last one touched. Not on the panel.
   { id: "focus",       name: "Focus",     min: 1,    max: 3,   def: 1 },
+  // What the close-up looks at: the whole window, or right in on its start (Position moving) or its end (Size moving).
+  { id: "edge",        name: "Edge",      labels: ["Window", "Start", "End"], def: 0 },
 
   // Resets, in panel order
   { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101, help: "Puts Window 1's knobs and Level back where they start" },
@@ -265,7 +267,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "w3_mod_reset", name: "Reset Mod", kind: "trigger", cc: 106, help: "Turns Window 3's small modulation knobs to 0, so nothing in it moves" },
   { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 107, help: "Puts Balance back in the middle" },
   { id: "fine",         name: "Fine",      kind: "toggle",  cc: 99 }
-], { except: ["speed", "balance", "focus"] }));
+], { except: ["speed", "balance", "focus", "edge"] }));
 </script>
 
 <!-- ===== WIRING ===== -->
@@ -275,7 +277,7 @@ const put = (id, part) => { document.getElementById(id).appendChild(part.el); re
 const colours = [["var(--amber)", "244, 184, 72"], ["var(--cyan)", "120, 205, 215"], ["var(--coral)", "232, 118, 92"]];
 
 // What the screen last showed: Size says how long its window is in seconds.
-let last = null;
+let last = null, edgeBack = 0;
 const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v < 60 ? v.toFixed(v < 10 ? 2 : 1) + " s"
   : Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
 const BUFFER = 600;   // seconds: Lab's buffer, as long as it goes
@@ -303,7 +305,15 @@ for (const w of [1, 2, 3]) {
     { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
   // The close-up follows the window last touched.
   for (const id of ["position", "size", "pitch", "speed", "grain", "level"])
-    for (const which of [`${id}_${w}`, `${id}_${w}_mod`]) c[which].valueChangedEvent.addListener(() => c.focus.setScaledValue(w));
+    for (const which of [`${id}_${w}`, `${id}_${w}_mod`]) c[which].valueChangedEvent.addListener(() => {
+      c.focus.setScaledValue(w);
+      // Position zooms right in on the window's start, Size on its end, while they move and two seconds after.
+      if (which === `position_${w}` || which === `size_${w}`) {
+        c.edge.setScaledValue(id === "position" ? 1 : 2);
+        clearTimeout(edgeBack);
+        edgeBack = setTimeout(() => c.edge.setScaledValue(0), 2000);
+      } else c.edge.setScaledValue(0);
+    });
 }
 
 put("bufButtons", Lab.button(c.freeze));
@@ -320,7 +330,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v18";
+const SKETCH = "v19";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -372,9 +382,16 @@ function draw(t) {
   const win = t.windows[k];
   Lab.waveBox(ctx, close, { wave: t.zoom, begin: (win.begin - zf) / span, size: win.size / span, head: (win.head - zf) / span,
     on: t.on && win.heard, colour: colours[k][1], bars: true });
+  // Zoomed in on an edge, a bright line marks it.
+  if (t.edge > 0) {
+    const at = ((t.edge === 1 ? win.begin : win.begin + win.size) - zf) / span;
+    ctx.fillStyle = `rgb(${colours[k][1]})`;
+    ctx.fillRect(close.x + at * close.w - 3, close.y - 10, 6, close.h + 20);
+  }
   ctx.restore();
   ctx.fillStyle = `rgb(${colours[k][1]})`;
-  ctx.fillText(`CLOSE-UP: WINDOW ${k + 1}   ${seconds(win.size * BUFFER)} LONG   SPEED ${t.speeds[k].toFixed(2)}x`, left, 262);
+  const looking = ["", "   START (POSITION)", "   END (SIZE)"][t.edge];
+  ctx.fillText(`CLOSE-UP: WINDOW ${k + 1}${looking}   ${seconds(win.size * BUFFER)} LONG   SPEED ${t.speeds[k].toFixed(2)}x`, left, 262);
   ctx.fillStyle = ink(0.4);
   const ago = part => seconds((1 - part) * BUFFER) + " AGO";
   ctx.fillText(ago(t.zoomFrom), left, 546);
@@ -408,7 +425,7 @@ function draw(t) {
 }
 const still = { begin: 0, size: 1, head: 0, heard: false };
 draw({ on: false, headline: "RECORDING", hint: "Play something, then press Freeze.", wave: new Float32Array(800),
-  zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1, wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1, 1, 1], focus: 0,
+  zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1, wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1, 1, 1], focus: 0, edge: 0,
   windows: [still, still, still] });
 
 Lab.fit(document.getElementById("panel"), 40, 100);
@@ -479,11 +496,13 @@ function process(s, c, input, output, n) {
   }
 
   // The pictures, about 30 times a second: what is recorded, and a close-up of the focused window, a quarter of its
-  // length either side.
-  const focus = Math.min(2, Math.max(0, Math.round(c.focus) - 1)), fw = s.windows[focus];
+  // length either side. While Position or Size moves, right in on the edge it moves: up to a second either side of it.
+  const focus = Math.min(2, Math.max(0, Math.round(c.focus) - 1)), fw = s.windows[focus], edge = Math.round(c.edge);
   if (s.block++ % 12 === 0 || !s.picture) {
     const recorded = s.picture ? s.picture.recorded : 0, wholeFrom = Math.max(0, 1 - Math.max(1, recorded) / 600);
-    s.picture = s.buffer.pictures([Math.max(0, fw.begin - 0.25 * fw.size), Math.min(1, fw.begin + 1.25 * fw.size)], [wholeFrom, 1]);
+    const reach = Math.min(1 / 600, Math.max(0.1 / 600, 0.5 * fw.size)), at = edge === 1 ? fw.begin : fw.begin + fw.size;
+    const closeUp = edge === 0 ? [fw.begin - 0.25 * fw.size, fw.begin + 1.25 * fw.size] : [at - reach, at + reach];
+    s.picture = s.buffer.pictures([Math.max(0, closeUp[0]), Math.min(1, closeUp[1])], [wholeFrom, 1]);
   }
   const p = s.picture;
 
@@ -506,6 +525,7 @@ function process(s, c, input, output, n) {
   tel.zoom.set(p.zoom);
   [tel.zoomFrom, tel.zoomTo, tel.wholeFrom, tel.wholeTo, tel.recorded] = [p.from, p.to, p.wholeFrom, p.wholeTo, p.recorded];
   tel.focus = focus;
+  tel.edge = edge;
   tel.speeds = [1, 2, 3].map(i => v["speed_" + i]);
   tel.windows = s.windows.map(w => ({ begin: w.begin, size: w.size, head: w.head, heard: w.heard }));
   [tel.x, tel.y] = [m.x, m.y];
@@ -515,7 +535,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v18 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v19 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, with three windows played in grains: one buffer, always recording up to
     10 minutes, to put in front of anything. Window 1 is the bed (all of it); Windows 2 and 3 are small bits of it,
@@ -535,13 +555,14 @@ function process(s, c, input, output, n) {
       newest sound), Pitch, Speed (-2 to 2), Grain (10 to 500 ms), On, Level. It opens with Window 1 on all of it at full,
       Windows 2 and 3 small and at 0, every Speed at 1, and every attenuverter at 0.
     - The screen: what is recorded, with a box for each window, and a close-up of the window last touched, drawn from
-      the sound itself so the hits can be seen.
+      the sound itself so the hits can be seen. Moving Position zooms right in on the window's start, Size on its end
+      (up to a second either side), back to the whole window two seconds after.
     - The standard modulation, moved by a Rossler at Rate: attenuverters on every window knob and Level, each a
       different phase. The screen shows the Rossler.
 
   What the plugin must do that this sketch can't:
     - No latency.
-    - Not saved with a project: Freeze, Clear, the Resets, Focus, and what is in the buffer.
+    - Not saved with a project: Freeze, Clear, the Resets, Focus, Edge, and what is in the buffer.
     - Grain 3 has no cc: the controller's encoders ran out.
 -->
 </body>
