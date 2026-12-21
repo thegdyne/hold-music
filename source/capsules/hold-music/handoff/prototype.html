@@ -396,7 +396,10 @@ function process(s, c, input, output, n) {
     tel.hint = "Then back to live.";
   } else if (s.on) {
     tel.headline = "LOOPING " + (bars ? lengthWords(kept.beats, kept.seconds) : (f.size * 30).toFixed(f.size * 30 < 10 ? 2 : 1) + " s");
-    tel.hint = "Position reaches back in time, Size sets the length, Pitch the pitch. Freeze again to go back to live.";
+    // With Size at everything recorded, the loop is the whole buffer and Position has nowhere to move it.
+    tel.hint = v.size >= 29.99 || bars && kept.beats === 0
+      ? "Size is at everything recorded, so Position has nowhere to go. Turn Size down, then Position reaches back."
+      : "Position reaches back in time, Size sets the length, Pitch the pitch. Freeze again to go back to live.";
   } else {
     tel.headline = "RECORDING";
     tel.hint = "Play something, then press Freeze to loop what you just played.";
