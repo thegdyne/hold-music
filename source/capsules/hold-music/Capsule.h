@@ -346,7 +346,7 @@ private:
         }
         const auto at = [this] (Moved which) { return targets.value (which); };
         const auto length = s.sizeSync ? inBeats (at (atSize)) : at (atSize);
-        freeze.set ({ frozen, at (atPosition) / 100.0, length, std::round (at (atPitch)), s.snap, s.sensitivity }, {});
+        freeze.set ({ frozen, at (atPosition) / 100.0, length, std::round (at (atPitch)), s.snap, s.sensitivity, false }, {});
         under.to = frozen ? 1.0 : 0.0;
         Zones::Settings zoneSettings;
         zoneSettings.freeze = zoneOn;
