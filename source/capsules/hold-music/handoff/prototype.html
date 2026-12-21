@@ -125,12 +125,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@20ef2a3547a76c1e1a53e918ff0a6b14e48ed816/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@20ef2a3547a76c1e1a53e918ff0a6b14e48ed816/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@20ef2a3547a76c1e1a53e918ff0a6b14e48ed816/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@20ef2a3547a76c1e1a53e918ff0a6b14e48ed816/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@20ef2a3547a76c1e1a53e918ff0a6b14e48ed816/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@20ef2a3547a76c1e1a53e918ff0a6b14e48ed816/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@647db5aca001e54c73c4c3a93f452b6ed6f25006/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@647db5aca001e54c73c4c3a93f452b6ed6f25006/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@647db5aca001e54c73c4c3a93f452b6ed6f25006/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@647db5aca001e54c73c4c3a93f452b6ed6f25006/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@647db5aca001e54c73c4c3a93f452b6ed6f25006/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@647db5aca001e54c73c4c3a93f452b6ed6f25006/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -188,7 +188,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "freeze",        name: "Freeze",   kind: "toggle", def: 0, cc: 81 },
 
   // Clock
-  { id: "tempo",         name: "Tempo",    min: 40,   max: 200,   def: 120,   unit: "",   cc: 25 },
+  { id: "tempo",         name: "Tempo",    min: 40,   max: 200,   def: 90,    unit: "",   cc: 25 },
   { id: "division",      name: "Division", labels: ["1/16", "1/8", "1/4", "1/2", "1 Bar", "2 Bar", "4 Bar"], def: 2, cc: 115 },
   { id: "clock_mode",    name: "Clock",    labels: ["Internal", "Host"], def: 0 },
   { id: "pulse",         name: "Pulse",    kind: "toggle", def: 0, cc: 82 },
@@ -352,7 +352,7 @@ function draw(t) {
   ctx.fillStyle = ink(0.7);
   ["LOW", "MID", "HIGH"].forEach((name, z) => ctx.fillText(name + (t.held[z] ? " HELD" : ""), sLeft + edges[z] * sWide + 10, sTop + 26));
 }
-draw({ on: 0, pulsed: 0, bpm: 120, div: "1/4", host: 0, pulse: 0, pattern: "1:3", beat: 0, begin: 0, size: 1, head: 0,
+draw({ on: 0, pulsed: 0, bpm: 90, div: "1/4", host: 0, pulse: 0, pattern: "1:3", beat: 0, begin: 0, size: 1, head: 0,
   wave: new Float32Array(200), dx: 0, dy: 0, zones: 0, splitLowX: 0.4, splitHighX: 0.7, held: [0, 0, 0], spec: new Float32Array(64) });
 
 Lab.fit(document.getElementById("panel"), 40, 100);
@@ -361,7 +361,7 @@ Lab.fit(document.getElementById("panel"), 40, 100);
 Lab.sketch(c, (shown, peak) => {
   out.hit(peak.out);
   if (shown.tel) draw(shown.tel);
-});
+}, { test: "drums" });
 </script>
 
 <!-- ===== SOUND ===== -->
@@ -440,7 +440,7 @@ function setup(lab, rate) {
     dispMap, dispMag: new Float32Array(DISP),
     seed: 123456789,
 
-    tel: { on: 0, pulsed: 0, bpm: 120, div: "1/4", host: 0, pulse: 0, pattern: "1:3", beat: 0, begin: 0, size: 0, head: 0,
+    tel: { on: 0, pulsed: 0, bpm: 90, div: "1/4", host: 0, pulse: 0, pattern: "1:3", beat: 0, begin: 0, size: 0, head: 0,
       wave: new Float32Array(200), dx: 0, dy: 0, zones: 0, splitLowX: 0, splitHighX: 0, held: [0, 0, 0], spec: new Float32Array(DISP) }
   };
 }

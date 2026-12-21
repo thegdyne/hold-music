@@ -18,7 +18,7 @@ inline constexpr params::FloatParameter pitch { "pitch", "Pitch", -24.0f, 24.0f,
 inline constexpr params::FloatParameter driftRate { "drift_rate", "Drift", 0.0f, 2.0f, 0.0f, 0.4f, "", 1 };
 
 // Clock
-inline constexpr params::FloatParameter tempo { "tempo", "Tempo", 40.0f, 200.0f, 120.0f, 1.0f, "BPM", 1 };
+inline constexpr params::FloatParameter tempo { "tempo", "Tempo", 40.0f, 200.0f, 90.0f, 1.0f, "BPM", 1 };
 
 // Zones
 inline constexpr params::FloatParameter splitLow { "split_low", "Low/Mid", 100.0f, 1000.0f, 250.0f, 0.3f, "Hz", 1 };

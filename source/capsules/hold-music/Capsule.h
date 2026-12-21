@@ -68,7 +68,7 @@ struct Settings
     bool freeze = false;
     Targets targets { modulated };   // the modulated controls as set, and their attenuverters
     double driftRate = 0.0;
-    double tempo = 120.0;
+    double tempo = 90.0;
     int division = 2, pattern = 1;
     bool host = false, pulse = false, quantise = true;
     bool zones = false;

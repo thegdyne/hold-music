@@ -2,7 +2,7 @@
 
 ## 0.1.0
 
-First build, from the Hold Music sketch (v6, `source/capsules/hold-music/handoff/prototype.html`), on the library from
+First build, from the Hold Music sketch (v8, `source/capsules/hold-music/handoff/prototype.html`), on the library from
 open-starter `2c97d74`.
 
 - **The standard input stage:** Input level and Mute, with a meter.
