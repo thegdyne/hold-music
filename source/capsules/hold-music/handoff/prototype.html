@@ -31,7 +31,8 @@
   - Use the ready-made blocks for reverb, delay, pitch and looping. Write new code only for what is new.
   - Don't edit, copy in or replace the library files loaded from the web below. Load nothing else from the web.
   - The page's bar already has a test sound, an audio file, the microphone and MIDI. Don't add your own. For a pedal
-    that catches or follows the beat, Lab.sketch(c, show, { test: "drums" }) makes the test sound a breakbeat.
+    that catches or follows the beat, Lab.sketch(c, show, { test: "drums" }) makes the test sound a breakbeat;
+    { test: ["riff", "drums"] } gives a button for each.
   STANDARD ON EVERY PEDAL. Keep these, whatever the pedal is:
   - Modulation. The control list is wrapped in Lab.withMods(...), which gives every knob and fader an attenuverter
     (<id>_mod, no cc), except Input, Mix and Output and any ids in its except. Lab.knob and Lab.fader draw it
@@ -59,7 +60,9 @@
     no gaps: five knobs are 21, 22, 23, 24, 25.
   - Lab.knob takes an encoder, Lab.fader a fader, Lab.button and Lab.choice a button. The big fader suits the main mix.
   - A button that belongs to a knob can be that encoder's push: the same last digit (knob 23, push 113).
-  - Use no other numbers. 99 is the plugin's FINE button. If these run out, leave cc out of the least important ones.
+  - Use no other numbers. 99 is FINE: keep the template's fine control and its button in the header. While it is
+    held (or Shift), knobs from the controller move 12 times less, as in the plugin. If these run out, leave cc out of
+    the least important ones.
   - Once a control has its cc it keeps it. A new control takes the next free one.
 
   PANEL pieces (CSS classes):
@@ -85,7 +88,8 @@
     A knob or fader also has ghost(0 to 1), which shows where modulation has moved it.
     Lab.moved(c.x, c.y, { tag, tagClass, live }), Lab.movedFader(...)  what Lab.knob and Lab.fader use for an
                   attenuverter; only for one that isn't from withMods.
-    Lab.waveBox(ctx, { x, y, w, h }, { wave, begin, size, head, on })  a buffer's peaks on a canvas, with the loop box
+    Lab.waveBox(ctx, { x, y, w, h }, { wave, begin, size, head, on, colour, bars })  a buffer's peaks on a canvas, with the
+                  loop box. Several loops on one buffer: draw the first, then the others with bars: false and colour "r, g, b"
 
   SOUND blocks, made once in setup(lab, rate). Each run() takes and gives { left, right }, n samples long:
     lab.reverb()  set({ size 0.5-2, decay 0.5-2, preDelayMs (-1 the type's own), brightness 0-1 (0.5 the type's own),
@@ -112,11 +116,14 @@
 
     lab.freeze({ seconds: 4, stereo: false })  always recording the last seconds; frozen, loops a part of them.
                   const f = s.freeze.run(input, { on, position 0-1 (0 oldest), length seconds, semitones, snap (start on
-                  the nearest hit), sensitivity 0-1 (to hits), restart (playhead back to the start) },
+                  the nearest hit), sensitivity 0-1 (to hits), restart (playhead back to the start), fromNewest (Position 0 is the
+                  newest sound, reaching back only as far as the loop can go) },
                   { position, octaves, semitones } of modulation, added on). Gives left, right (the loop only, silent
                   when not frozen), on, where modulation took position, length and semitones, and begin, size, head
-                  and wave (200 peaks) for Lab.waveBox, and hit (a hit was heard this block). Moving it never bends the pitch;
-                  joins are 20 ms.
+                  and wave (200 peaks) for Lab.waveBox, hit (a hit was heard this block), and zoom (200 peaks) from zoomFrom to zoomTo of the
+                  buffer: a close-up around the loop, for a second Lab.waveBox. Moving it never bends the pitch;
+                  joins are 20 ms. clear: true for one block empties it; a loop playing fades out, and it stays unfrozen
+                  until on is false again.
     lab.sloths(seed)  three slow chaotic double scrolls: const m = s.sloths.run(speed 0.1-5); m.x[k], m.y[k], m.z[k]
                   are -1 to 1 for k 0 to 2; s.sloths.kick() throws them to the other side. For modulating many
                   controls, give each kind of control all three in a different order and from a different side.
@@ -128,343 +135,339 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6983b10a4702133309f1947a15bd3415d7110173/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6983b10a4702133309f1947a15bd3415d7110173/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6983b10a4702133309f1947a15bd3415d7110173/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6983b10a4702133309f1947a15bd3415d7110173/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6983b10a4702133309f1947a15bd3415d7110173/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6983b10a4702133309f1947a15bd3415d7110173/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3ef3b438b544b6d56cac2d3dab1b70103340c69e/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3ef3b438b544b6d56cac2d3dab1b70103340c69e/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3ef3b438b544b6d56cac2d3dab1b70103340c69e/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3ef3b438b544b6d56cac2d3dab1b70103340c69e/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3ef3b438b544b6d56cac2d3dab1b70103340c69e/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3ef3b438b544b6d56cac2d3dab1b70103340c69e/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
 <!-- ===== PANEL ===== -->
-<div class="panel" id="panel" style="width: 1100px;">
+<div class="panel" id="panel" style="width: 1240px;">
   <div class="panel-header">
     <div id="input"></div>
     <div class="nameplate">Hold Music</div>
     <div style="gap:28px;"><div class="subbrand">Rumination Lab</div><div id="fineButton"></div><div id="output"></div></div>
   </div>
 
-  <div class="display" style="height: 250px;"><canvas id="screen" width="2160" height="480"></canvas></div>
+  <div class="display" style="height: 250px;"><canvas id="screen" width="2400" height="480"></canvas></div>
 
   <div class="panel-row">
-    <div class="plate" style="flex: 1.5;">
-      <div class="section-label" id="bufLabel"><span>Buffer</span></div>
-      <div class="controls" id="bufRow"></div>
-      <div class="controls big" id="freezeButton"></div>
+    <div class="well" style="flex: 1;">
+      <div class="section-label" id="w1Label"><span>Window 1</span></div>
+      <div class="controls" id="w1Row"></div>
+      <div class="controls" id="w1Buttons"></div>
     </div>
     <div class="well" style="flex: 1;">
-      <div class="section-label" id="timeLabel"><span>Timing</span></div>
-      <div class="controls" id="timeRow"></div>
-      <div class="controls" id="timeButtons"></div>
+      <div class="section-label" id="w2Label"><span>Window 2</span></div>
+      <div class="controls" id="w2Row"></div>
+      <div class="controls" id="w2Buttons"></div>
     </div>
-    <div class="plate" style="flex: 0 0 190px;">
-      <div class="section-label" id="outLabel"><span>Output</span></div>
-      <div class="controls faders" id="outRow" style="height: 230px;"></div>
+    <div class="well" style="flex: 1;">
+      <div class="section-label" id="w3Label"><span>Window 3</span></div>
+      <div class="controls" id="w3Row"></div>
+      <div class="controls" id="w3Buttons"></div>
+    </div>
+  </div>
+
+  <div class="panel-row">
+    <div class="plate" style="flex: 0 0 360px;">
+      <div class="section-label" id="bufLabel"><span>Buffer</span></div>
+      <div class="controls big" id="bufButtons"></div>
+      <div class="controls" id="bufRow"></div>
+    </div>
+    <div class="plate" style="flex: 1;">
+      <div class="section-label" id="mixLabel"><span>Mix</span></div>
+      <div class="controls faders" id="mixRow" style="height: 230px;"></div>
     </div>
   </div>
 </div>
 
 <!-- ===== CONTROLS ===== -->
 <script>
-// Position, Size and Pitch have attenuverters (withMods), moved by one Rossler at the speed of Drift.
+// One 30 s buffer, always recording, and three windows into it. Position, Size, Pitch and each window's level have
+// attenuverters (withMods), all moved by one Rossler at Speed, each a different phase of it.
 const c = Lab.controls(Lab.withMods([
-  { id: "input_level", name: "Input",    min: -24,  max: 12,  def: 0,   unit: "dB", cc: 41 },
-  { id: "input_mute",  name: "Mute",     kind: "toggle", def: 0, cc: 91 },
+  { id: "input_level", name: "Input",     min: -24,  max: 12,  def: 0,    unit: "dB", cc: 41 },
+  { id: "input_mute",  name: "Mute",      kind: "toggle", def: 0, cc: 91 },
+
+  // Window 1: the bed, the whole buffer
+  { id: "position_1",  name: "Position",  min: 0,    max: 1,   def: 0,    unit: "%",  cc: 21 },
+  { id: "size_1",      name: "Size",      min: 0.04, max: 30,  def: 30,   unit: "s",  cc: 22, skew: 0.3 },
+  { id: "pitch_1",     name: "Pitch",     min: -24,  max: 24,  def: 0,    unit: "st", cc: 23 },
+  { id: "on_1",        name: "On",        kind: "toggle", def: 1, cc: 83 },
+
+  // Windows 2 and 3: small bits, brought in on their faders
+  { id: "position_2",  name: "Position",  min: 0,    max: 1,   def: 0.5,  unit: "%",  cc: 24 },
+  { id: "size_2",      name: "Size",      min: 0.04, max: 30,  def: 0.5,  unit: "s",  cc: 25, skew: 0.3 },
+  { id: "pitch_2",     name: "Pitch",     min: -24,  max: 24,  def: 0,    unit: "st", cc: 26 },
+  { id: "on_2",        name: "On",        kind: "toggle", def: 1, cc: 84 },
+  { id: "position_3",  name: "Position",  min: 0,    max: 1,   def: 0.75, unit: "%",  cc: 27 },
+  { id: "size_3",      name: "Size",      min: 0.04, max: 30,  def: 0.25, unit: "s",  cc: 28, skew: 0.3 },
+  { id: "pitch_3",     name: "Pitch",     min: -24,  max: 24,  def: 0,    unit: "st", cc: 42 },
+  { id: "on_3",        name: "On",        kind: "toggle", def: 1, cc: 85 },
 
   // Buffer
-  { id: "position",    name: "Position", min: 0,    max: 1,   def: 0,   unit: "%",  cc: 21 },
-  { id: "size",        name: "Size",     min: 0.04, max: 30,  def: 30,  unit: "s",  cc: 22, skew: 0.3 },
-  { id: "pitch",       name: "Pitch",    min: -24,  max: 24,  def: 0,   unit: "st", cc: 23 },
-  { id: "drift_rate",  name: "Drift",    min: 0,    max: 2,   def: 0,   unit: "",   cc: 24, skew: 0.4 },
-  { id: "freeze",      name: "Freeze",   kind: "toggle", def: 0, cc: 81 },
+  { id: "freeze",      name: "Freeze",    kind: "toggle", def: 0, cc: 81 },
+  { id: "clear",       name: "Clear",     kind: "trigger", cc: 82 },
+  { id: "speed",       name: "Speed",     min: 0.01, max: 2,   def: 0.15, unit: "",   cc: 43, skew: 0.4 },
 
-  // Timing
-  { id: "tempo",       name: "Tempo",    min: 40,   max: 200, def: 90,  unit: "",   cc: 25 },
-  { id: "sensitivity", name: "Hits",     min: 0,    max: 1,   def: 0.5, unit: "%",  cc: 26 },
-  { id: "catch",       name: "Catch",    labels: ["Now", "Beat", "Hit"], def: 1, cc: 82 },
-  { id: "in_time",     name: "Size in",  labels: ["Seconds", "Bars"], def: 0, cc: 83 },
-
-  // Output
-  { id: "mix",         name: "Mix",      min: 0,    max: 1,   def: 1,   unit: "%",  cc: 59 },
+  // Mix
+  { id: "level_1",     name: "Window 1",  min: 0,    max: 1,   def: 1,    unit: "%",  cc: 51 },
+  { id: "level_2",     name: "Window 2",  min: 0,    max: 1,   def: 0,    unit: "%",  cc: 52 },
+  { id: "level_3",     name: "Window 3",  min: 0,    max: 1,   def: 0,    unit: "%",  cc: 53 },
+  { id: "in_out",      name: "In / Out",  min: 0,    max: 1,   def: 1,    unit: "%",  cc: 54 },
+  { id: "loop_out",    name: "Loop / Out", min: 0,   max: 1,   def: 1,    unit: "%",  cc: 55 },
 
   // Resets, in panel order
-  { id: "buffer_reset",     name: "Reset",     kind: "trigger", cc: 101 },
-  { id: "buffer_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102 },
-  { id: "timing_reset",     name: "Reset",     kind: "trigger", cc: 103 },
-  { id: "output_reset",     name: "Reset",     kind: "trigger", cc: 104 },
-  { id: "fine",             name: "Fine",      kind: "toggle",  cc: 99 }
-], { except: ["drift_rate", "tempo", "sensitivity"] }));
+  { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101 },
+  { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102 },
+  { id: "w2_reset",     name: "Reset",     kind: "trigger", cc: 103 },
+  { id: "w2_mod_reset", name: "Reset Mod", kind: "trigger", cc: 104 },
+  { id: "w3_reset",     name: "Reset",     kind: "trigger", cc: 105 },
+  { id: "w3_mod_reset", name: "Reset Mod", kind: "trigger", cc: 106 },
+  { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 107 },
+  { id: "fine",         name: "Fine",      kind: "toggle",  cc: 99 }
+], { except: ["speed", "in_out", "loop_out"] }));
 </script>
 
 <!-- ===== WIRING ===== -->
 <script>
 const tips = {};
 const put = (id, part, key) => { document.getElementById(id).appendChild(part.el); if (key) tips[key] = part.el; return part; };
-const cream = "var(--cream)", amber = "var(--amber)", coral = "var(--coral)";
+// Each window has its colour, on its knobs and its box on the screen.
+const colours = [["var(--amber)", "244, 184, 72"], ["var(--cyan)", "120, 205, 215"], ["var(--coral)", "232, 118, 92"]];
 
-// Whole semitones, seconds below one as ms, and the tempo as BPM.
-c.pitch.text = () => { const n = Math.round(c.pitch.getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
-c.size.text = () => { const v = c.size.getScaledValue(); return v < 1 ? Math.round(v * 1000) + " ms" : v.toFixed(v < 10 ? 2 : 1) + " s"; };
-c.tempo.text = () => Math.round(c.tempo.getScaledValue()) + " BPM";
+for (const w of [1, 2, 3]) {
+  c["pitch_" + w].text = () => { const n = Math.round(c["pitch_" + w].getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
+  c["size_" + w].text = () => { const v = c["size_" + w].getScaledValue(); return v < 1 ? Math.round(v * 1000) + " ms" : v.toFixed(v < 10 ? 2 : 1) + " s"; };
+}
 
 put("input", Lab.input(c));
 const out = put("output", Lab.output());
 put("fineButton", Lab.fineButton(c.fine));
 
-put("bufRow", Lab.knob(c.position, { colour: cream }), "position");
-put("bufRow", Lab.knob(c.size, { colour: cream }), "size");
-put("bufRow", Lab.knob(c.pitch, { colour: cream }), "pitch");
-put("bufRow", Lab.knob(c.drift_rate, { colour: coral }), "drift_rate");
-put("freezeButton", Lab.button(c.freeze), "freeze");
+for (const w of [1, 2, 3]) {
+  const colour = colours[w - 1][0];
+  put(`w${w}Row`, Lab.knob(c["position_" + w], { colour }), "position");
+  put(`w${w}Row`, Lab.knob(c["size_" + w], { colour }), "size");
+  put(`w${w}Row`, Lab.knob(c["pitch_" + w], { colour }), "pitch");
+  put(`w${w}Buttons`, Lab.button(c["on_" + w]), "on");
+  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: [`position_${w}`, `size_${w}`, `pitch_${w}`] },
+    { id: `w${w}_mod_reset`, knobs: [`position_${w}_mod`, `size_${w}_mod`, `pitch_${w}_mod`, `level_${w}_mod`], toZero: true }]));
+}
 
-put("timeRow", Lab.knob(c.tempo, { colour: amber }), "tempo");
-put("timeRow", Lab.knob(c.sensitivity, { colour: amber }), "sensitivity");
-put("timeButtons", Lab.choice(c.catch), "catch");
-put("timeButtons", Lab.choice(c.in_time), "in_time");
+put("bufButtons", Lab.button(c.freeze), "freeze");
+put("bufButtons", Lab.button(c.clear), "clear");
+put("bufRow", Lab.knob(c.speed, { colour: "var(--cream)" }), "speed");
 
-put("outRow", Lab.fader(c.mix), "mix");
+for (const w of [1, 2, 3]) put("mixRow", Lab.fader(c["level_" + w]), "level");
+put("mixRow", Lab.fader(c.in_out), "in_out");
+put("mixRow", Lab.fader(c.loop_out), "loop_out");
+put("mixLabel", Lab.resets(c, [{ id: "mix_reset", knobs: ["level_1", "level_2", "level_3", "in_out", "loop_out"] }]));
 
-put("bufLabel", Lab.resets(c, [{ id: "buffer_reset", knobs: ["position", "size", "pitch", "drift_rate"] },
-  { id: "buffer_mod_reset", knobs: ["position_mod", "size_mod", "pitch_mod"], toZero: true }]));
-put("timeLabel", Lab.resets(c, [{ id: "timing_reset", knobs: ["tempo", "sensitivity"] }]));
-put("outLabel", Lab.resets(c, [{ id: "output_reset", knobs: ["mix"] }]));
+// Clear lets go of Freeze too: it starts again from nothing.
+c.clear.valueChangedEvent.addListener(() => { if (c.clear.isOn()) c.freeze.setNormalisedValue(0); });
 
 // Hover help: what each control is for, in a line.
 const help = {
-  position: "How far back the loop is. 0 is what you just played; turning it reaches further back.",
-  size: "How long the loop is. Fully right is everything recorded, up to 30 seconds.",
-  pitch: "Plays the loop higher or lower, in semitones.",
-  drift_rate: "How fast the small knobs beside Position, Size and Pitch move them. 0 is still.",
-  freeze: "Press to loop what you just played. Press again to go back to live.",
-  tempo: "The beat that Catch: Beat and Size in: Bars follow.",
-  sensitivity: "How small a hit counts, for Catch: Hit. Turn it down if it catches too easily.",
-  catch: "When Freeze happens: Now, on the next Beat, or on the next drum Hit.",
-  in_time: "Seconds: Size is free. Bars: Size steps in beats and bars, starts on a hit and stays in time.",
-  mix: "Top: what Hold Music plays. Bottom: the input straight through."
+  position: "Where this window starts in the buffer. Fully left is the oldest sound.",
+  size: "How long this window is. Fully right is everything recorded, up to 30 seconds.",
+  pitch: "Plays this window higher or lower, in semitones.",
+  on: "Turns this window on and off.",
+  freeze: "Press to hold what is in the buffer: the windows play it. Press again to go back to live.",
+  clear: "Empties the buffer and lets go of Freeze. Start again from nothing.",
+  speed: "How fast the Rossler moves. The small knobs beside each control say how far it moves that one.",
+  level: "How loud this window is. Windows 2 and 3 start at 0: bring them in here.",
+  in_out: "How much of the input goes straight through.",
+  loop_out: "How loud the three windows are together."
 };
-for (const [id, text] of Object.entries(help)) if (tips[id]) tips[id].title = text;
+for (const w of [1, 2, 3]) for (const key of ["position", "size", "pitch", "on", "level"]) {
+  const el = document.querySelector(`[data-param="${key}_${w}"]`);
+  if (el) el.title = help[key];
+}
+for (const key of ["freeze", "clear", "speed", "in_out", "loop_out"]) if (tips[key]) tips[key].title = help[key];
 
 const canvas = document.getElementById("screen"), ctx = canvas.getContext("2d");
 const ink = a => `rgba(235, 220, 180, ${a})`;
+const mono = (weight, size) => `${weight} ${size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v14";
+const SKETCH = "v15";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
-// The screen says in words what Hold Music is doing and what to do next, then shows the buffer and the loop.
-function draw(t) {
-  const W = canvas.width, left = 40, wide = W - 80;
-  ctx.fillStyle = "#12120e";
-  ctx.fillRect(0, 0, W, canvas.height);
+// Where the Rossler has been, for the picture of it.
+const trail = [];
 
-  ctx.font = "700 46px ui-monospace, SFMono-Regular, Menlo, monospace";
-  ctx.fillStyle = t.on ? "#ff8f5a" : t.waiting ? "#f4b848" : ink(0.85);
+// The screen: what it is doing in words, the buffer with each window's box over it, and the Rossler moving them.
+function draw(t) {
+  const W = canvas.width, H = canvas.height, left = 40, scope = 400, wide = W - 80 - scope - 40;
+  ctx.fillStyle = "#12120e";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.font = mono(700, 46);
+  ctx.fillStyle = t.on ? "#ff8f5a" : ink(0.85);
   ctx.fillText(t.headline, left, 64);
-  ctx.font = "500 26px ui-monospace, SFMono-Regular, Menlo, monospace";
+  ctx.font = mono(500, 26);
   ctx.fillStyle = ink(0.6);
   ctx.fillText(t.hint, left, 104);
 
-  // Beat and hit lamps, top right
-  ctx.font = "600 22px ui-monospace, SFMono-Regular, Menlo, monospace";
-  const lamp = (x, label, glow, colour) => {
-    ctx.fillStyle = colour.replace("A", (0.2 + 0.8 * glow).toFixed(2));
-    ctx.beginPath(); ctx.arc(x, 44, 12, 0, 7); ctx.fill();
-    ctx.fillStyle = ink(0.55);
-    ctx.fillText(label, x + 22, 52);
-  };
-  lamp(W - 330, t.bpm + " BPM", t.beat, "rgba(244, 184, 72, A)");
-  lamp(W - 140, "HIT", t.hit, "rgba(232, 118, 92, A)");
+  // The buffer, oldest on the left, and the three windows: a box each, in the window's colour.
+  const area = { x: left, y: 160, w: wide, h: 230 };
+  t.windows.forEach((win, k) => Lab.waveBox(ctx, area, {
+    wave: t.wave, begin: win.begin, size: win.size, head: win.head, on: t.on && win.heard,
+    colour: colours[k][1], bars: k === 0
+  }));
+  ctx.font = mono(600, 22);
+  ctx.fillStyle = ink(0.4);
+  ctx.fillText("30 s AGO", left, 430);
+  ctx.textAlign = "right";
+  ctx.fillText(t.on ? "WHEN YOU FROZE" : "NOW", left + wide, 430);
+  ctx.textAlign = "left";
+  t.windows.forEach((win, k) => {
+    ctx.fillStyle = `rgba(${colours[k][1]}, ${win.heard ? 1 : 0.35})`;
+    ctx.fillText(String(k + 1), left + win.begin * wide + 8, 150);
+  });
+
+  // The Rossler: where it is now, with its trail. Each control it moves reads it at a different phase.
+  const cx = W - 40 - scope / 2, cy = 250, r = scope / 2 - 20;
+  ctx.strokeStyle = ink(0.12);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(cx - scope / 2, cy - scope / 2 + 20, scope, scope - 40);
+  ctx.fillStyle = ink(0.4);
+  ctx.fillText("ROSSLER", cx - scope / 2, 46);
+  trail.forEach(([x, y], i) => {
+    ctx.fillStyle = `rgba(120, 205, 215, ${0.05 + 0.6 * i / trail.length})`;
+    ctx.fillRect(cx + x * r - 2, cy - y * r - 2, 4, 4);
+  });
+  if (trail.length) {
+    const [x, y] = trail[trail.length - 1];
+    ctx.fillStyle = "#78cdd7";
+    ctx.beginPath(); ctx.arc(cx + x * r, cy - y * r, 9, 0, 7); ctx.fill();
+  }
 
   // Which sketch, and which library it loads, bottom right.
-  ctx.font = "500 18px ui-monospace, SFMono-Regular, Menlo, monospace";
+  ctx.font = mono(500, 18);
   ctx.fillStyle = ink(0.3);
   ctx.textAlign = "right";
-  ctx.fillText("SKETCH " + SKETCH + "  LIBRARY " + LIBRARY, W - 40, 476);
-  ctx.textAlign = "left";
-  ctx.font = "600 22px ui-monospace, SFMono-Regular, Menlo, monospace";
-
-  // The whole buffer, oldest on the left, and the loop: a thin strip.
-  ctx.fillStyle = ink(0.4);
-  Lab.waveBox(ctx, { x: left, y: 128, w: wide, h: 56 }, { wave: t.wave, begin: t.begin, size: t.size, head: t.head, on: t.on });
-  ctx.fillText("30 s AGO", left, 206);
-  ctx.textAlign = "right";
-  ctx.fillText(t.on ? "WHEN YOU FROZE" : "NOW", left + wide, 206);
-  ctx.textAlign = "left";
-
-  // A close-up around the loop, a quarter of its length either side, so a short loop is easy to see and place.
-  const span = Math.max(1e-6, t.zoomTo - t.zoomFrom);
-  Lab.waveBox(ctx, { x: left, y: 226, w: wide, h: 200 },
-    { wave: t.zoom, begin: (t.begin - t.zoomFrom) / span, size: t.size / span, head: (t.head - t.zoomFrom) / span, on: t.on });
-  ctx.fillStyle = ink(0.4);
-  const ago = part => ((1 - part) * 30).toFixed(1) + " s AGO";
-  ctx.fillText("CLOSE-UP  " + ago(t.zoomFrom), left, 456);
-  ctx.textAlign = "right";
-  ctx.fillText(t.zoomTo > 0.999 ? (t.on ? "WHEN YOU FROZE" : "NOW") : ago(t.zoomTo), left + wide, 456);
+  ctx.fillText("SKETCH " + SKETCH + "  LIBRARY " + LIBRARY, W - 40, 470);
   ctx.textAlign = "left";
 }
-draw({ on: false, waiting: false, headline: "RECORDING", hint: "Play something, then press Freeze to loop what you just played.",
-  bpm: 90, beat: 0, hit: 0, wave: new Float32Array(200), begin: 0, size: 1, head: 0, zoom: new Float32Array(200), zoomFrom: 0, zoomTo: 1 });
+const still = { begin: 0, size: 1, head: 0, heard: false };
+draw({ on: false, headline: "RECORDING", hint: "Play something, then press Freeze.", wave: new Float32Array(200),
+  windows: [still, still, still] });
 
 Lab.fit(document.getElementById("panel"), 40, 100);
 
 Lab.sketch(c, (shown, peak) => {
   out.hit(peak.out);
-  if (shown.tel) draw(shown.tel);
-}, { test: "drums" });
+  if (!shown.tel) return;
+  trail.push([shown.tel.x, shown.tel.y]);
+  if (trail.length > 150) trail.shift();
+  draw(shown.tel);
+}, { test: ["riff", "drums"] });
 </script>
 
 <!-- ===== SOUND ===== -->
 <script type="text/sound" id="sound">
-const NOW = 0, BEAT = 1, HIT = 2;
-
 function setup(lab, rate) {
+  const step = seconds => 1 - Math.exp(-1 / (seconds * rate));
+  const makeWindow = () => ({ freeze: lab.freeze({ seconds: 30, stereo: true }), gain: 0, begin: 0, size: 1, head: 0, heard: false });
   return {
-    lab, rate,
-    freeze: lab.freeze({ seconds: 30, stereo: true }),
+    lab,
+    // Three windows on one buffer: each Freeze records the same input and freezes on the same block, so they hold the
+    // same sound. The plugin has one buffer with three windows.
+    windows: [makeWindow(), makeWindow(), makeWindow()],
     mod: lab.modulation("rossler"),
-    on: false, under: 0, fade: 1 - Math.exp(-1 / (0.015 * rate)), mixNow: 1, glide: 1 - Math.exp(-1 / (0.02 * rate)),
-    untilBeat: 0, beats: 0, hitWas: false, beatGlow: 0, hitGlow: 0,
-    tel: { on: false, waiting: false, headline: "", hint: "", bpm: 90, beat: 0, hit: 0, wave: new Float32Array(200), begin: 0, size: 1, head: 0,
-      zoom: new Float32Array(200), zoomFrom: 0, zoomTo: 1 }
+    fade: step(0.015), glide: step(0.02),
+    inGain: 1, clearWas: false, cleared: 0,
+    tel: { on: false, headline: "", hint: "", wave: new Float32Array(200), x: 0, y: 0, windows: [] }
   };
 }
 
-// Size in bars: the nearest whole number of beats, halved or doubled (a 16th up to 8 bars), that fits in the buffer.
-// Size fully right is still everything recorded.
-function inBeats(seconds, bpm) {
-  if (seconds >= 29.99) return { seconds, beats: 0 };
-  const beat = 60 / bpm;
-  let beats = Math.pow(2, Math.round(Math.log2(Math.max(seconds, 0.001) / beat)));
-  beats = Math.min(32, Math.max(0.25, beats));
-  while (beats > 0.25 && beats * beat > 30) beats /= 2;
-  return { seconds: beats * beat, beats };
-}
-
-function lengthWords(beats, seconds) {
-  if (beats === 0) return "EVERYTHING RECORDED";
-  if (beats < 1) return beats === 0.5 ? "AN 8TH" : "A 16TH";
-  if (beats < 4) return beats === 1 ? "1 BEAT" : beats + " BEATS";
-  return beats === 4 ? "1 BAR" : beats / 4 + " BARS";
-}
-
 function process(s, c, input, output, n) {
-  const { rate, tel } = s;
-  const catchOn = Math.round(c.catch), bars = Math.round(c.in_time) === 1, wanted = c.freeze >= 0.5;
+  const { tel } = s;
+  const on = c.freeze >= 0.5;
+  const clear = c.clear >= 0.5 && !s.clearWas;
+  s.clearWas = c.clear >= 0.5;
+  if (clear) s.cleared = 40;   // blocks the screen says so, about a tenth of a second
 
-  // The beat, counted in samples. A tick is one beat at Tempo.
-  const perBeat = Math.max(n, Math.round(rate * 60 / c.tempo));
-  if (s.untilBeat > perBeat) s.untilBeat = perBeat;
-  s.untilBeat -= n;
-  let ticked = false;
-  while (s.untilBeat <= 0) { s.untilBeat += perBeat; ticked = true; }
-  if (ticked) s.beatGlow = 1;
+  // Every control with an attenuverter, where the Rossler has taken it.
+  const m = s.mod.run(c, c.speed), v = m.value;
 
-  // Catch: Freeze (and letting go) happens now, on the next beat, or on the next hit.
-  const go = catchOn === NOW || (catchOn === BEAT && ticked) || (catchOn === HIT && s.hitWas);
-  if (go && wanted !== s.on) {
-    s.on = wanted;
-    s.beats = 0;
-  }
+  const runs = s.windows.map((w, k) => {
+    const i = k + 1;
+    const f = w.freeze.run(input, { on, position: v["position_" + i], length: v["size_" + i], semitones: Math.round(v["pitch_" + i]), clear });
+    w.to = c["on_" + i] >= 0.5 ? v["level_" + i] * c.loop_out : 0;
+    [w.begin, w.size, w.head] = [f.begin, f.size, f.head];
+    w.heard = c["on_" + i] >= 0.5 && v["level_" + i] > 0.001;
+    return f;
+  });
 
-  // Position, Size and Pitch, where their attenuverters have taken them.
-  const m = s.mod.run(c, c.drift_rate), v = m.value;
-
-  // Size in bars: whole beats, the loop starts on a hit, and it goes back to its start each time it should begin
-  // again on the beat, so it never drifts.
-  const kept = bars ? inBeats(v.size, c.tempo) : { seconds: v.size, beats: -1 };
-  let restart = false;
-  if (ticked && s.on) {
-    s.beats++;
-    const every = Math.max(1, Math.round(kept.seconds * c.tempo / 60));
-    restart = bars && kept.beats !== 0 && s.beats % every === 0;
-  }
-
-  const f = s.freeze.run(input, { on: s.on, position: v.position, length: kept.seconds, semitones: Math.round(v.pitch),
-    snap: bars, sensitivity: c.sensitivity, restart, fromNewest: true });
-  s.hitWas = f.hit;
-  if (f.hit) s.hitGlow = 1;
-
-  // The loop in place of the input, crossfaded over 15 ms. Mix brings the input back under it.
-  const onTo = s.on ? 1 : 0;
+  // The input straight through at In / Out, and each window at its level. Then a ceiling that leaves anything under
+  // 0.9 alone and never reaches 1.
   for (let i = 0; i < n; i++) {
-    s.under += (onTo - s.under) * s.fade;
-    s.mixNow += (c.mix - s.mixNow) * s.glide;
+    s.inGain += (c.in_out - s.inGain) * s.glide;
+    for (const w of s.windows) w.gain += (w.to - w.gain) * s.glide;
     for (const side of ["left", "right"]) {
-      const held = input[side][i] * (1 - s.under) + f[side][i];
-      const v2 = input[side][i] + (held - input[side][i]) * s.mixNow;
-      const a = Math.abs(v2);
-      output[side][i] = !Number.isFinite(v2) ? 0 : a <= 0.9 ? v2 : Math.sign(v2) * (0.9 + 0.099 * Math.tanh((a - 0.9) / 0.099));
+      let sum = input[side][i] * s.inGain;
+      for (let k = 0; k < 3; k++) sum += runs[k][side][i] * s.windows[k].gain;
+      const a = Math.abs(sum);
+      output[side][i] = !Number.isFinite(sum) ? 0 : a <= 0.9 ? sum : Math.sign(sum) * (0.9 + 0.099 * Math.tanh((a - 0.9) / 0.099));
     }
   }
 
   // What to say on the screen.
-  const waitingOn = wanted && !s.on, waitingOff = !wanted && s.on, until = catchOn === BEAT ? "THE NEXT BEAT" : "THE NEXT HIT";
-  tel.on = s.on;
-  tel.waiting = waitingOn || waitingOff;
-  if (waitingOn) {
-    tel.headline = "WAITING FOR " + until;
-    tel.hint = catchOn === HIT ? "Freezes on the next hit it hears. Turn Hits up if it never comes." : "Freezes on the beat.";
-  } else if (waitingOff) {
-    tel.headline = "LETTING GO ON " + until;
-    tel.hint = "Then back to live.";
-  } else if (s.on) {
-    tel.headline = "LOOPING " + (bars ? lengthWords(kept.beats, kept.seconds) : (f.size * 30).toFixed(f.size * 30 < 10 ? 2 : 1) + " s");
-    // With Size at everything recorded, the loop is the whole buffer and Position has nowhere to move it.
-    tel.hint = v.size >= 29.99 || bars && kept.beats === 0
-      ? "Size is at everything recorded, so Position has nowhere to go. Turn Size down, then Position reaches back."
-      : "Position reaches back in time, Size sets the length, Pitch the pitch. Freeze again to go back to live.";
+  tel.on = runs[0].on;
+  if (s.cleared > 0) {
+    s.cleared--;
+    tel.headline = "CLEARED";
+    tel.hint = "The buffer is empty. Play something, then press Freeze.";
+  } else if (tel.on) {
+    const heard = s.windows.filter(w => w.heard).length;
+    tel.headline = "FROZEN: " + heard + (heard === 1 ? " WINDOW" : " WINDOWS") + " PLAYING";
+    tel.hint = heard < 3 ? "Bring in Windows 2 and 3 on their faders. Turn the small knobs to let the Rossler move them."
+      : "Turn the small knobs to let the Rossler move them. Freeze again to go back to live, Clear to start again.";
   } else {
     tel.headline = "RECORDING";
-    tel.hint = "Play something, then press Freeze to loop what you just played.";
+    tel.hint = "Play something, then press Freeze. Window 1 loops all of it; Windows 2 and 3 are small bits of it.";
   }
-  s.beatGlow *= 0.8;
-  s.hitGlow *= 0.8;
-  tel.bpm = Math.round(c.tempo);
-  tel.beat = s.beatGlow;
-  tel.hit = s.hitGlow;
-  tel.wave.set(f.wave);
-  tel.begin = f.begin; tel.size = f.size; tel.head = f.head;
-  tel.zoom.set(f.zoom);
-  tel.zoomFrom = f.zoomFrom; tel.zoomTo = f.zoomTo;
+  tel.wave.set(runs[0].wave);
+  tel.windows = s.windows.map(w => ({ begin: w.begin, size: w.size, head: w.head, heard: w.heard }));
+  [tel.x, tel.y] = [m.x, m.y];
   s.lab.show("tel", tel);
 }
 </script>
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v13 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v15 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
-    A 30 second buffer to put in front of anything. Live, it passes the input straight through. Freeze loops what was
-    just played. The screen says in words what it is doing and what to do next.
+    Sloth No More's freeze section on its own, with three windows: one 30 s buffer, always recording, to put in front of
+    anything. Window 1 is the bed (the whole buffer); Windows 2 and 3 are small bits of it, brought in on their faders and
+    moved around by the Rossler.
 
   Signal path, in order:
     1. The standard input stage: Input level and Mute.
-    2. rumination::Freeze, prepare (rate, 30.0, 2): always recording, also while frozen. It gives the loop only; the
-       input is faded out under it over the same 15 ms.
-    3. Mix (a straight crossfade between the input and Hold Music's output), and a ceiling that leaves anything under
-       0.9 alone and never reaches 1.
+    2. One buffer, rumination::Freeze, prepare (rate, 30.0, 2), with three windows. The sketch uses three Freezes fed the
+       same input; the plugin needs one buffer read by three windows.
+    3. Out = input x In / Out + each window x its level x Loop / Out, then a ceiling that leaves anything under 0.9
+       alone and never reaches 1.
 
   How it is played, and the controls that matter most:
-    - Freeze, Position, Size, Pitch. Position is measured from the newest sound (Freeze's fromNewest): 0 is the loop
-      ending at the moment of the freeze, and turning it reaches further back, only as far as the loop can go. It opens
-      as a plain buffer: Position 0, Size fully right (everything recorded, up to 30 s), Drift 0, every attenuverter 0.
-    - The screen shows the whole buffer as a thin strip and a close-up around the loop (Freeze's zoom).
-    - Catch: when Freeze, and letting go, happen. Now; Beat, on the next beat at Tempo; Hit, on the next hit Freeze
-      hears (Hits is how small a hit counts).
-    - Size in: Seconds, or Bars. In Bars, Size steps in whole beats, halved or doubled (a 16th up to 8 bars), the loop
-      starts on the nearest hit (Freeze's snap), and Freeze.restart () sends it back to its start every time it should
-      begin again on the beat, so it never drifts. Size fully right is still everything recorded.
-    - The standard modulation, moved by a Rossler at Drift: attenuverters on Position, Size and Pitch only.
+    - Freeze holds the buffer and the windows play it; again, back to live. Clear empties it and lets go of Freeze.
+    - Each window: Position (its start, oldest on the left), Size (Sloth's behaviour: at full, Position squeezes it),
+      Pitch, On, and its level on the Mix faders. It opens with Window 1 on the whole buffer at full, Windows 2 and 3
+      small and at 0, and every attenuverter at 0.
+    - The standard modulation, moved by a Rossler at Speed: attenuverters on each window's Position, Size, Pitch and
+      level, each a different phase. The screen shows the Rossler and each window's box moving.
 
-  What the plugin must do that this sketch can't (host tempo, longer recording, and so on):
-    - Tempo from the host when it has one. Its beat position too, once the framework passes it, so Beat lands on
-      Logic's beats.
+  What the plugin must do that this sketch can't:
+    - One buffer for the three windows.
     - No latency.
-    - Not saved with a project: Freeze, the Resets.
-
-  Left out on purpose, to keep it one idea: Zones (a spectral pedal of its own, if wanted), Pulse, Division, Clock
-  modes, a separate Lock, Snap and Sync (Bars does all three), Trim.
+    - Not saved with a project: Freeze, Clear, the Resets.
 -->
 </body>
 </html>
