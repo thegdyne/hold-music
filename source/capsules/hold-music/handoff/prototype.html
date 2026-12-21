@@ -246,6 +246,10 @@ for (const [id, text] of Object.entries(help)) if (tips[id]) tips[id].title = te
 const canvas = document.getElementById("screen"), ctx = canvas.getContext("2d");
 const ink = a => `rgba(235, 220, 180, ${a})`;
 
+// Which sketch this is, shown on the screen. Bump it with every change to this file.
+const SKETCH = "v13";
+const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
+
 // The screen says in words what Hold Music is doing and what to do next, then shows the buffer and the loop.
 function draw(t) {
   const W = canvas.width, left = 40, wide = W - 80;
@@ -269,6 +273,14 @@ function draw(t) {
   };
   lamp(W - 330, t.bpm + " BPM", t.beat, "rgba(244, 184, 72, A)");
   lamp(W - 140, "HIT", t.hit, "rgba(232, 118, 92, A)");
+
+  // Which sketch, and which library it loads, bottom right.
+  ctx.font = "500 18px ui-monospace, SFMono-Regular, Menlo, monospace";
+  ctx.fillStyle = ink(0.3);
+  ctx.textAlign = "right";
+  ctx.fillText("SKETCH " + SKETCH + "  LIBRARY " + LIBRARY, W - 40, 476);
+  ctx.textAlign = "left";
+  ctx.font = "600 22px ui-monospace, SFMono-Regular, Menlo, monospace";
 
   // The whole buffer, oldest on the left, and the loop: a thin strip.
   ctx.fillStyle = ink(0.4);
@@ -419,6 +431,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
+  Sketch v13 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     A 30 second buffer to put in front of anything. Live, it passes the input straight through. Freeze loops what was
     just played. The screen says in words what it is doing and what to do next.
