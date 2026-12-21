@@ -74,9 +74,10 @@ inline constexpr params::BoolParameter outputReset { "output_reset", "Output Res
 // Held: CCs move knobs finely, as Shift does a drag.
 inline constexpr params::BoolParameter fine { "fine", "Fine", false, 1 };
 
-// Host parameter order: floats, then stepped, then bools.
+// Host parameter order: floats, then stepped, then bools. The framework's tests use the first knob: Position, whose
+// default (0) is exactly the bottom of its travel.
 inline constexpr std::array floats {
-    &inputLevel, &position, &size, &pitch, &driftRate, &tempo, &sensitivity, &splitLow, &splitHigh, &tilt, &threshold, &levelLow, &levelMid,
+    &position, &inputLevel, &size, &pitch, &driftRate, &tempo, &sensitivity, &splitLow, &splitHigh, &tilt, &threshold, &levelLow, &levelMid,
     &levelHigh, &trim, &mix, &positionMod, &sizeMod, &pitchMod, &splitLowMod, &splitHighMod, &tiltMod, &thresholdMod,
     &levelLowMod, &levelMidMod, &levelHighMod
 };

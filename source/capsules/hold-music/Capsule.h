@@ -288,7 +288,7 @@ private:
         if (! rumination::isSane (value))
             return 0.0;
         const auto size = std::abs (value);
-        return size <= 0.9 ? value : std::copysign (0.9 + 0.1 * std::tanh ((size - 0.9) / 0.1), value);
+        return size <= 0.9 ? value : std::copysign (0.9 + 0.099 * std::tanh ((size - 0.9) / 0.099), value);
     }
 
     // A tick of the clock. Pulse lets the input through for its first number of ticks, then holds for its second.
