@@ -186,6 +186,8 @@ const c = Lab.controls(Lab.withMods([
   { id: "pitch",         name: "Pitch",    min: -24,  max: 24,    def: 0,     unit: "st", cc: 23 },
   { id: "drift_rate",    name: "Drift",    min: 0,    max: 2,     def: 0,     unit: "",   cc: 24, skew: 0.4 },
   { id: "freeze",        name: "Freeze",   kind: "toggle", def: 0, cc: 81 },
+  { id: "snap",          name: "Snap",     kind: "toggle", def: 0, cc: 111 },
+  { id: "size_sync",     name: "Sync",     kind: "toggle", def: 0, cc: 112 },
 
   // Clock
   { id: "tempo",         name: "Tempo",    min: 40,   max: 200,   def: 90,    unit: "",   cc: 25 },
@@ -193,7 +195,9 @@ const c = Lab.controls(Lab.withMods([
   { id: "clock_mode",    name: "Clock",    labels: ["Internal", "Host"], def: 0 },
   { id: "pulse",         name: "Pulse",    kind: "toggle", def: 0, cc: 82 },
   { id: "pulse_pattern", name: "Pattern",  labels: ["1:1", "1:3", "2:2", "1:7", "4:4"], def: 1, cc: 107 },
-  { id: "quantise",      name: "Quantise", kind: "toggle", def: 1, cc: 83 },
+  { id: "trigger",       name: "Trigger",  labels: ["Now", "Clock", "Hit", "Clock+Hit"], def: 1, cc: 83 },
+  { id: "sensitivity",   name: "Hits",     min: 0,    max: 1,     def: 0.5,   unit: "%",  cc: 44 },
+  { id: "lock",          name: "Lock",     kind: "toggle", def: 0 },
 
   // Zones
   { id: "split_low",     name: "Low/Mid",  min: 100,  max: 1000,  def: 250,   unit: "Hz", cc: 26, skew: 0.3 },
@@ -219,7 +223,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "zones_reset",      name: "Reset",     kind: "trigger", cc: 104 },
   { id: "zones_mod_reset",  name: "Reset Mod", kind: "trigger", cc: 105 },
   { id: "output_reset",     name: "Reset",     kind: "trigger", cc: 106 }
-], { except: ["drift_rate", "tempo"] }));
+], { except: ["drift_rate", "tempo", "sensitivity"] }));
 </script>
 
 <!-- ===== WIRING ===== -->
@@ -240,16 +244,20 @@ put("bufRow", Lab.knob(c.size, { colour: cream }));
 put("bufRow", Lab.knob(c.pitch, { colour: cream }));
 put("bufRow", Lab.knob(c.drift_rate, { colour: coral }));
 put("freezeButton", Lab.button(c.freeze));
+put("freezeButton", Lab.button(c.snap));
+put("freezeButton", Lab.button(c.size_sync));
 
 // Tempo, with Division under it as its push.
 const tempoCol = document.createElement("div");
 tempoCol.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px;";
 tempoCol.append(Lab.knob(c.tempo, { colour: amber }).el, Lab.button(c.division).el);
 put("clockRow", { el: tempoCol });
+put("clockRow", Lab.knob(c.sensitivity, { colour: amber }));
 put("clockRow", Lab.button(c.clock_mode));
 put("clockButtons", Lab.button(c.pulse));
 put("clockButtons", Lab.button(c.pulse_pattern));
-put("clockButtons", Lab.button(c.quantise));
+put("clockButtons", Lab.button(c.trigger));
+put("clockButtons", Lab.button(c.lock));
 
 put("zoneKnobs", Lab.knob(c.split_low, { colour: cyan }));
 put("zoneKnobs", Lab.knob(c.split_high, { colour: cyan }));
@@ -269,7 +277,7 @@ put("outRow", Lab.fader(c.mix));
 // Every section with knobs has a Reset; one with attenuverters also a Reset Mod.
 put("bufLabel", Lab.resets(c, [{ id: "buffer_reset", knobs: ["position", "size", "pitch", "drift_rate"] },
   { id: "buffer_mod_reset", knobs: ["position_mod", "size_mod", "pitch_mod"], toZero: true }]));
-put("clockLabel", Lab.resets(c, [{ id: "clock_reset", knobs: ["tempo"] }]));
+put("clockLabel", Lab.resets(c, [{ id: "clock_reset", knobs: ["tempo", "sensitivity"] }]));
 put("zoneLabel", Lab.resets(c, [{ id: "zones_reset", knobs: ["split_low", "split_high", "tilt", "threshold", "level_low", "level_mid", "level_high"] },
   { id: "zones_mod_reset", knobs: ["split_low_mod", "split_high_mod", "tilt_mod", "threshold_mod", "level_low_mod", "level_mid_mod", "level_high_mod"], toZero: true }]));
 put("outLabel", Lab.resets(c, [{ id: "output_reset", knobs: ["trim", "mix"] }]));
@@ -292,7 +300,9 @@ function draw(t) {
   ctx.fillStyle = `rgba(244, 184, 72, ${0.2 + 0.8 * t.beat})`;
   ctx.beginPath(); ctx.arc(left + 300, 20, 9, 0, 7); ctx.fill();
   ctx.fillStyle = ink(0.6);
-  ctx.fillText(t.bpm + " BPM  " + t.div + (t.host ? "  HOST" : "") + (t.pulse ? "  PULSE " + t.pattern : ""), left + 330, 28);
+  ctx.fillText(t.bpm + " BPM  " + t.div + (t.host ? "  HOST" : "") + (t.pulse ? "  PULSE " + t.pattern : "") + "  " + (t.trigger || "CLOCK"), left + 330, 28);
+  ctx.fillStyle = `rgba(232, 118, 92, ${0.2 + 0.8 * (t.hit || 0)})`;
+  ctx.beginPath(); ctx.arc(left + 270, 20, 9, 0, 7); ctx.fill();
   ctx.textAlign = "right";
   ctx.fillText(t.on ? "" : "NOW", left + wide, 28);
   ctx.textAlign = "left";
@@ -371,6 +381,18 @@ const DIV_BEATS = [0.25, 0.5, 1, 2, 4, 8, 16];
 const DIV_NAMES = ["1/16", "1/8", "1/4", "1/2", "1 BAR", "2 BAR", "4 BAR"];
 const PATTERNS = [[1, 1], [1, 3], [2, 2], [1, 7], [4, 4]];
 const PATTERN_NAMES = ["1:1", "1:3", "2:2", "1:7", "4:4"];
+const NOW = 0, CLOCK = 1, HIT = 2, CLOCK_HIT = 3;
+
+// Size kept to the beat: the nearest whole number of beats, halved or doubled (a 16th up to 32 beats), that fits.
+// Size at the top is still the whole buffer.
+function inBeats(seconds, bpm, most) {
+  if (seconds >= most - 0.01) return seconds;
+  const beat = 60 / bpm;
+  let beats = Math.pow(2, Math.round(Math.log2(Math.max(seconds, 0.001) / beat)));
+  beats = clamp(beats, 0.25, 32);
+  while (beats > 0.25 && beats * beat > most) beats /= 2;
+  return beats * beat;
+}
 
 function setup(lab, rate) {
   const N = 2048; // The FFT size: 512, 1024, 2048 or 4096
@@ -425,7 +447,7 @@ function setup(lab, rate) {
     mod: lab.modulation("rossler"),
 
     // Clock
-    tickIn: 0, ticks: 0, beat: 0, pulseHeld: false, pulseWas: false,
+    tickIn: 0, ticks: 0, beat: 0, pulseHeld: false, pulseWas: false, heardHit: false, window: 0, since: 0,
 
     // Zones
     pos: 0, dryPos: 0, z: 0, mixNow: 1, trimNow: 1, quick: 1 - Math.exp(-1 / (0.02 * rate)),
@@ -669,7 +691,7 @@ function process(s, c, input, output, n) {
   const perTick = Math.max(n, Math.round(rate * 60 / c.tempo * DIV_BEATS[Math.round(c.division)]));
   if (s.tickIn > perTick) s.tickIn = perTick;
   const pattern = PATTERNS[Math.round(c.pulse_pattern)];
-  const pulseOn = c.pulse >= 0.5, quantise = c.quantise >= 0.5, manual = c.freeze >= 0.5;
+  const pulseOn = c.pulse >= 0.5, trigger = Math.round(c.trigger), manual = c.freeze >= 0.5;
   if (pulseOn && !s.pulseWas) s.ticks = 0;
   if (!pulseOn) s.pulseHeld = false;
   s.pulseWas = pulseOn;
@@ -683,8 +705,19 @@ function process(s, c, input, output, n) {
     s.ticks++;
   }
   if (ticked) s.beat = 1;
-  // Pulse only changes on a tick. Quantise makes Freeze and the zone freezes wait for one too.
-  if (ticked || !quantise) {
+
+  // When Freeze and the zone freezes change, by Trigger: Now at once, Clock on a tick, Hit on the next hit heard,
+  // Clock+Hit on the first hit within 60 ms of a tick (or at 60 ms if none comes). Pulse itself only changes on a tick.
+  let go = trigger === NOW || (trigger === CLOCK && ticked) || (trigger === HIT && s.heardHit);
+  if (trigger === CLOCK_HIT) {
+    if (ticked) s.window = Math.round(0.06 * rate);
+    if (s.window > 0) {
+      s.window -= n;
+      if (s.heardHit || s.window <= 0) { go = true; s.window = 0; }
+    }
+  }
+  if (go) {
+    if ((manual || s.pulseHeld) && !s.on) s.since = 0;
     s.on = manual || s.pulseHeld;
     for (let z = 0; z < 3; z++) s.zoneOn[z] = zoneWant[z];
   }
@@ -693,9 +726,22 @@ function process(s, c, input, output, n) {
   // roughly turns a second.
   const m = s.mod.run(c, c.drift_rate), v = m.value;
 
+  // Sync keeps Size to the beat. Lock sends the loop back to its start each time it should begin again on the clock,
+  // so it never drifts off the grid.
+  const tickSeconds = perTick / rate;
+  const length = c.size_sync >= 0.5 ? inBeats(v.size, c.tempo, 30) : v.size;
+  let restart = false;
+  if (ticked && s.on) {
+    s.since++;
+    const every = Math.max(1, Math.round(length / tickSeconds));
+    restart = c.lock >= 0.5 && s.since % every === 0;
+  }
+
   // The buffer: always recording, the loop only when frozen. Modulation moves Position, Size and Pitch as set.
-  const f = s.freeze.run(input, { on: s.on, position: v.position, length: v.size, semitones: Math.round(v.pitch) },
-    { position: 0, octaves: 0, semitones: 0 });
+  const f = s.freeze.run(input, { on: s.on, position: v.position, length, semitones: Math.round(v.pitch),
+    snap: c.snap >= 0.5, sensitivity: c.sensitivity, restart }, { position: 0, octaves: 0, semitones: 0 });
+  s.heardHit = f.hit;
+  if (f.hit) s.flash = 1;
 
   // Zones
   updateTilt(s, v.tilt);
@@ -730,6 +776,7 @@ function process(s, c, input, output, n) {
     output.right[i] = ceiling((dryR + (holdR - dryR) * s.mixNow) * s.trimNow);
   }
   s.beat *= 0.8;
+  s.flash = (s.flash || 0) * 0.8;
 
   tel.on = f.on ? 1 : 0;
   tel.pulsed = f.on && s.pulseHeld && !manual ? 1 : 0;
@@ -739,6 +786,8 @@ function process(s, c, input, output, n) {
   tel.pulse = pulseOn ? 1 : 0;
   tel.pattern = PATTERN_NAMES[Math.round(c.pulse_pattern)];
   tel.beat = s.beat;
+  tel.hit = s.flash;
+  tel.trigger = ["NOW", "CLOCK", "HIT", "CLOCK+HIT"][trigger];
   tel.begin = f.begin; tel.size = f.size; tel.head = f.head;
   tel.wave.set(f.wave);
   tel.dx = m.x; tel.dy = m.y;
@@ -773,7 +822,13 @@ function process(s, c, input, output, n) {
       Position fully anticlockwise and Size fully clockwise, so Freeze loops everything recorded (up to 30 s), and
       Drift at 0, so nothing moves.
     - The clock ticks once a Division. Pulse lets the input through for its first number of ticks, then holds for
-      its second (1:3 is one live, three held). Quantise makes Freeze and the zone freezes wait for the next tick.
+      its second (1:3 is one live, three held).
+    - Trigger: when Freeze and the zone freezes change. Now at once; Clock on the next tick; Hit on the next hit heard
+      (Freeze's Onset, Hits is its sensitivity); Clock+Hit on the first hit within 60 ms after a tick, or at 60 ms.
+    - Snap starts the loop on the hit nearest where Position puts it (within 0.25 s), 6 ms before it, so nothing is cut.
+    - Sync keeps Size to a whole number of beats, halved or doubled (a 16th up to 32 beats) that fits in the buffer;
+      Size at the top is still the whole buffer. Lock restarts the loop every time it should begin again on the clock
+      (its length in ticks, rounded), with a join, so it can never drift off the grid.
     - The standard modulation, moved by a Rossler (lab.modulation("rossler"); Modulation.h with planeOf (rossler)).
       Ten controls, in this phase order: Position, Size, Pitch, Low/Mid, Mid/High, Tilt, Threshold, Low, Mid, High
       levels. Not modulated: Input, Drift (the Rossler's speed, roughly turns a second), Tempo, Trim and Mix.

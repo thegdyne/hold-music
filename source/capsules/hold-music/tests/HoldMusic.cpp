@@ -112,7 +112,7 @@ TEST_CASE ("Hold Music: Zones on with nothing held changes nothing", "[capsule]"
 
 TEST_CASE ("Hold Music: Freeze keeps playing what was just played", "[capsule]")
 {
-    Rig rig { settingsWith ({ { "quantise", 0.0f } }) };
+    Rig rig { settingsWith ({ { "trigger", 0.0f } }) };
     rig.play (2.0, tone);
     rig.settings.freeze = true;
     rig.play (0.5, tone);
@@ -126,7 +126,7 @@ TEST_CASE ("Hold Music: Freeze keeps playing what was just played", "[capsule]")
     CHECK (loudness (released) < 1.0e-4);
 }
 
-TEST_CASE ("Hold Music: Quantise holds a freeze until the next tick", "[capsule]")
+TEST_CASE ("Hold Music: Trigger on Clock holds a freeze until the next tick", "[capsule]")
 {
     // A tick a second, and the loop the first second, which has the tone in it.
     Rig rig { settingsWith ({ { "tempo", 60.0f }, { "division", 2.0f }, { "position", 0.0f }, { "size", 1.0f } }) };
@@ -140,7 +140,7 @@ TEST_CASE ("Hold Music: Quantise holds a freeze until the next tick", "[capsule]
 
 TEST_CASE ("Hold Music: everything pushed at once stays sane", "[capsule]")
 {
-    std::map<std::string, float> pushed { { "quantise", 0.0f }, { "drift_rate", 2.0f }, { "pitch", 12.0f }, { "pulse", 1.0f },
+    std::map<std::string, float> pushed { { "trigger", 0.0f }, { "drift_rate", 2.0f }, { "pitch", 12.0f }, { "pulse", 1.0f },
                                           { "pulse_pattern", 0.0f }, { "division", 0.0f }, { "zones", 1.0f }, { "freeze_low", 1.0f },
                                           { "freeze_mid", 1.0f }, { "freeze_high", 1.0f }, { "tilt", 12.0f }, { "level_low", 6.0f },
                                           { "level_mid", 6.0f }, { "level_high", 6.0f }, { "trim", 12.0f }, { "input_level", 12.0f } };
@@ -200,4 +200,24 @@ TEST_CASE ("Hold Music: Mute silences what comes in", "[capsule]")
     Rig rig { settingsWith ({ { "input_mute", 1.0f } }) };
     const auto heard = rig.play (1.0, tone);
     CHECK (loudness (heard, 4800) < 1.0e-4);
+}
+
+TEST_CASE ("Hold Music: Trigger on Hit waits for a hit, and Sync keeps Size to the beat", "[capsule]")
+{
+    // 90 BPM: a beat is 2/3 s. Size 2.5 s with Sync is 4 beats, 2.667 s.
+    Rig rig { settingsWith ({ { "trigger", 2.0f }, { "size_sync", 1.0f }, { "size", 2.5f }, { "position", 0.0f } }) };
+    rig.play (3.0, silence);
+    rig.settings.freeze = true;
+    const auto waiting = rig.play (1.0, silence);
+    CHECK (loudness (waiting) < 1.0e-6);   // no hit, so still live: and live is silence
+    // A hit: a tone starts.
+    rig.play (0.5, tone);
+    std::vector<float> length;
+    rig.capsule->live ([&] (const char* name, std::span<const float> values) {
+        if (std::string (name) == "view")
+            length.assign (values.begin(), values.end());
+    });
+    REQUIRE (length.size() == 4);
+    CHECK (length[0] > 0.5f);   // frozen
+    CHECK (std::abs (static_cast<double> (length[2]) * 30.0 - 4.0 * 60.0 / 90.0) < 0.01);
 }

@@ -70,7 +70,10 @@ struct Settings
     double driftRate = 0.0;
     double tempo = 90.0;
     int division = 2, pattern = 1;
-    bool host = false, pulse = false, quantise = true;
+    bool host = false, pulse = false;
+    int trigger = 1;   // Now, Clock, Hit, Clock+Hit
+    double sensitivity = 0.5;
+    bool snap = false, sizeSync = false, lock = false;
     bool zones = false;
     std::array<bool, 3> zoneFreeze {};   // what is asked for; the clock decides when
     double trimDb = 0.0, mix = 1.0;
@@ -113,7 +116,11 @@ public:
         s.host = index (param::clockMode) == 1;
         s.pulse = isOn (param::pulse);
         s.pattern = index (param::pattern);
-        s.quantise = isOn (param::quantise);
+        s.trigger = index (param::trigger);
+        s.sensitivity = part (param::sensitivity);
+        s.snap = isOn (param::snap);
+        s.sizeSync = isOn (param::sizeSync);
+        s.lock = isOn (param::lock);
         s.zones = isOn (param::zones);
         s.zoneFreeze = { isOn (param::freezeLow), isOn (param::freezeMid), isOn (param::freezeHigh) };
         s.trimDb = number (param::trim);
@@ -146,7 +153,9 @@ public:
         for (auto* glide : { &under, &zonesIn, &mixNow, &trimNow })
             glide->jump();
         resets.start (settings.reset);
-        pulseHeld = pulseWas = false;
+        pulseHeld = pulseWas = heardHit = false;
+        window = 0;
+        since = 0;
         ticks = 0;
         untilBeat = 0.0;
         untilControl = 0;
@@ -175,17 +184,31 @@ public:
         const auto perBeat = std::max (static_cast<double> (rumination::tickSamples),
                                        rate * 60.0 / std::max (bpm, 1.0) * beatsPerDivision[static_cast<std::size_t> (settings.division)]);
         untilBeat = std::min (untilBeat, perBeat);
+        beatSeconds = 60.0 / std::max (bpm, 1.0);
+        tickSeconds = perBeat / rate;
 
         auto peakLeft = 0.0f, peakRight = 0.0f;
         for (int i = 0; i < samples; ++i)
         {
-            // The clock: Pulse and Quantise land on the sample.
+            // The clock, and Trigger: what Freeze and the zone freezes wait for lands on the sample.
             untilBeat -= 1.0;
+            auto go = settings.trigger == atOnce || (settings.trigger == onHit && heardHit);
             if (untilBeat <= 0.0)
             {
                 untilBeat += perBeat;
                 beat (settings);
+                go = go || settings.trigger == onClock;
+                if (settings.trigger == onClockHit)
+                    window = static_cast<int> (0.06 * rate);
             }
+            if (window > 0 && (heardHit || --window == 0))
+            {
+                go = true;
+                window = 0;
+            }
+            heardHit = false;
+            if (go)
+                change (settings);
             if (--untilControl <= 0)
             {
                 untilControl = rumination::tickSamples;
@@ -195,6 +218,9 @@ public:
             const auto heard = input.tick ({ left[i], right[i] });
             const auto inLeft = static_cast<double> (heard.left), inRight = static_cast<double> (heard.right);
             const auto loop = freeze.tick ({ static_cast<float> (inLeft), static_cast<float> (inRight) });
+            heardHit = freeze.takeHit();
+            if (heardHit)
+                put (shownClock[3], static_cast<double> (++hitsHeard));
             const auto gone = 1.0 - under.tick (fadeIn);
             const rumination::Frame held { static_cast<float> (inLeft * gone + static_cast<double> (loop.left)),
                                            static_cast<float> (inRight * gone + static_cast<double> (loop.right)) };
@@ -240,7 +266,7 @@ public:
         send ("view", shownView);     // frozen, where the loop begins, how long it is and its playhead, 0 to 1
         send ("moved", shownMoved);   // where modulation has taken each modulated control, 0 to 1, in phase order
         send ("drift", shownDrift);   // the Rossler's x and y, -1 to 1
-        send ("clock", shownClock);   // ticks so far, held by Pulse, BPM
+        send ("clock", shownClock);   // ticks so far, held by Pulse, BPM, hits heard so far
         std::array<float, rumination::Freeze::columns> wave {};
         freeze.wave (wave, shownView[0].load (std::memory_order_relaxed) > 0.5f);
         out ("wave", std::span<const float> { wave });
@@ -266,7 +292,7 @@ private:
     }
 
     // A tick of the clock. Pulse lets the input through for its first number of ticks, then holds for its second.
-    // Quantise makes Freeze and the zone freezes wait for one.
+    // Lock sends the loop back to its start each time it should begin again on the clock: its length in ticks, rounded.
     void beat (const Settings& s) noexcept
     {
         if (s.pulse)
@@ -276,23 +302,42 @@ private:
         }
         ++ticks;
         put (shownClock[0], static_cast<double> (ticks));
-        if (s.quantise || s.pulse)
+        if (frozen)
         {
-            frozen = (s.freeze && ! freezeHeld) || pulseHeld;
-            if (s.quantise)
-                zoneOn = s.zoneFreeze;
-            control (s, false);
+            ++since;
+            const auto every = std::max (1L, std::lround (freeze.where().length / tickSeconds));
+            if (s.lock && since % every == 0)
+                freeze.restart();
         }
     }
 
-    // Every tickSamples, and on a tick of the clock, so a freeze lands on it. Drift only moves on the first.
+    // What Trigger waited for has come: Freeze and the zone freezes take what is asked of them now.
+    void change (const Settings& s) noexcept
+    {
+        const auto wanted = (s.freeze && ! freezeHeld) || pulseHeld;
+        if (wanted && ! frozen)
+            since = 0;
+        frozen = wanted;
+        zoneOn = s.zoneFreeze;
+        control (s, false);
+    }
+
+    // Size kept to the beat: the nearest whole number of beats, halved or doubled (a 16th up to 32 beats), that fits.
+    // Size at the top is still the whole buffer.
+    double inBeats (double seconds) const noexcept
+    {
+        constexpr auto most = 30.0;
+        if (seconds >= most - 0.01)
+            return seconds;
+        auto beats = std::clamp (std::exp2 (std::round (std::log2 (std::max (seconds, 0.001) / beatSeconds))), 0.25, 32.0);
+        while (beats > 0.25 && beats * beatSeconds > most)
+            beats /= 2.0;
+        return beats * beatSeconds;
+    }
+
+    // Every tickSamples, and when Trigger lets a change through, so a freeze lands on it. Drift only moves on the first.
     void control (const Settings& s, bool moving = true) noexcept
     {
-        if (! s.quantise)
-        {
-            frozen = (s.freeze && ! freezeHeld) || pulseHeld;
-            zoneOn = s.zoneFreeze;
-        }
         // The standard modulation, counted in tickSamples from the start, so the host's buffer size doesn't change it.
         if (moving)
         {
@@ -300,7 +345,8 @@ private:
             targets.move (rumination::planeOf (drift));
         }
         const auto at = [this] (Moved which) { return targets.value (which); };
-        freeze.set ({ frozen, at (atPosition) / 100.0, at (atSize), std::round (at (atPitch)) }, {});
+        const auto length = s.sizeSync ? inBeats (at (atSize)) : at (atSize);
+        freeze.set ({ frozen, at (atPosition) / 100.0, length, std::round (at (atPitch)), s.snap, s.sensitivity }, {});
         under.to = frozen ? 1.0 : 0.0;
         Zones::Settings zoneSettings;
         zoneSettings.freeze = zoneOn;
@@ -332,7 +378,8 @@ private:
         while (value > now && ! peak.compare_exchange_weak (now, value, std::memory_order_relaxed)) {}
     }
 
-    double rate = 48000.0, quick = 0.001, fadeIn = 0.001, hostTempo = 0.0, untilBeat = 0.0;
+    static constexpr int atOnce = 0, onClock = 1, onHit = 2, onClockHit = 3;
+    double rate = 48000.0, quick = 0.001, fadeIn = 0.001, hostTempo = 0.0, untilBeat = 0.0, beatSeconds = 0.5, tickSeconds = 0.5;
     rumination::Input input;
     rumination::Freeze freeze;
     Zones zones;
@@ -341,14 +388,16 @@ private:
     engine::DryDelay bufferLate, inputLate;
     rumination::Glide under, zonesIn, mixNow, trimNow;
     params::Resets<resetButtons.size()> resets { resetButtons };
-    bool frozen = false, freezeHeld = false, pulseHeld = false, pulseWas = false;
+    bool frozen = false, freezeHeld = false, pulseHeld = false, pulseWas = false, heardHit = false;
+    int window = 0;
+    long since = 0, hitsHeard = 0;
     std::array<bool, 3> zoneOn {};
     long ticks = 0;
     int untilControl = 0;
 
     Values<2> shownPeaks {}, shownDrift {}, shownSplits {};
     Values<modulated.size()> shownMoved {};
-    Values<3> shownClock {};
+    Values<4> shownClock {};
     Values<4> shownView {};
 };
 }

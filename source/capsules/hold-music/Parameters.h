@@ -4,7 +4,7 @@
 
 // Hold Music's parameters: every control on the page (ui/index.html), with the sketch's ids, ranges, defaults and CCs
 // (handoff/prototype.html), and FINE. A percentage is 0 to 100 here and 0 to 1 on the page; the plugin doesn't see
-// that, as they share positions. Every knob and fader but Input, Drift, Tempo, Trim and Mix has an attenuverter
+// that, as they share positions. Every knob and fader but Input, Drift, Tempo, Hits, Trim and Mix has an attenuverter
 // (<id>_mod, no CC), as the library's standard modulation has it (Modulation.h).
 namespace capsule::param
 {
@@ -19,6 +19,8 @@ inline constexpr params::FloatParameter driftRate { "drift_rate", "Drift", 0.0f,
 
 // Clock
 inline constexpr params::FloatParameter tempo { "tempo", "Tempo", 40.0f, 200.0f, 90.0f, 1.0f, "BPM", 1 };
+// How small a hit Freeze hears (Onset.h): 0 only big ones, 100 small ones too.
+inline constexpr params::FloatParameter sensitivity { "sensitivity", "Hits", 0.0f, 100.0f, 50.0f, 1.0f, "%", 1 };
 
 // Zones
 inline constexpr params::FloatParameter splitLow { "split_low", "Low/Mid", 100.0f, 1000.0f, 250.0f, 0.3f, "Hz", 1 };
@@ -49,11 +51,15 @@ inline constexpr params::SteppedParameter division { "division", "Division", { "
 inline constexpr params::SteppedParameter clockMode { "clock_mode", "Clock", { "Internal", "Host" }, 2, 0, 1 };
 // Ticks let through, then ticks held.
 inline constexpr params::SteppedParameter pattern { "pulse_pattern", "Pattern", { "1:1", "1:3", "2:2", "1:7", "4:4" }, 5, 1, 1 };
+// When Freeze and the zone freezes change: at once, on a tick, on a hit, or on the first hit just after a tick.
+inline constexpr params::SteppedParameter trigger { "trigger", "Trigger", { "Now", "Clock", "Hit", "Clock+Hit" }, 4, 1, 1 };
 
 inline constexpr params::BoolParameter inputMute { "input_mute", "Mute", false, 1 };
 inline constexpr params::BoolParameter freeze { "freeze", "Freeze", false, 1 };
 inline constexpr params::BoolParameter pulse { "pulse", "Pulse", false, 1 };
-inline constexpr params::BoolParameter quantise { "quantise", "Quantise", true, 1 };
+inline constexpr params::BoolParameter snap { "snap", "Snap", false, 1 };
+inline constexpr params::BoolParameter sizeSync { "size_sync", "Sync", false, 1 };
+inline constexpr params::BoolParameter lock { "lock", "Lock", false, 1 };
 inline constexpr params::BoolParameter zones { "zones", "Zones", false, 1 };
 inline constexpr params::BoolParameter freezeLow { "freeze_low", "Freeze Low", false, 1 };
 inline constexpr params::BoolParameter freezeMid { "freeze_mid", "Freeze Mid", false, 1 };
@@ -70,11 +76,11 @@ inline constexpr params::BoolParameter fine { "fine", "Fine", false, 1 };
 
 // Host parameter order: floats, then stepped, then bools.
 inline constexpr std::array floats {
-    &inputLevel, &position, &size, &pitch, &driftRate, &tempo, &splitLow, &splitHigh, &tilt, &threshold, &levelLow, &levelMid,
+    &inputLevel, &position, &size, &pitch, &driftRate, &tempo, &sensitivity, &splitLow, &splitHigh, &tilt, &threshold, &levelLow, &levelMid,
     &levelHigh, &trim, &mix, &positionMod, &sizeMod, &pitchMod, &splitLowMod, &splitHighMod, &tiltMod, &thresholdMod,
     &levelLowMod, &levelMidMod, &levelHighMod
 };
-inline constexpr std::array stepped { &division, &clockMode, &pattern };
-inline constexpr std::array bools { &inputMute, &freeze, &pulse, &quantise, &zones, &freezeLow, &freezeMid, &freezeHigh, &fine,
+inline constexpr std::array stepped { &division, &clockMode, &pattern, &trigger };
+inline constexpr std::array bools { &inputMute, &freeze, &snap, &sizeSync, &lock, &pulse, &zones, &freezeLow, &freezeMid, &freezeHigh, &fine,
     &bufferReset, &bufferModReset, &clockReset, &zonesReset, &zonesModReset, &outputReset };
 }
