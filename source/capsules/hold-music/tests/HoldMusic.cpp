@@ -8,8 +8,10 @@
 #include <cmath>
 #include <cstddef>
 #include <functional>
+#include <map>
 #include <memory>
 #include <numbers>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -20,6 +22,22 @@ using Input = std::function<double (double)>;   // the sound at a time in second
 
 double tone (double t) { return 0.3 * std::sin (2.0 * std::numbers::pi * 220.0 * t) + 0.1 * std::sin (2.0 * std::numbers::pi * 1830.0 * t); }
 double silence (double) { return 0.0; }
+
+// Settings as the plugin reads them: every control at its default, but those named.
+capsule::Settings settingsWith (const std::map<std::string, float>& changed = {})
+{
+    const auto get = [&] (const auto& p) -> float {
+        if (const auto found = changed.find (p.id); found != changed.end())
+            return found->second;
+        if constexpr (requires { p.defaultIndex; })
+            return static_cast<float> (p.defaultIndex);
+        else if constexpr (requires { p.minimum; })
+            return p.defaultValue;
+        else
+            return p.defaultValue ? 1.0f : 0.0f;
+    };
+    return capsule::Capsule::read (get);
+}
 
 struct Rig
 {
@@ -80,25 +98,21 @@ bool allSane (const std::vector<float>& sound)
 
 TEST_CASE ("Hold Music: as it opens, it is the input, only as late as it reports", "[capsule]")
 {
-    Rig rig { capsule::Settings {} };
+    Rig rig { settingsWith() };
     const auto heard = rig.play (3.0, tone);
     CHECK (offBy (heard, rig.in) < 1.0e-6);
 }
 
 TEST_CASE ("Hold Music: Zones on with nothing held changes nothing", "[capsule]")
 {
-    capsule::Settings s;
-    s.zones = true;
-    Rig rig { s };
+    Rig rig { settingsWith ({ { "zones", 1.0f } }) };
     const auto heard = rig.play (3.0, tone);
     CHECK (offBy (heard, rig.in) < 1.0e-3);
 }
 
 TEST_CASE ("Hold Music: Freeze keeps playing what was just played", "[capsule]")
 {
-    capsule::Settings s;
-    s.quantise = false;
-    Rig rig { s };
+    Rig rig { settingsWith ({ { "quantise", 0.0f } }) };
     rig.play (2.0, tone);
     rig.settings.freeze = true;
     rig.play (0.5, tone);
@@ -114,12 +128,8 @@ TEST_CASE ("Hold Music: Freeze keeps playing what was just played", "[capsule]")
 
 TEST_CASE ("Hold Music: Quantise holds a freeze until the next tick", "[capsule]")
 {
-    capsule::Settings s;
-    s.tempo = 60.0;   // a tick a second
-    s.division = 2;
-    s.position = 0.0;   // the loop is the first second, which has the tone in it
-    s.length = 1.0;
-    Rig rig { s };
+    // A tick a second, and the loop the first second, which has the tone in it.
+    Rig rig { settingsWith ({ { "tempo", 60.0f }, { "division", 2.0f }, { "position", 0.0f }, { "size", 1.0f } }) };
     rig.play (2.1, tone);
     rig.settings.freeze = true;
     const auto waiting = rig.play (0.5, silence);
@@ -130,34 +140,30 @@ TEST_CASE ("Hold Music: Quantise holds a freeze until the next tick", "[capsule]
 
 TEST_CASE ("Hold Music: everything pushed at once stays sane", "[capsule]")
 {
-    capsule::Settings s;
-    s.quantise = false;
-    s.positionMod = 1.0;
-    s.sizeMod = -1.0;
-    s.driftRate = 2.0;
-    s.semitones = 12.0;
-    s.pulse = true;
-    s.pattern = 0;
-    s.division = 0;
-    s.zones = true;
-    s.zoneSettings.freeze = { true, true, true };
-    s.zoneSettings.tilt = 12.0f;
-    s.zoneSettings.levelDb = { 6.0f, 6.0f, 6.0f };
-    s.trimDb = 12.0;
+    std::map<std::string, float> pushed { { "quantise", 0.0f }, { "drift_rate", 2.0f }, { "pitch", 12.0f }, { "pulse", 1.0f },
+                                          { "pulse_pattern", 0.0f }, { "division", 0.0f }, { "zones", 1.0f }, { "freeze_low", 1.0f },
+                                          { "freeze_mid", 1.0f }, { "freeze_high", 1.0f }, { "tilt", 12.0f }, { "level_low", 6.0f },
+                                          { "level_mid", 6.0f }, { "level_high", 6.0f }, { "trim", 12.0f }, { "input_level", 12.0f } };
+    auto way = 100.0f;
+    for (const auto& target : capsule::modulated)
+    {
+        pushed[target.amount->id] = way;   // every attenuverter fully on, alternately each way
+        way = -way;
+    }
+    const auto s = settingsWith (pushed);
     Rig rig { s };
     CHECK (allSane (rig.play (6.0, tone)));
 }
 
 TEST_CASE ("Hold Music: Reset buttons move their knobs once a press", "[capsule]")
 {
-    capsule::Settings s;
-    Rig rig { s };
+    Rig rig { settingsWith() };
     rig.play (0.1, silence);
-    rig.settings.reset = { true, true, false, false, false };
+    rig.settings.reset = { true, true, false, false, false, false };
     rig.play (0.01, silence);
     std::vector<std::pair<std::string, float>> moved;
     rig.capsule->takeMoves ([&] (const params::FloatParameter& knob, float value) { moved.emplace_back (knob.id, value); });
-    REQUIRE (moved.size() == 6);
+    REQUIRE (moved.size() == 7);
     CHECK (moved[0] == std::pair<std::string, float> { "position", capsule::param::position.defaultValue });
     CHECK (moved[4] == std::pair<std::string, float> { "position_mod", 0.0f });
 
@@ -165,4 +171,33 @@ TEST_CASE ("Hold Music: Reset buttons move their knobs once a press", "[capsule]
     rig.play (0.01, silence);
     rig.capsule->takeMoves ([&] (const params::FloatParameter& knob, float value) { moved.emplace_back (knob.id, value); });
     CHECK (moved.empty());
+}
+
+TEST_CASE ("Hold Music: an attenuverter moves its control with the Rossler, and none moves at 0", "[capsule]")
+{
+    auto s = settingsWith ({ { "drift_rate", 2.0f }, { "tilt_mod", 100.0f } });
+    capsule::Capsule hold;
+    hold.prepare (48000.0, s);
+    std::vector<float> left (64), right (64);
+    auto lowest = 1.0f, highest = 0.0f, still = 0.0f;
+    for (int block = 0; block < 1500; ++block)   // 2 s at 2 turns a second
+    {
+        hold.process (left.data(), right.data(), 64, s);
+        hold.live ([&] (const char* name, std::span<const float> values) {
+            if (std::string (name) != "moved")
+                return;
+            lowest = std::min (lowest, values[capsule::atTilt]);
+            highest = std::max (highest, values[capsule::atTilt]);
+            still = std::max (still, std::abs (values[capsule::atThreshold] - 0.0f));
+        });
+    }
+    CHECK (highest - lowest > 0.3f);
+    CHECK (still < 1.0e-6f);   // Threshold's attenuverter is at 0, and Threshold is at the bottom of its travel
+}
+
+TEST_CASE ("Hold Music: Mute silences what comes in", "[capsule]")
+{
+    Rig rig { settingsWith ({ { "input_mute", 1.0f } }) };
+    const auto heard = rig.play (1.0, tone);
+    CHECK (loudness (heard, 4800) < 1.0e-4);
 }

@@ -3,9 +3,11 @@
 #include "../../engine/DryDelay.h"
 #include "../../library/rumination-lab/sound/Freeze.h"
 #include "../../library/rumination-lab/sound/Glide.h"
+#include "../../library/rumination-lab/sound/Input.h"
+#include "../../library/rumination-lab/sound/Modulation.h"
+#include "../../library/rumination-lab/sound/Rossler.h"
 #include "../../params/Resets.h"
 #include "Parameters.h"
-#include "Rossler.h"
 #include "Zones.h"
 #include <algorithm>
 #include <array>
@@ -16,10 +18,11 @@
 #include <type_traits>
 #include <utility>
 
-// Hold Music: a 30 second buffer to put in front of anything. Live, it passes the input through. Freeze loops a part of
-// what was just played (rumination::Freeze at 30 s, stereo), Drift moves the loop, and a clock runs the freezes. Then
-// three spectral zones (Zones.h), off by default, Mix with the input, Trim and a ceiling. The page is ui/index.html, and
-// the sketch it came from handoff/prototype.html.
+// Hold Music: a 30 second buffer to put in front of anything. The standard input stage, then the buffer: live, it passes
+// the input through, and Freeze loops a part of what was just played (rumination::Freeze at 30 s, stereo). A clock runs
+// the freezes. Then three spectral zones (Zones.h), off by default, Mix with the input, Trim and a ceiling. Every knob and
+// fader but Input, Drift, Tempo, Trim and Mix has an attenuverter, moved by one Rossler (Modulation.h). The page is
+// ui/index.html, and the sketch it came from handoff/prototype.html.
 namespace capsule
 {
 // The window's opening size, 0.8 of the page's panel (1240 x 900): the page scales itself to fit.
@@ -31,29 +34,45 @@ inline constexpr int editorHeight = 720;
 namespace reset
 {
 inline constexpr std::array<const params::FloatParameter*, 4> buffer { &param::position, &param::size, &param::pitch, &param::driftRate };
-inline constexpr std::array<const params::FloatParameter*, 2> bufferMod { &param::positionMod, &param::sizeMod };
+inline constexpr std::array<const params::FloatParameter*, 3> bufferMod { &param::positionMod, &param::sizeMod, &param::pitchMod };
 inline constexpr std::array<const params::FloatParameter*, 1> clock { &param::tempo };
 inline constexpr std::array<const params::FloatParameter*, 7> zones { &param::splitLow, &param::splitHigh, &param::tilt, &param::threshold,
                                                                       &param::levelLow, &param::levelMid, &param::levelHigh };
+inline constexpr std::array<const params::FloatParameter*, 7> zonesMod { &param::splitLowMod, &param::splitHighMod, &param::tiltMod,
+                                                                         &param::thresholdMod, &param::levelLowMod, &param::levelMidMod,
+                                                                         &param::levelHighMod };
 inline constexpr std::array<const params::FloatParameter*, 2> output { &param::trim, &param::mix };
 }
 inline constexpr std::array resetButtons {
     params::Reset { &param::bufferReset, reset::buffer, false }, params::Reset { &param::bufferModReset, reset::bufferMod, true },
     params::Reset { &param::clockReset, reset::clock, false }, params::Reset { &param::zonesReset, reset::zones, false },
-    params::Reset { &param::outputReset, reset::output, false }
+    params::Reset { &param::zonesModReset, reset::zonesMod, true }, params::Reset { &param::outputReset, reset::output, false }
 };
+
+// The modulated controls, in the page's phase order (its control list's order).
+inline constexpr std::array modulated {
+    rumination::Target { &param::position, &param::positionMod }, rumination::Target { &param::size, &param::sizeMod },
+    rumination::Target { &param::pitch, &param::pitchMod }, rumination::Target { &param::splitLow, &param::splitLowMod },
+    rumination::Target { &param::splitHigh, &param::splitHighMod }, rumination::Target { &param::tilt, &param::tiltMod },
+    rumination::Target { &param::threshold, &param::thresholdMod }, rumination::Target { &param::levelLow, &param::levelLowMod },
+    rumination::Target { &param::levelMid, &param::levelMidMod }, rumination::Target { &param::levelHigh, &param::levelHighMod }
+};
+enum Moved : std::size_t { atPosition, atSize, atPitch, atSplitLow, atSplitHigh, atTilt, atThreshold, atLevelLow, atLevelMid, atLevelHigh };
+using Targets = rumination::Targets<modulated.size()>;
 inline constexpr params::Resets<resetButtons.size()> resetTable { resetButtons };
 
 struct Settings
 {
+    double inputDb = 0.0;
+    bool inputMuted = false;
     bool freeze = false;
-    double position = 0.967, length = 1.0, semitones = 0.0;
-    double positionMod = 0.0, sizeMod = 0.0, driftRate = 0.15;
+    Targets targets { modulated };   // the modulated controls as set, and their attenuverters
+    double driftRate = 0.15;
     double tempo = 120.0;
     int division = 2, pattern = 1;
     bool host = false, pulse = false, quantise = true;
     bool zones = false;
-    Zones::Settings zoneSettings;   // its freezes are what is asked for; the clock decides when
+    std::array<bool, 3> zoneFreeze {};   // what is asked for; the clock decides when
     double trimDb = 0.0, mix = 1.0;
     params::Resets<resetButtons.size()>::Pressed reset {};
 };
@@ -84,12 +103,10 @@ public:
         const auto index = [&] (const auto& choice) { return std::clamp (static_cast<int> (std::lround (get (choice))), 0, choice.count - 1); };
 
         Settings s;
+        s.inputDb = number (param::inputLevel);
+        s.inputMuted = isOn (param::inputMute);
         s.freeze = isOn (param::freeze);
-        s.position = part (param::position);
-        s.length = number (param::size);
-        s.semitones = std::round (number (param::pitch));
-        s.positionMod = part (param::positionMod);
-        s.sizeMod = part (param::sizeMod);
+        s.targets.read (get);
         s.driftRate = number (param::driftRate);
         s.tempo = number (param::tempo);
         s.division = index (param::division);
@@ -98,12 +115,7 @@ public:
         s.pattern = index (param::pattern);
         s.quantise = isOn (param::quantise);
         s.zones = isOn (param::zones);
-        s.zoneSettings.freeze = { isOn (param::freezeLow), isOn (param::freezeMid), isOn (param::freezeHigh) };
-        s.zoneSettings.low = get (param::splitLow);
-        s.zoneSettings.high = get (param::splitHigh);
-        s.zoneSettings.tilt = get (param::tilt);
-        s.zoneSettings.threshold = get (param::threshold);
-        s.zoneSettings.levelDb = { get (param::levelLow), get (param::levelMid), get (param::levelHigh) };
+        s.zoneFreeze = { isOn (param::freezeLow), isOn (param::freezeMid), isOn (param::freezeHigh) };
         s.trimDb = number (param::trim);
         s.mix = part (param::mix);
         s.reset = resetTable.read (get);
@@ -113,6 +125,7 @@ public:
     void prepare (double newRate, const Settings& settings)
     {
         rate = newRate;
+        input.prepare (rate, settings.inputDb, settings.inputMuted);
         freeze.prepare (rate, 30.0, 2);
         // A host can prepare again while Freeze is on. With the same settings the loop is kept (Freeze.h); if it is gone,
         // Freeze waits to be pressed again rather than looping silence.
@@ -121,9 +134,11 @@ public:
         zones.prepare (rate);
         bufferLate.prepare (Zones::size);
         inputLate.prepare (Zones::size);
-        drift.start();
-        quick = glideOver (0.02, rate);
-        fadeIn = glideOver (0.015, rate);
+        drift = {};
+        targets = settings.targets;
+        targets.move (rumination::planeOf (drift));
+        quick = rumination::glideOver (0.02, rate);
+        fadeIn = rumination::glideOver (0.015, rate);
         under.to = frozen ? 1.0 : 0.0;
         zonesIn.to = settings.zones ? 1.0 : 0.0;
         mixNow.to = settings.mix;
@@ -145,6 +160,8 @@ public:
     void process (float* left, float* right, int samples, const Settings& settings) noexcept
     {
         resets.take (settings.reset);
+        input.set (settings.inputDb, settings.inputMuted);
+        targets = settings.targets;
         if (settings.pulse && ! pulseWas)
             ticks = 0;
         if (! settings.pulse)
@@ -175,7 +192,8 @@ public:
                 control (settings);
             }
 
-            const auto inLeft = safe (left[i]), inRight = safe (right[i]);
+            const auto heard = input.tick ({ left[i], right[i] });
+            const auto inLeft = static_cast<double> (heard.left), inRight = static_cast<double> (heard.right);
             const auto loop = freeze.tick ({ static_cast<float> (inLeft), static_cast<float> (inRight) });
             const auto gone = 1.0 - under.tick (fadeIn);
             const rumination::Frame held { static_cast<float> (inLeft * gone + static_cast<double> (loop.left)),
@@ -195,6 +213,7 @@ public:
         }
         raise (shownPeaks[0], peakLeft);
         raise (shownPeaks[1], peakRight);
+        input.publish();
     }
 
     // The knobs a Reset moves. The plugin sets them.
@@ -210,6 +229,8 @@ public:
     {
         const std::array peaks { shownPeaks[0].exchange (0.0f, std::memory_order_relaxed), shownPeaks[1].exchange (0.0f, std::memory_order_relaxed) };
         out ("out", std::span<const float> { peaks });
+        const auto inPeaks = input.takePeaks();
+        out ("in", std::span<const float> { inPeaks });
         const auto send = [&out] (const char* name, const auto& values) {
             std::array<float, std::tuple_size_v<std::remove_cvref_t<decltype (values)>>> now {};
             for (std::size_t i = 0; i < now.size(); ++i)
@@ -217,7 +238,7 @@ public:
             out (name, std::span<const float> { now });
         };
         send ("view", shownView);     // frozen, where the loop begins, how long it is and its playhead, 0 to 1
-        send ("loop", shownLoop);     // where Drift has taken Position (0 to 1) and Size (seconds)
+        send ("moved", shownMoved);   // where modulation has taken each modulated control, 0 to 1, in phase order
         send ("drift", shownDrift);   // the Rossler's x and y, -1 to 1
         send ("clock", shownClock);   // ticks so far, held by Pulse, BPM
         std::array<float, rumination::Freeze::columns> wave {};
@@ -234,12 +255,6 @@ public:
 private:
     template <std::size_t count>
     using Values = std::array<std::atomic<float>, count>;
-
-    static double safe (float sample) noexcept
-    {
-        const auto value = static_cast<double> (sample);
-        return rumination::isSane (value) ? std::clamp (value, -100.0, 100.0) : 0.0;
-    }
 
     // Leaves anything under 0.9 alone, and never reaches 1.
     static double ceiling (double value) noexcept
@@ -265,7 +280,7 @@ private:
         {
             frozen = (s.freeze && ! freezeHeld) || pulseHeld;
             if (s.quantise)
-                zoneOn = s.zoneSettings.freeze;
+                zoneOn = s.zoneFreeze;
             control (s, false);
         }
     }
@@ -276,31 +291,38 @@ private:
         if (! s.quantise)
         {
             frozen = (s.freeze && ! freezeHeld) || pulseHeld;
-            zoneOn = s.zoneSettings.freeze;
+            zoneOn = s.zoneFreeze;
         }
+        // The standard modulation, counted in tickSamples from the start, so the host's buffer size doesn't change it.
         if (moving)
+        {
             drift.advance (static_cast<double> (rumination::tickSamples) / rate, s.driftRate);
-        const auto bend = [] (double amount) { return amount * std::abs (amount); };
-        freeze.set ({ frozen, s.position, s.length, s.semitones },
-                    { drift.outX() * bend (s.positionMod) * 0.5, drift.outY() * bend (s.sizeMod) * 2.0, 0.0 });
+            targets.move (rumination::planeOf (drift));
+        }
+        const auto at = [this] (Moved which) { return targets.value (which); };
+        freeze.set ({ frozen, at (atPosition) / 100.0, at (atSize), std::round (at (atPitch)) }, {});
         under.to = frozen ? 1.0 : 0.0;
-        auto zoneSettings = s.zoneSettings;
+        Zones::Settings zoneSettings;
         zoneSettings.freeze = zoneOn;
+        zoneSettings.low = static_cast<float> (at (atSplitLow));
+        zoneSettings.high = static_cast<float> (at (atSplitHigh));
+        zoneSettings.tilt = static_cast<float> (at (atTilt));
+        zoneSettings.threshold = static_cast<float> (at (atThreshold));
+        zoneSettings.levelDb = { static_cast<float> (at (atLevelLow)), static_cast<float> (at (atLevelMid)), static_cast<float> (at (atLevelHigh)) };
         zones.set (zoneSettings);
 
-        const auto& now = freeze.where();
         put (shownView[0], freeze.isOn() ? 1.0 : 0.0);
         put (shownView[1], freeze.shownBegin());
         put (shownView[2], freeze.shownLength());
         put (shownView[3], freeze.shownHead());
-        put (shownLoop[0], now.position);
-        put (shownLoop[1], now.length);
+        for (std::size_t k = 0; k < modulated.size(); ++k)
+            put (shownMoved[k], targets.normalised (k));
         put (shownDrift[0], drift.outX());
         put (shownDrift[1], drift.outY());
         put (shownClock[1], pulseHeld && ! s.freeze ? 1.0 : 0.0);
         put (shownClock[2], s.host && hostTempo > 0.0 ? hostTempo : s.tempo);
-        put (shownSplits[0], static_cast<double> (s.zoneSettings.low));
-        put (shownSplits[1], static_cast<double> (s.zoneSettings.high));
+        put (shownSplits[0], at (atSplitLow));
+        put (shownSplits[1], at (atSplitHigh));
     }
 
     static void put (std::atomic<float>& shown, double value) noexcept { shown.store (static_cast<float> (value), std::memory_order_relaxed); }
@@ -311,9 +333,11 @@ private:
     }
 
     double rate = 48000.0, quick = 0.001, fadeIn = 0.001, hostTempo = 0.0, untilBeat = 0.0;
+    rumination::Input input;
     rumination::Freeze freeze;
     Zones zones;
-    Rossler drift;
+    rumination::Rossler drift;
+    Targets targets { modulated };
     engine::DryDelay bufferLate, inputLate;
     rumination::Glide under, zonesIn, mixNow, trimNow;
     params::Resets<resetButtons.size()> resets { resetButtons };
@@ -322,7 +346,8 @@ private:
     long ticks = 0;
     int untilControl = 0;
 
-    Values<2> shownPeaks {}, shownLoop {}, shownDrift {}, shownSplits {};
+    Values<2> shownPeaks {}, shownDrift {}, shownSplits {};
+    Values<modulated.size()> shownMoved {};
     Values<3> shownClock {};
     Values<4> shownView {};
 };

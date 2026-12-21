@@ -4,12 +4,11 @@
   "channel": "all",
   "message": "cc",
   "parameters": [
+    { "id": "input_level", "name": "Input", "kind": "continuous", "cc": 43 },
     { "id": "position", "name": "Position", "kind": "continuous", "cc": 21 },
     { "id": "size", "name": "Size", "kind": "continuous", "cc": 22 },
     { "id": "pitch", "name": "Pitch", "kind": "continuous", "cc": 23 },
     { "id": "drift_rate", "name": "Drift", "kind": "continuous", "cc": 24 },
-    { "id": "position_mod", "name": "Position Mod", "kind": "continuous", "cc": 43 },
-    { "id": "size_mod", "name": "Size Mod", "kind": "continuous", "cc": 44 },
     { "id": "tempo", "name": "Tempo", "kind": "continuous", "cc": 25 },
     { "id": "split_low", "name": "Low/Mid", "kind": "continuous", "cc": 26 },
     { "id": "split_high", "name": "Mid/High", "kind": "continuous", "cc": 27 },
@@ -20,9 +19,24 @@
     { "id": "level_high", "name": "High Level", "kind": "continuous", "cc": 53 },
     { "id": "trim", "name": "Trim", "kind": "continuous", "cc": 42 },
     { "id": "mix", "name": "Mix", "kind": "continuous", "cc": 59 },
+    { "id": "position_mod", "name": "Position Mod", "kind": "continuous", "cc": null },
+    { "id": "size_mod", "name": "Size Mod", "kind": "continuous", "cc": null },
+    { "id": "pitch_mod", "name": "Pitch Mod", "kind": "continuous", "cc": null },
+    { "id": "split_low_mod", "name": "Low/Mid Mod", "kind": "continuous", "cc": null },
+    { "id": "split_high_mod", "name": "Mid/High Mod", "kind": "continuous", "cc": null },
+    { "id": "tilt_mod", "name": "Tilt Mod", "kind": "continuous", "cc": null },
+    { "id": "threshold_mod", "name": "Threshold Mod", "kind": "continuous", "cc": null },
+    { "id": "level_low_mod", "name": "Low Level Mod", "kind": "continuous", "cc": null },
+    { "id": "level_mid_mod", "name": "Mid Level Mod", "kind": "continuous", "cc": null },
+    { "id": "level_high_mod", "name": "High Level Mod", "kind": "continuous", "cc": null },
     { "id": "division", "name": "Division", "kind": "choice", "cc": 115, "options": ["1/16", "1/8", "1/4", "1/2", "1 Bar", "2 Bar", "4 Bar"], "values": "pedal" },
-    { "id": "clock_mode", "name": "Clock", "kind": "choice", "cc": 107, "options": ["Internal", "Host"], "values": "pedal" },
-    { "id": "pulse_pattern", "name": "Pattern", "kind": "choice", "cc": 106, "options": ["1:1", "1:3", "2:2", "1:7", "4:4"], "values": "pedal" },
+    { "id": "clock_mode", "name": "Clock", "kind": "choice", "cc": null, "options": [
+        "Internal", "Host"
+      ], "values": "pedal" },
+    { "id": "pulse_pattern", "name": "Pattern", "kind": "choice", "cc": 107, "options": [
+        "1:1", "1:3", "2:2", "1:7", "4:4"
+      ], "values": "pedal" },
+    { "id": "input_mute", "name": "Mute", "kind": "toggle", "cc": 93 },
     { "id": "freeze", "name": "Freeze", "kind": "toggle", "cc": 81 },
     { "id": "pulse", "name": "Pulse", "kind": "toggle", "cc": 82 },
     { "id": "quantise", "name": "Quantise", "kind": "toggle", "cc": 83 },
@@ -35,6 +49,7 @@
     { "id": "buffer_mod_reset", "name": "Buffer Mod Reset", "kind": "trigger", "cc": 102, "reaction": "momentary" },
     { "id": "clock_reset", "name": "Clock Reset", "kind": "trigger", "cc": 103, "reaction": "momentary" },
     { "id": "zones_reset", "name": "Zones Reset", "kind": "trigger", "cc": 104, "reaction": "momentary" },
-    { "id": "output_reset", "name": "Output Reset", "kind": "trigger", "cc": 105, "reaction": "momentary" }
+    { "id": "zones_mod_reset", "name": "Zones Mod Reset", "kind": "trigger", "cc": 105, "reaction": "momentary" },
+    { "id": "output_reset", "name": "Output Reset", "kind": "trigger", "cc": 106, "reaction": "momentary" }
   ]
 }

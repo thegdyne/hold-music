@@ -60,9 +60,9 @@
 <div class="stage-wrap">
   <div class="panel" id="panel" style="width: 1240px;">
   <div class="panel-header">
-    <div class="subbrand">Rumination Lab</div>
+    <div id="input"></div>
     <div class="nameplate">Hold Music</div>
-    <div><div id="meter" style="width:120px;"></div><div id="fineButton"></div></div>
+    <div style="gap:28px;"><div class="subbrand">Rumination Lab</div><div id="fineButton"></div><div id="output"></div></div>
   </div>
 
   <div class="display" style="height: 230px;"><canvas id="screen" width="2400" height="440"></canvas></div>
@@ -100,62 +100,67 @@ document.addEventListener("DOMContentLoaded", () => {
   const plugin = window.plugin;   // undefined in a browser
 
   // ---- controls. The plugin has the same ids, ranges and defaults (../Parameters.h) ----
-  const c = Lab.controls([
-  // Buffer
-  { id: "position",      name: "Position", min: 0,    max: 1,     def: 0.967, unit: "%",  cc: 21 },
-  { id: "size",          name: "Size",     min: 0.04, max: 30,    def: 1,     unit: "s",  cc: 22, skew: 0.3 },
-  { id: "pitch",         name: "Pitch",    min: -24,  max: 24,    def: 0,     unit: "st", cc: 23 },
-  { id: "drift_rate",    name: "Drift",    min: 0.02, max: 2,     def: 0.15,  unit: "",   cc: 24, skew: 0.4 },
-  { id: "freeze",        name: "Freeze",   kind: "toggle", def: 0, cc: 81 },
-  { id: "position_mod",  name: "Position Mod", min: -1, max: 1,   def: 0,     unit: "%",  cc: 43 },
-  { id: "size_mod",      name: "Size Mod", min: -1,   max: 1,     def: 0,     unit: "%",  cc: 44 },
+  const c = Lab.controls(Lab.withMods([
+    // Input, in the header
+    { id: "input_level",   name: "Input",    min: -24,  max: 12,    def: 0,     unit: "dB", cc: 43 },
+    { id: "input_mute",    name: "Mute",     kind: "toggle", def: 0, cc: 93 },
 
-  // Clock
-  { id: "tempo",         name: "Tempo",    min: 40,   max: 200,   def: 120,   unit: "",   cc: 25 },
-  { id: "division",      name: "Division", labels: ["1/16", "1/8", "1/4", "1/2", "1 Bar", "2 Bar", "4 Bar"], def: 2, cc: 115 },
-  { id: "clock_mode",    name: "Clock",    labels: ["Internal", "Host"], def: 0, cc: 107 },
-  { id: "pulse",         name: "Pulse",    kind: "toggle", def: 0, cc: 82 },
-  { id: "pulse_pattern", name: "Pattern",  labels: ["1:1", "1:3", "2:2", "1:7", "4:4"], def: 1, cc: 106 },
-  { id: "quantise",      name: "Quantise", kind: "toggle", def: 1, cc: 83 },
+    // Buffer
+    { id: "position",      name: "Position", min: 0,    max: 1,     def: 0.967, unit: "%",  cc: 21 },
+    { id: "size",          name: "Size",     min: 0.04, max: 30,    def: 1,     unit: "s",  cc: 22, skew: 0.3 },
+    { id: "pitch",         name: "Pitch",    min: -24,  max: 24,    def: 0,     unit: "st", cc: 23 },
+    { id: "drift_rate",    name: "Drift",    min: 0.02, max: 2,     def: 0.15,  unit: "",   cc: 24, skew: 0.4 },
+    { id: "freeze",        name: "Freeze",   kind: "toggle", def: 0, cc: 81 },
 
-  // Zones
-  { id: "split_low",     name: "Low/Mid",  min: 100,  max: 1000,  def: 250,   unit: "Hz", cc: 26, skew: 0.3 },
-  { id: "split_high",    name: "Mid/High", min: 1000, max: 12000, def: 3000,  unit: "Hz", cc: 27, skew: 0.3 },
-  { id: "tilt",          name: "Tilt",     min: -12,  max: 12,    def: 0,     unit: "dB", cc: 28 },
-  { id: "threshold",     name: "Threshold",min: -96,  max: 24,    def: -96,   unit: "dB", cc: 41 },
-  { id: "zones",         name: "Zones",    kind: "toggle", def: 0, cc: 84 },
-  { id: "freeze_low",    name: "Low",      kind: "toggle", def: 0, cc: 85 },
-  { id: "freeze_mid",    name: "Mid",      kind: "toggle", def: 0, cc: 86 },
-  { id: "freeze_high",   name: "High",     kind: "toggle", def: 0, cc: 87 },
-  { id: "level_low",     name: "Low",      min: -60,  max: 6,     def: 0,     unit: "dB", cc: 51 },
-  { id: "level_mid",     name: "Mid",      min: -60,  max: 6,     def: 0,     unit: "dB", cc: 52 },
-  { id: "level_high",    name: "High",     min: -60,  max: 6,     def: 0,     unit: "dB", cc: 53 },
+    // Clock
+    { id: "tempo",         name: "Tempo",    min: 40,   max: 200,   def: 120,   unit: "",   cc: 25 },
+    { id: "division",      name: "Division", labels: ["1/16", "1/8", "1/4", "1/2", "1 Bar", "2 Bar", "4 Bar"], def: 2, cc: 115 },
+    { id: "clock_mode",    name: "Clock",    labels: ["Internal", "Host"], def: 0 },
+    { id: "pulse",         name: "Pulse",    kind: "toggle", def: 0, cc: 82 },
+    { id: "pulse_pattern", name: "Pattern",  labels: ["1:1", "1:3", "2:2", "1:7", "4:4"], def: 1, cc: 107 },
+    { id: "quantise",      name: "Quantise", kind: "toggle", def: 1, cc: 83 },
 
-  // Output
-  { id: "trim",          name: "Trim",     min: -24,  max: 12,    def: 0,     unit: "dB", cc: 42 },
-  { id: "mix",           name: "Mix",      min: 0,    max: 1,     def: 1,     unit: "%",  cc: 59 },
+    // Zones
+    { id: "split_low",     name: "Low/Mid",  min: 100,  max: 1000,  def: 250,   unit: "Hz", cc: 26, skew: 0.3 },
+    { id: "split_high",    name: "Mid/High", min: 1000, max: 12000, def: 3000,  unit: "Hz", cc: 27, skew: 0.3 },
+    { id: "tilt",          name: "Tilt",     min: -12,  max: 12,    def: 0,     unit: "dB", cc: 28 },
+    { id: "threshold",     name: "Threshold",min: -96,  max: 24,    def: -96,   unit: "dB", cc: 41 },
+    { id: "zones",         name: "Zones",    kind: "toggle", def: 0, cc: 84 },
+    { id: "freeze_low",    name: "Low",      kind: "toggle", def: 0, cc: 85 },
+    { id: "freeze_mid",    name: "Mid",      kind: "toggle", def: 0, cc: 86 },
+    { id: "freeze_high",   name: "High",     kind: "toggle", def: 0, cc: 87 },
+    { id: "level_low",     name: "Low",      min: -60,  max: 6,     def: 0,     unit: "dB", cc: 51 },
+    { id: "level_mid",     name: "Mid",      min: -60,  max: 6,     def: 0,     unit: "dB", cc: 52 },
+    { id: "level_high",    name: "High",     min: -60,  max: 6,     def: 0,     unit: "dB", cc: 53 },
 
-  // Resets, in panel order
-  { id: "buffer_reset",     name: "Reset",     kind: "trigger", cc: 101 },
-  { id: "buffer_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102 },
-  { id: "clock_reset",      name: "Reset",     kind: "trigger", cc: 103 },
-  { id: "zones_reset",      name: "Reset",     kind: "trigger", cc: 104 },
-  { id: "output_reset",     name: "Reset",     kind: "trigger", cc: 105 },
-  { id: "fine",             name: "Fine",      kind: "toggle", def: 0, cc: 99 }
-  ]);
+    // Output
+    { id: "trim",          name: "Trim",     min: -24,  max: 12,    def: 0,     unit: "dB", cc: 42 },
+    { id: "mix",           name: "Mix",      min: 0,    max: 1,     def: 1,     unit: "%",  cc: 59 },
+
+    // Resets, in panel order
+    { id: "buffer_reset",     name: "Reset",     kind: "trigger", cc: 101 },
+    { id: "buffer_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102 },
+    { id: "clock_reset",      name: "Reset",     kind: "trigger", cc: 103 },
+    { id: "zones_reset",      name: "Reset",     kind: "trigger", cc: 104 },
+    { id: "zones_mod_reset",  name: "Reset Mod", kind: "trigger", cc: 105 },
+    { id: "output_reset",     name: "Reset",     kind: "trigger", cc: 106 },
+    { id: "fine",             name: "Fine",      kind: "toggle", def: 0, cc: 99 }
+  ], { except: ["drift_rate", "tempo"] }));
 
   const put = (id, part) => { document.getElementById(id).appendChild(part.el); return part; };
   const cream = "var(--cream)", amber = "var(--amber)", cyan = "var(--cyan)", coral = "var(--coral)";
-  const toZero = control => () => control.setScaledValue(0);
 
   // Whole semitones, seconds below one as ms, and the tempo as BPM.
   c.pitch.text = () => { const n = Math.round(c.pitch.getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
   c.size.text = () => { const v = c.size.getScaledValue(); return v < 1 ? Math.round(v * 1000) + " ms" : v.toFixed(v < 10 ? 2 : 1) + " s"; };
   c.tempo.text = () => Math.round(c.tempo.getScaledValue()) + " BPM";
 
-  // Position and Size, each with its attenuverter: Drift's x moves Position, its y moves Size.
-  const posKnob = put("bufRow", Lab.moved(c.position, c.position_mod, { tag: "DX", tagClass: "q1", colour: cream, mark: "#e8765c", byReset: toZero(c.position_mod) }));
-  const sizeKnob = put("bufRow", Lab.moved(c.size, c.size_mod, { tag: "DY", tagClass: "q2", colour: cream, mark: "#e8765c", byReset: toZero(c.size_mod) }));
+  put("input", Lab.input(c));
+  const out = put("output", Lab.output());
+  put("fineButton", Lab.fineButton(c.fine));
+
+  put("bufRow", Lab.knob(c.position, { colour: cream }));
+  put("bufRow", Lab.knob(c.size, { colour: cream }));
   put("bufRow", Lab.knob(c.pitch, { colour: cream }));
   put("bufRow", Lab.knob(c.drift_rate, { colour: coral }));
   put("freezeButton", Lab.button(c.freeze));
@@ -185,26 +190,24 @@ document.addEventListener("DOMContentLoaded", () => {
   put("outRow", Lab.knob(c.trim, { colour: cream }));
   put("outRow", Lab.fader(c.mix));
 
-  // Every section with knobs has a Reset; the Buffer, with its attenuverters, also a Reset Mod.
-  put("bufLabel", Lab.resets(c, [{ id: "buffer_reset", knobs: ["position", "size", "pitch", "drift_rate"] }, { id: "buffer_mod_reset", knobs: ["position_mod", "size_mod"], toZero: true }]));
+  // Every section with knobs has a Reset; one with attenuverters also a Reset Mod.
+  put("bufLabel", Lab.resets(c, [{ id: "buffer_reset", knobs: ["position", "size", "pitch", "drift_rate"] },
+    { id: "buffer_mod_reset", knobs: ["position_mod", "size_mod", "pitch_mod"], toZero: true }]));
   put("clockLabel", Lab.resets(c, [{ id: "clock_reset", knobs: ["tempo"] }]));
-  put("zoneLabel", Lab.resets(c, [{ id: "zones_reset", knobs: ["split_low", "split_high", "tilt", "threshold", "level_low", "level_mid", "level_high"] }]));
+  put("zoneLabel", Lab.resets(c, [{ id: "zones_reset", knobs: ["split_low", "split_high", "tilt", "threshold", "level_low", "level_mid", "level_high"] },
+    { id: "zones_mod_reset", knobs: ["split_low_mod", "split_high_mod", "tilt_mod", "threshold_mod", "level_low_mod", "level_mid_mod", "level_high_mod"], toZero: true }]));
   put("outLabel", Lab.resets(c, [{ id: "output_reset", knobs: ["trim", "mix"] }]));
 
-  put("fineButton", Lab.fineButton(c.fine));
-
-  const hitMeter = Lab.meter(document.getElementById("meter"), 2);
   const canvas = document.getElementById("screen"), ctx = canvas.getContext("2d");
   const ink = a => `rgba(235, 220, 180, ${a})`;
   const zoneInk = ["#66d9cf", "#f4b848", "#e8765c"];
   const trail = [];
-  const unitAt = (v, min, max, skew = 1) => Math.pow(Math.max(0, Math.min(1, (v - min) / (max - min))), skew);
 
   // Top: the 30 seconds, newest on the right, with the loop box. Bottom: what the zones are doing.
   function draw(t) {
-    const W = canvas.width, H = canvas.height, left = 30, wide = 1960;
+    const W = canvas.width, left = 30, wide = 1960;
     ctx.fillStyle = "#12120e";
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, W, canvas.height);
     ctx.font = "600 22px ui-monospace, SFMono-Regular, Menlo, monospace";
 
     // State and clock
@@ -221,22 +224,21 @@ document.addEventListener("DOMContentLoaded", () => {
     // The buffer
     Lab.waveBox(ctx, { x: left, y: 52, w: wide, h: 140 }, { wave: t.wave, begin: t.begin, size: t.size, head: t.head, on: t.on });
 
-    // The drift, top right
-    const cx = 2200, cy = 120, r = 80, moving = t.posMod !== 0 || t.sizeMod !== 0;
-    ctx.fillStyle = ink(moving ? 0.6 : 0.25);
+    // The Rossler that moves every attenuverter, top right
+    const cx = 2200, cy = 120, r = 80;
+    ctx.fillStyle = ink(0.5);
     ctx.fillText("DRIFT", 2040, 28);
     const x = cx + t.dx * r, y = cy - t.dy * r, last = trail[trail.length - 1];
     if (!last || Math.hypot(x - last[0], y - last[1]) > 2) trail.push([x, y]);
     if (trail.length > 200) trail.shift();
     ctx.strokeStyle = ctx.fillStyle = "#e8765c";
     ctx.lineWidth = 3;
-    ctx.globalAlpha = moving ? 0.5 : 0.15;
+    ctx.globalAlpha = 0.4;
     ctx.beginPath();
     for (const [px, py] of trail) ctx.lineTo(px, py);
     ctx.stroke();
-    ctx.globalAlpha = moving ? 1 : 0.3;
-    ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill();
     ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill();
 
     // The zones
     const sTop = 230, sTall = 190, sLeft = left, sWide = W - 60;
@@ -275,23 +277,21 @@ document.addEventListener("DOMContentLoaded", () => {
     ["LOW", "MID", "HIGH"].forEach((name, z) => ctx.fillText(name + (t.held[z] ? " HELD" : ""), sLeft + edges[z] * sWide + 10, sTop + 26));
   }
   draw({ on: 0, pulsed: 0, bpm: 120, div: "1/4", host: 0, pulse: 0, pattern: "1:3", beat: 0, begin: 29 / 30, size: 1 / 30, head: 0,
-    wave: new Float32Array(200), posMod: 0, sizeMod: 0, dx: 0, dy: 0, zones: 0, splitLowX: 0.4, splitHighX: 0.7, held: [0, 0, 0], spec: new Float32Array(64) });
+    wave: new Float32Array(200), dx: 0, dy: 0, zones: 0, splitLowX: 0.4, splitHighX: 0.7, held: [0, 0, 0], spec: new Float32Array(64) });
 
   // What the plugin last sent (live() in ../Capsule.h), as it is before it has sent anything.
   const heard = {
-    view: [0, 0.967, 1 / 30, 0], wave: new Array(200).fill(0), loop: [0.967, 1], drift: [0, 0], clock: [0, 0, 120],
+    view: [0, 0.967, 1 / 30, 0], wave: new Array(200).fill(0), drift: [0, 0], clock: [0, 0, 120],
     spec: new Array(64).fill(-120), zones: [0, 0, 0, 0.4, 0.7]
   };
   let ticks = 0, glow = 0;
 
   function redraw() {
     const [on, begin, size, head] = heard.view;
-    posKnob.show(heard.loop[0]);
-    sizeKnob.show(unitAt(heard.loop[1], 0.04, 30, 0.3));
     draw({ on, pulsed: heard.clock[1], bpm: Math.round(heard.clock[2]), div: c.division.text().toUpperCase(), host: Math.round(c.clock_mode.getScaledValue()),
       pulse: c.pulse.isOn() ? 1 : 0, pattern: c.pulse_pattern.text(), beat: glow, begin, size, head, wave: heard.wave,
-      posMod: c.position_mod.getScaledValue(), sizeMod: c.size_mod.getScaledValue(), dx: heard.drift[0], dy: heard.drift[1],
-      zones: c.zones.isOn() ? 1 : 0, splitLowX: heard.zones[3], splitHighX: heard.zones[4], held: heard.zones.slice(0, 3), spec: heard.spec });
+      dx: heard.drift[0], dy: heard.drift[1], zones: c.zones.isOn() ? 1 : 0, splitLowX: heard.zones[3], splitHighX: heard.zones[4],
+      held: heard.zones.slice(0, 3), spec: heard.spec });
   }
   let waiting = false;
   const soon = () => {
@@ -307,7 +307,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (plugin) {
     for (const [id, control] of Object.entries(c)) plugin.link(id, control);
     plugin.onLive((live, changed) => {
-      if (changed.includes("out")) hitMeter(live.out);
+      if (changed.includes("out")) out.hit(live.out);
+      if (changed.includes("in")) c.input_level.showPeak(live.in);
+      if (changed.includes("moved")) Lab.showMoved(c, live.moved);
       for (const name of changed) if (name in heard) heard[name] = live[name];
       if (heard.clock[0] !== ticks) { ticks = heard.clock[0]; glow = 1; } else glow *= 0.8;
       soon();
