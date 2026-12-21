@@ -167,7 +167,15 @@ Nothing releases automatically; a release is put together by hand:
 4. Windows (VST3 and Standalone, not signed): run the `Windows` workflow on `main` from the
    repo's Actions tab, then download its artifact and take the zip out of it. Nothing tests that
    build, so try it on a Windows machine.
-5. Tag the commit `v<VERSION>`, push the tag, and publish a GitHub Release for it with these
-   files attached. GitHub replaces the spaces in file names with dots
-   (`Plugin.Starter-0.1.0-macOS.zip`), which is the name `scripts/install-mac.sh` downloads. The
-   installer works only once the release is published, not while it is a draft.
+5. Tag the commit `v<VERSION>` and push the tag. Create the release as a draft with the macOS
+   and Windows zips: `gh release create v<VERSION> <zips> --draft --verify-tag`. Upload the Linux
+   files to the same draft from the machine that built them: `gh release upload v<VERSION> <files>`.
+   GitHub replaces the spaces in file names with dots (`Plugin.Starter-0.1.0-macOS.zip`), which is
+   the name `scripts/install-mac.sh` downloads.
+6. Add the checksums once all four files are on the draft: `gh release download v<VERSION> -D
+   <empty folder>`, then in that folder `shasum -a 256 * > SHA256SUMS` and `gh release upload
+   v<VERSION> SHA256SUMS`. `scripts/install-mac.sh` refuses a zip that doesn't match it.
+7. Publish: `gh release edit v<VERSION> --draft=false`. The installer works only once the release
+   is published. With release immutability on (repo Settings, General, Releases; turn it on before
+   a plugin's first release), the tag and the files can't be changed after this: a mistake means
+   releasing the next version.
