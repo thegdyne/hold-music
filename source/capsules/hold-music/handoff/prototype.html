@@ -70,7 +70,8 @@
     display (black glass, brass frame; put a canvas in it), controls (a spaced row), controls faders (for faders), controls big (large buttons),
     section-label, hairline, nameplate, subbrand.
 
-  CONTROLS fields: id, name, min, max, def, unit ("%", "ms", "Hz", "st", "dB", ""), cc,
+  CONTROLS fields: id, name, min, max, def, unit ("%", "ms", "Hz", "st", "dB", ""), cc, help (a line on what it is for,
+    shown when the pointer rests on it; give every control one),
     skew (0.3 gives the low end more travel), labels: [...] for a choice, kind: "toggle" or "trigger" for a button.
 
   WIRING parts (each gives { el }):
@@ -120,8 +121,10 @@
                   newest sound, reaching back only as far as the loop can go) },
                   { position, octaves, semitones } of modulation, added on). Gives left, right (the loop only, silent
                   when not frozen), on, where modulation took position, length and semitones, and begin, size, head
-                  and wave (200 peaks) for Lab.waveBox, hit (a hit was heard this block), and zoom (200 peaks) from zoomFrom to zoomTo of the
-                  buffer: a close-up around the loop, for a second Lab.waveBox. Moving it never bends the pitch;
+                  and hit (a hit was heard this block). About 30 times a second, wave (the whole buffer in 800 peaks) for
+                  Lab.waveBox, and zoom (800 peaks, from the sound itself) from zoomFrom to zoomTo of the buffer: closeUp
+                  [from, to], or around the loop, for a second Lab.waveBox. sizeOfRoom: length is 0 to 1, the part of
+                  what lies from Position to the newest sound, so Size is never dead. Moving it never bends the pitch;
                   joins are 20 ms. clear: true for one block empties it; a loop playing fades out, and it stays unfrozen
                   until on is false again.
     lab.sloths(seed)  three slow chaotic double scrolls: const m = s.sloths.run(speed 0.1-5); m.x[k], m.y[k], m.z[k]
@@ -135,52 +138,61 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3ef3b438b544b6d56cac2d3dab1b70103340c69e/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3ef3b438b544b6d56cac2d3dab1b70103340c69e/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3ef3b438b544b6d56cac2d3dab1b70103340c69e/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3ef3b438b544b6d56cac2d3dab1b70103340c69e/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3ef3b438b544b6d56cac2d3dab1b70103340c69e/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3ef3b438b544b6d56cac2d3dab1b70103340c69e/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@54821010dc1753df1c55d5b8c469b42ed425c8e1/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@54821010dc1753df1c55d5b8c469b42ed425c8e1/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@54821010dc1753df1c55d5b8c469b42ed425c8e1/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@54821010dc1753df1c55d5b8c469b42ed425c8e1/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@54821010dc1753df1c55d5b8c469b42ed425c8e1/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@54821010dc1753df1c55d5b8c469b42ed425c8e1/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
 <!-- ===== PANEL ===== -->
-<div class="panel" id="panel" style="width: 1240px;">
+<div class="panel" id="panel" style="width: 1300px;">
   <div class="panel-header">
     <div id="input"></div>
     <div class="nameplate">Hold Music</div>
     <div style="gap:28px;"><div class="subbrand">Rumination Lab</div><div id="fineButton"></div><div id="output"></div></div>
   </div>
 
-  <div class="display" style="height: 250px;"><canvas id="screen" width="2400" height="480"></canvas></div>
+  <div class="display" style="height: 300px;"><canvas id="screen" width="2400" height="576"></canvas></div>
 
   <div class="panel-row">
     <div class="well" style="flex: 1;">
       <div class="section-label" id="w1Label"><span>Window 1</span></div>
-      <div class="controls" id="w1Row"></div>
-      <div class="controls" id="w1Buttons"></div>
+      <div style="display: flex; align-items: center;">
+        <div style="flex: 1;"><div class="controls" id="w1Row"></div><div class="controls" id="w1Buttons"></div></div>
+        <div class="controls faders" id="w1Level" style="height: 200px;"></div>
+      </div>
     </div>
     <div class="well" style="flex: 1;">
       <div class="section-label" id="w2Label"><span>Window 2</span></div>
-      <div class="controls" id="w2Row"></div>
-      <div class="controls" id="w2Buttons"></div>
+      <div style="display: flex; align-items: center;">
+        <div style="flex: 1;"><div class="controls" id="w2Row"></div><div class="controls" id="w2Buttons"></div></div>
+        <div class="controls faders" id="w2Level" style="height: 200px;"></div>
+      </div>
     </div>
     <div class="well" style="flex: 1;">
       <div class="section-label" id="w3Label"><span>Window 3</span></div>
-      <div class="controls" id="w3Row"></div>
-      <div class="controls" id="w3Buttons"></div>
+      <div style="display: flex; align-items: center;">
+        <div style="flex: 1;"><div class="controls" id="w3Row"></div><div class="controls" id="w3Buttons"></div></div>
+        <div class="controls faders" id="w3Level" style="height: 200px;"></div>
+      </div>
     </div>
   </div>
 
   <div class="panel-row">
-    <div class="plate" style="flex: 0 0 360px;">
-      <div class="section-label" id="bufLabel"><span>Buffer</span></div>
+    <div class="plate" style="flex: 1;">
+      <div class="section-label"><span>Buffer</span></div>
       <div class="controls big" id="bufButtons"></div>
-      <div class="controls" id="bufRow"></div>
     </div>
     <div class="plate" style="flex: 1;">
+      <div class="section-label"><span>Modulation</span></div>
+      <div class="controls" id="modRow"></div>
+    </div>
+    <div class="plate" style="flex: 0 0 220px;">
       <div class="section-label" id="mixLabel"><span>Mix</span></div>
-      <div class="controls faders" id="mixRow" style="height: 230px;"></div>
+      <div class="controls faders" id="mixRow" style="height: 200px;"></div>
     </div>
   </div>
 </div>
@@ -189,60 +201,74 @@
 <script>
 // One 30 s buffer, always recording, and three windows into it. Position, Size, Pitch and each window's level have
 // attenuverters (withMods), all moved by one Rossler at Speed, each a different phase of it.
+const position = { name: "Position", min: 0, max: 1, unit: "%", help: "Where this window starts in the buffer. Fully left is the oldest sound" };
+const size = { name: "Size", min: 0, max: 1, unit: "%", skew: 0.3, help: "How much of the buffer from Position to the newest sound this window plays. Fully right is all of it" };
+const pitch = { name: "Pitch", min: -24, max: 24, def: 0, unit: "st", help: "Plays this window higher or lower, in semitones" };
+const on = { name: "On", kind: "toggle", def: 1, help: "Turns this window on and off" };
+const level = { name: "Level", min: 0, max: 1, unit: "%", help: "How loud this window is" };
+
 const c = Lab.controls(Lab.withMods([
-  { id: "input_level", name: "Input",     min: -24,  max: 12,  def: 0,    unit: "dB", cc: 41 },
-  { id: "input_mute",  name: "Mute",      kind: "toggle", def: 0, cc: 91 },
+  { id: "input_level", name: "Input",     min: -24,  max: 12,  def: 0,    unit: "dB", cc: 41, help: "How loud the input is going into the buffer" },
+  { id: "input_mute",  name: "Mute",      kind: "toggle", def: 0, cc: 91, help: "Silences the input. The windows carry on" },
 
   // Window 1: the bed, the whole buffer
-  { id: "position_1",  name: "Position",  min: 0,    max: 1,   def: 0,    unit: "%",  cc: 21 },
-  { id: "size_1",      name: "Size",      min: 0.04, max: 30,  def: 30,   unit: "s",  cc: 22, skew: 0.3 },
-  { id: "pitch_1",     name: "Pitch",     min: -24,  max: 24,  def: 0,    unit: "st", cc: 23 },
-  { id: "on_1",        name: "On",        kind: "toggle", def: 1, cc: 83 },
+  { id: "position_1",  ...position, def: 0,    cc: 21 },
+  { id: "size_1",      ...size,     def: 1,    cc: 22 },
+  { id: "pitch_1",     ...pitch,               cc: 23 },
+  { id: "on_1",        ...on,                  cc: 83 },
+  { id: "level_1",     ...level,    def: 1,    cc: 51 },
 
-  // Windows 2 and 3: small bits, brought in on their faders
-  { id: "position_2",  name: "Position",  min: 0,    max: 1,   def: 0.5,  unit: "%",  cc: 24 },
-  { id: "size_2",      name: "Size",      min: 0.04, max: 30,  def: 0.5,  unit: "s",  cc: 25, skew: 0.3 },
-  { id: "pitch_2",     name: "Pitch",     min: -24,  max: 24,  def: 0,    unit: "st", cc: 26 },
-  { id: "on_2",        name: "On",        kind: "toggle", def: 1, cc: 84 },
-  { id: "position_3",  name: "Position",  min: 0,    max: 1,   def: 0.75, unit: "%",  cc: 27 },
-  { id: "size_3",      name: "Size",      min: 0.04, max: 30,  def: 0.25, unit: "s",  cc: 28, skew: 0.3 },
-  { id: "pitch_3",     name: "Pitch",     min: -24,  max: 24,  def: 0,    unit: "st", cc: 42 },
-  { id: "on_3",        name: "On",        kind: "toggle", def: 1, cc: 85 },
+  // Windows 2 and 3: small bits, brought in on their Level faders
+  { id: "position_2",  ...position, def: 0.5,  cc: 24 },
+  { id: "size_2",      ...size,     def: 0.04, cc: 25 },
+  { id: "pitch_2",     ...pitch,               cc: 26 },
+  { id: "on_2",        ...on,                  cc: 84 },
+  { id: "level_2",     ...level,    def: 0,    cc: 52 },
+  { id: "position_3",  ...position, def: 0.75, cc: 27 },
+  { id: "size_3",      ...size,     def: 0.04, cc: 28 },
+  { id: "pitch_3",     ...pitch,               cc: 42 },
+  { id: "on_3",        ...on,                  cc: 85 },
+  { id: "level_3",     ...level,    def: 0,    cc: 53 },
 
   // Buffer
-  { id: "freeze",      name: "Freeze",    kind: "toggle", def: 0, cc: 81 },
-  { id: "clear",       name: "Clear",     kind: "trigger", cc: 82 },
-  { id: "speed",       name: "Speed",     min: 0.01, max: 2,   def: 0.15, unit: "",   cc: 43, skew: 0.4 },
+  { id: "freeze",      name: "Freeze",    kind: "toggle", def: 0, cc: 81, help: "Holds what is in the buffer, and the windows play it. Press again to go back to live" },
+  { id: "clear",       name: "Clear",     kind: "trigger", cc: 82, help: "Empties the buffer and lets go of Freeze. Start again from nothing" },
+
+  // Modulation
+  { id: "speed",       name: "Speed",     min: 0.01, max: 2,   def: 0.15, unit: "",   cc: 43, skew: 0.4,
+    help: "How fast the modulation (the Rossler on the screen) moves. The small knob beside each control says how far it moves that one" },
 
   // Mix
-  { id: "level_1",     name: "Window 1",  min: 0,    max: 1,   def: 1,    unit: "%",  cc: 51 },
-  { id: "level_2",     name: "Window 2",  min: 0,    max: 1,   def: 0,    unit: "%",  cc: 52 },
-  { id: "level_3",     name: "Window 3",  min: 0,    max: 1,   def: 0,    unit: "%",  cc: 53 },
-  { id: "in_out",      name: "In / Out",  min: 0,    max: 1,   def: 1,    unit: "%",  cc: 54 },
-  { id: "loop_out",    name: "Loop / Out", min: 0,   max: 1,   def: 1,    unit: "%",  cc: 55 },
+  { id: "balance",     name: "Balance",   min: 0,    max: 1,   def: 0.5,  unit: "%",  cc: 54,
+    help: "Down: only the input. Up: only the windows. In the middle, both at full" },
+
+  // Which window the close-up shows: the last one touched. Not on the panel.
+  { id: "focus",       name: "Focus",     min: 1,    max: 3,   def: 1 },
 
   // Resets, in panel order
-  { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101 },
-  { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102 },
-  { id: "w2_reset",     name: "Reset",     kind: "trigger", cc: 103 },
-  { id: "w2_mod_reset", name: "Reset Mod", kind: "trigger", cc: 104 },
-  { id: "w3_reset",     name: "Reset",     kind: "trigger", cc: 105 },
-  { id: "w3_mod_reset", name: "Reset Mod", kind: "trigger", cc: 106 },
-  { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 107 },
+  { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101, help: "Puts Window 1's knobs and Level back where they start" },
+  { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102, help: "Turns Window 1's small modulation knobs to 0, so nothing in it moves" },
+  { id: "w2_reset",     name: "Reset",     kind: "trigger", cc: 103, help: "Puts Window 2's knobs and Level back where they start" },
+  { id: "w2_mod_reset", name: "Reset Mod", kind: "trigger", cc: 104, help: "Turns Window 2's small modulation knobs to 0, so nothing in it moves" },
+  { id: "w3_reset",     name: "Reset",     kind: "trigger", cc: 105, help: "Puts Window 3's knobs and Level back where they start" },
+  { id: "w3_mod_reset", name: "Reset Mod", kind: "trigger", cc: 106, help: "Turns Window 3's small modulation knobs to 0, so nothing in it moves" },
+  { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 107, help: "Puts Balance back in the middle" },
   { id: "fine",         name: "Fine",      kind: "toggle",  cc: 99 }
-], { except: ["speed", "in_out", "loop_out"] }));
+], { except: ["speed", "balance", "focus"] }));
 </script>
 
 <!-- ===== WIRING ===== -->
 <script>
-const tips = {};
-const put = (id, part, key) => { document.getElementById(id).appendChild(part.el); if (key) tips[key] = part.el; return part; };
+const put = (id, part) => { document.getElementById(id).appendChild(part.el); return part; };
 // Each window has its colour, on its knobs and its box on the screen.
 const colours = [["var(--amber)", "244, 184, 72"], ["var(--cyan)", "120, 205, 215"], ["var(--coral)", "232, 118, 92"]];
 
+// What the screen last showed: Size says how long its window is in seconds.
+let last = null;
+const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v.toFixed(v < 10 ? 2 : 1) + " s";
 for (const w of [1, 2, 3]) {
   c["pitch_" + w].text = () => { const n = Math.round(c["pitch_" + w].getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
-  c["size_" + w].text = () => { const v = c["size_" + w].getScaledValue(); return v < 1 ? Math.round(v * 1000) + " ms" : v.toFixed(v < 10 ? 2 : 1) + " s"; };
+  c["size_" + w].text = () => last ? seconds(last.windows[w - 1].size * 30) : Math.round(c["size_" + w].getNormalisedValue() * 100) + "%";
 }
 
 put("input", Lab.input(c));
@@ -251,93 +277,93 @@ put("fineButton", Lab.fineButton(c.fine));
 
 for (const w of [1, 2, 3]) {
   const colour = colours[w - 1][0];
-  put(`w${w}Row`, Lab.knob(c["position_" + w], { colour }), "position");
-  put(`w${w}Row`, Lab.knob(c["size_" + w], { colour }), "size");
-  put(`w${w}Row`, Lab.knob(c["pitch_" + w], { colour }), "pitch");
-  put(`w${w}Buttons`, Lab.button(c["on_" + w]), "on");
-  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: [`position_${w}`, `size_${w}`, `pitch_${w}`] },
+  put(`w${w}Row`, Lab.knob(c["position_" + w], { colour }));
+  put(`w${w}Row`, Lab.knob(c["size_" + w], { colour }));
+  put(`w${w}Row`, Lab.knob(c["pitch_" + w], { colour }));
+  put(`w${w}Buttons`, Lab.button(c["on_" + w]));
+  put(`w${w}Level`, Lab.fader(c["level_" + w]));
+  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: [`position_${w}`, `size_${w}`, `pitch_${w}`, `level_${w}`] },
     { id: `w${w}_mod_reset`, knobs: [`position_${w}_mod`, `size_${w}_mod`, `pitch_${w}_mod`, `level_${w}_mod`], toZero: true }]));
+  // The close-up follows the window last touched.
+  for (const id of ["position", "size", "pitch", "level"])
+    for (const which of [id, id + "_mod"]) c[`${which}_${w}`].valueChangedEvent.addListener(() => c.focus.setScaledValue(w));
 }
 
-put("bufButtons", Lab.button(c.freeze), "freeze");
-put("bufButtons", Lab.button(c.clear), "clear");
-put("bufRow", Lab.knob(c.speed, { colour: "var(--cream)" }), "speed");
-
-for (const w of [1, 2, 3]) put("mixRow", Lab.fader(c["level_" + w]), "level");
-put("mixRow", Lab.fader(c.in_out), "in_out");
-put("mixRow", Lab.fader(c.loop_out), "loop_out");
-put("mixLabel", Lab.resets(c, [{ id: "mix_reset", knobs: ["level_1", "level_2", "level_3", "in_out", "loop_out"] }]));
+put("bufButtons", Lab.button(c.freeze));
+put("bufButtons", Lab.button(c.clear));
+put("modRow", Lab.knob(c.speed, { colour: "var(--cyan)" }));
+put("mixRow", Lab.fader(c.balance));
+put("mixLabel", Lab.resets(c, [{ id: "mix_reset", knobs: ["balance"] }]));
 
 // Clear lets go of Freeze too: it starts again from nothing.
 c.clear.valueChangedEvent.addListener(() => { if (c.clear.isOn()) c.freeze.setNormalisedValue(0); });
 
-// Hover help: what each control is for, in a line.
-const help = {
-  position: "Where this window starts in the buffer. Fully left is the oldest sound.",
-  size: "How long this window is. Fully right is everything recorded, up to 30 seconds.",
-  pitch: "Plays this window higher or lower, in semitones.",
-  on: "Turns this window on and off.",
-  freeze: "Press to hold what is in the buffer: the windows play it. Press again to go back to live.",
-  clear: "Empties the buffer and lets go of Freeze. Start again from nothing.",
-  speed: "How fast the Rossler moves. The small knobs beside each control say how far it moves that one.",
-  level: "How loud this window is. Windows 2 and 3 start at 0: bring them in here.",
-  in_out: "How much of the input goes straight through.",
-  loop_out: "How loud the three windows are together."
-};
-for (const w of [1, 2, 3]) for (const key of ["position", "size", "pitch", "on", "level"]) {
-  const el = document.querySelector(`[data-param="${key}_${w}"]`);
-  if (el) el.title = help[key];
-}
-for (const key of ["freeze", "clear", "speed", "in_out", "loop_out"]) if (tips[key]) tips[key].title = help[key];
-
 const canvas = document.getElementById("screen"), ctx = canvas.getContext("2d");
 const ink = a => `rgba(235, 220, 180, ${a})`;
-const mono = (weight, size) => `${weight} ${size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v15";
+const SKETCH = "v16";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
 const trail = [];
 
-// The screen: what it is doing in words, the buffer with each window's box over it, and the Rossler moving them.
+// The screen: what it is doing in words; the whole buffer with each window's box; a close-up of the window last
+// touched, where the hits can be seen; and the Rossler moving the windows.
 function draw(t) {
-  const W = canvas.width, H = canvas.height, left = 40, scope = 400, wide = W - 80 - scope - 40;
+  const W = canvas.width, H = canvas.height, left = 40, scope = 360, wide = W - 80 - scope - 40;
   ctx.fillStyle = "#12120e";
   ctx.fillRect(0, 0, W, H);
 
-  ctx.font = mono(700, 46);
+  ctx.font = mono(700, 44);
   ctx.fillStyle = t.on ? "#ff8f5a" : ink(0.85);
-  ctx.fillText(t.headline, left, 64);
-  ctx.font = mono(500, 26);
+  ctx.fillText(t.headline, left, 60);
+  ctx.font = mono(500, 24);
   ctx.fillStyle = ink(0.6);
-  ctx.fillText(t.hint, left, 104);
+  ctx.fillText(t.hint, left, 98);
 
-  // The buffer, oldest on the left, and the three windows: a box each, in the window's colour.
-  const area = { x: left, y: 160, w: wide, h: 230 };
-  t.windows.forEach((win, k) => Lab.waveBox(ctx, area, {
-    wave: t.wave, begin: win.begin, size: win.size, head: win.head, on: t.on && win.heard,
-    colour: colours[k][1], bars: k === 0
-  }));
-  ctx.font = mono(600, 22);
+  // The whole buffer, oldest on the left, with a box for each window in its colour.
+  const whole = { x: left, y: 140, w: wide, h: 70 };
+  t.windows.forEach((win, k) => Lab.waveBox(ctx, whole, {
+    wave: t.wave, begin: win.begin, size: win.size, head: win.head, on: t.on && win.heard, colour: colours[k][1], bars: k === 0 }));
+  ctx.font = mono(600, 20);
   ctx.fillStyle = ink(0.4);
-  ctx.fillText("30 s AGO", left, 430);
+  ctx.fillText("WHOLE BUFFER   30 s AGO", left, 128);
   ctx.textAlign = "right";
-  ctx.fillText(t.on ? "WHEN YOU FROZE" : "NOW", left + wide, 430);
+  ctx.fillText(t.on ? "WHEN YOU FROZE" : "NOW", left + wide, 128);
   ctx.textAlign = "left";
-  t.windows.forEach((win, k) => {
-    ctx.fillStyle = `rgba(${colours[k][1]}, ${win.heard ? 1 : 0.35})`;
-    ctx.fillText(String(k + 1), left + win.begin * wide + 8, 150);
-  });
 
-  // The Rossler: where it is now, with its trail. Each control it moves reads it at a different phase.
-  const cx = W - 40 - scope / 2, cy = 250, r = scope / 2 - 20;
+  // The close-up: the focused window, a quarter of its length either side, drawn from the sound itself. Where it
+  // sits in the whole buffer is marked under the strip.
+  const k = t.focus, zf = t.zoomFrom, span = Math.max(1e-6, t.zoomTo - t.zoomFrom);
+  ctx.fillStyle = `rgba(${colours[k][1]}, 0.5)`;
+  ctx.fillRect(left + zf * wide, whole.y + whole.h + 10, Math.max(3, span * wide), 4);
+  const close = { x: left, y: 280, w: wide, h: 230 };
+  t.windows.forEach((win, j) => {
+    if (j === k) return;
+    Lab.waveBox(ctx, close, { wave: t.zoom, begin: (win.begin - zf) / span, size: win.size / span, head: (win.head - zf) / span,
+      on: false, colour: colours[j][1], bars: false });
+  });
+  const win = t.windows[k];
+  Lab.waveBox(ctx, close, { wave: t.zoom, begin: (win.begin - zf) / span, size: win.size / span, head: (win.head - zf) / span,
+    on: t.on && win.heard, colour: colours[k][1], bars: true });
+  ctx.fillStyle = `rgb(${colours[k][1]})`;
+  ctx.fillText(`CLOSE-UP: WINDOW ${k + 1}   ${seconds(win.size * 30)} LONG`, left, 262);
+  ctx.fillStyle = ink(0.4);
+  const ago = part => seconds((1 - part) * 30) + " AGO";
+  ctx.fillText(ago(t.zoomFrom), left, 546);
+  ctx.textAlign = "right";
+  ctx.fillText(t.zoomTo > 0.999 ? (t.on ? "WHEN YOU FROZE" : "NOW") : ago(t.zoomTo), left + wide, 546);
+  ctx.textAlign = "left";
+
+  // The modulation: the Rossler, where it is now and where it has been.
+  const cx = W - 40 - scope / 2, cy = 300, r = scope / 2 - 20;
+  ctx.fillStyle = ink(0.4);
+  ctx.fillText("MODULATION", cx - scope / 2, 128);
   ctx.strokeStyle = ink(0.12);
   ctx.lineWidth = 2;
-  ctx.strokeRect(cx - scope / 2, cy - scope / 2 + 20, scope, scope - 40);
-  ctx.fillStyle = ink(0.4);
-  ctx.fillText("ROSSLER", cx - scope / 2, 46);
+  ctx.strokeRect(cx - scope / 2, cy - scope / 2, scope, scope);
   trail.forEach(([x, y], i) => {
     ctx.fillStyle = `rgba(120, 205, 215, ${0.05 + 0.6 * i / trail.length})`;
     ctx.fillRect(cx + x * r - 2, cy - y * r - 2, 4, 4);
@@ -352,21 +378,22 @@ function draw(t) {
   ctx.font = mono(500, 18);
   ctx.fillStyle = ink(0.3);
   ctx.textAlign = "right";
-  ctx.fillText("SKETCH " + SKETCH + "  LIBRARY " + LIBRARY, W - 40, 470);
+  ctx.fillText("SKETCH " + SKETCH + "  LIBRARY " + LIBRARY, W - 40, 566);
   ctx.textAlign = "left";
 }
 const still = { begin: 0, size: 1, head: 0, heard: false };
-draw({ on: false, headline: "RECORDING", hint: "Play something, then press Freeze.", wave: new Float32Array(200),
-  windows: [still, still, still] });
+draw({ on: false, headline: "RECORDING", hint: "Play something, then press Freeze.", wave: new Float32Array(800),
+  zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1, focus: 0, windows: [still, still, still] });
 
 Lab.fit(document.getElementById("panel"), 40, 100);
 
 Lab.sketch(c, (shown, peak) => {
   out.hit(peak.out);
   if (!shown.tel) return;
-  trail.push([shown.tel.x, shown.tel.y]);
+  last = shown.tel;
+  trail.push([last.x, last.y]);
   if (trail.length > 150) trail.shift();
-  draw(shown.tel);
+  draw(last);
 }, { test: ["riff", "drums"] });
 </script>
 
@@ -374,22 +401,23 @@ Lab.sketch(c, (shown, peak) => {
 <script type="text/sound" id="sound">
 function setup(lab, rate) {
   const step = seconds => 1 - Math.exp(-1 / (seconds * rate));
-  const makeWindow = () => ({ freeze: lab.freeze({ seconds: 30, stereo: true }), gain: 0, begin: 0, size: 1, head: 0, heard: false });
+  const makeWindow = () => ({ freeze: lab.freeze({ seconds: 30, stereo: true }), gain: 0, to: 0, begin: 0, size: 1, head: 0, heard: false });
   return {
     lab,
     // Three windows on one buffer: each Freeze records the same input and freezes on the same block, so they hold the
     // same sound. The plugin has one buffer with three windows.
     windows: [makeWindow(), makeWindow(), makeWindow()],
     mod: lab.modulation("rossler"),
-    fade: step(0.015), glide: step(0.02),
-    inGain: 1, clearWas: false, cleared: 0,
-    tel: { on: false, headline: "", hint: "", wave: new Float32Array(200), x: 0, y: 0, windows: [] }
+    glide: step(0.02),
+    live: 1, loop: 1, clearWas: false, cleared: 0,
+    tel: { on: false, headline: "", hint: "", wave: new Float32Array(800), zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1,
+      focus: 0, x: 0, y: 0, windows: [] }
   };
 }
 
 function process(s, c, input, output, n) {
   const { tel } = s;
-  const on = c.freeze >= 0.5;
+  const frozen = c.freeze >= 0.5;
   const clear = c.clear >= 0.5 && !s.clearWas;
   s.clearWas = c.clear >= 0.5;
   if (clear) s.cleared = 40;   // blocks the screen says so, about a tenth of a second
@@ -397,23 +425,32 @@ function process(s, c, input, output, n) {
   // Every control with an attenuverter, where the Rossler has taken it.
   const m = s.mod.run(c, c.speed), v = m.value;
 
+  // The close-up is drawn from Window 1's buffer (they all hold the same), around the focused window.
+  const focus = Math.min(2, Math.max(0, Math.round(c.focus) - 1)), fw = s.windows[focus];
+  const closeUp = [Math.max(0, fw.begin - 0.25 * fw.size), Math.min(1, fw.begin + 1.25 * fw.size)];
+
   const runs = s.windows.map((w, k) => {
     const i = k + 1;
-    const f = w.freeze.run(input, { on, position: v["position_" + i], length: v["size_" + i], semitones: Math.round(v["pitch_" + i]), clear });
-    w.to = c["on_" + i] >= 0.5 ? v["level_" + i] * c.loop_out : 0;
+    const f = w.freeze.run(input, { on: frozen, position: v["position_" + i], length: v["size_" + i], sizeOfRoom: true,
+      semitones: Math.round(v["pitch_" + i]), clear, closeUp: k === 0 ? closeUp : null });
+    const playing = c["on_" + i] >= 0.5;
+    w.to = playing ? v["level_" + i] : 0;
     [w.begin, w.size, w.head] = [f.begin, f.size, f.head];
-    w.heard = c["on_" + i] >= 0.5 && v["level_" + i] > 0.001;
+    w.heard = playing && v["level_" + i] > 0.001;
     return f;
   });
 
-  // The input straight through at In / Out, and each window at its level. Then a ceiling that leaves anything under
-  // 0.9 alone and never reaches 1.
+  // Balance: in the middle both at full; down, the windows go; up, the input goes. Then a ceiling that leaves anything
+  // under 0.9 alone and never reaches 1.
+  const liveTo = Math.min(1, 2 * (1 - c.balance)), loopTo = Math.min(1, 2 * c.balance);
   for (let i = 0; i < n; i++) {
-    s.inGain += (c.in_out - s.inGain) * s.glide;
+    s.live += (liveTo - s.live) * s.glide;
+    s.loop += (loopTo - s.loop) * s.glide;
     for (const w of s.windows) w.gain += (w.to - w.gain) * s.glide;
     for (const side of ["left", "right"]) {
-      let sum = input[side][i] * s.inGain;
-      for (let k = 0; k < 3; k++) sum += runs[k][side][i] * s.windows[k].gain;
+      let windows = 0;
+      for (let k = 0; k < 3; k++) windows += runs[k][side][i] * s.windows[k].gain;
+      const sum = input[side][i] * s.live + windows * s.loop;
       const a = Math.abs(sum);
       output[side][i] = !Number.isFinite(sum) ? 0 : a <= 0.9 ? sum : Math.sign(sum) * (0.9 + 0.099 * Math.tanh((a - 0.9) / 0.099));
     }
@@ -428,13 +465,17 @@ function process(s, c, input, output, n) {
   } else if (tel.on) {
     const heard = s.windows.filter(w => w.heard).length;
     tel.headline = "FROZEN: " + heard + (heard === 1 ? " WINDOW" : " WINDOWS") + " PLAYING";
-    tel.hint = heard < 3 ? "Bring in Windows 2 and 3 on their faders. Turn the small knobs to let the Rossler move them."
-      : "Turn the small knobs to let the Rossler move them. Freeze again to go back to live, Clear to start again.";
+    tel.hint = heard < 3 ? "Bring in Windows 2 and 3 on their Level faders. The close-up shows the window you last touched."
+      : "Turn the small knobs to let the modulation move them. Freeze again to go back to live, Clear to start again.";
   } else {
     tel.headline = "RECORDING";
-    tel.hint = "Play something, then press Freeze. Window 1 loops all of it; Windows 2 and 3 are small bits of it.";
+    tel.hint = "Play something, then press Freeze. Window 1 plays all of it; Windows 2 and 3 are small bits of it.";
   }
-  tel.wave.set(runs[0].wave);
+  const f0 = runs[0];
+  tel.wave.set(f0.wave);
+  tel.zoom.set(f0.zoom);
+  [tel.zoomFrom, tel.zoomTo] = [f0.zoomFrom, f0.zoomTo];
+  tel.focus = focus;
   tel.windows = s.windows.map(w => ({ begin: w.begin, size: w.size, head: w.head, heard: w.heard }));
   [tel.x, tel.y] = [m.x, m.y];
   s.lab.show("tel", tel);
@@ -443,31 +484,33 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v15 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v16 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, with three windows: one 30 s buffer, always recording, to put in front of
-    anything. Window 1 is the bed (the whole buffer); Windows 2 and 3 are small bits of it, brought in on their faders and
-    moved around by the Rossler.
+    anything. Window 1 is the bed (the whole buffer); Windows 2 and 3 are small bits of it, brought in on their Level
+    faders and moved around by the modulation.
 
   Signal path, in order:
     1. The standard input stage: Input level and Mute.
     2. One buffer, rumination::Freeze, prepare (rate, 30.0, 2), with three windows. The sketch uses three Freezes fed the
        same input; the plugin needs one buffer read by three windows.
-    3. Out = input x In / Out + each window x its level x Loop / Out, then a ceiling that leaves anything under 0.9
-       alone and never reaches 1.
+    3. Balance (ForeHead's: both at full in the middle), then a ceiling that leaves anything under 0.9 alone and never
+       reaches 1.
 
   How it is played, and the controls that matter most:
     - Freeze holds the buffer and the windows play it; again, back to live. Clear empties it and lets go of Freeze.
-    - Each window: Position (its start, oldest on the left), Size (Sloth's behaviour: at full, Position squeezes it),
-      Pitch, On, and its level on the Mix faders. It opens with Window 1 on the whole buffer at full, Windows 2 and 3
-      small and at 0, and every attenuverter at 0.
+    - Each window: Position (its start, oldest on the left), Size (Freeze's sizeOfRoom: the part of what lies from
+      Position to the newest sound, so the knob is never dead), Pitch, On, Level. It opens with Window 1 on the whole
+      buffer at full, Windows 2 and 3 small and at 0, and every attenuverter at 0.
+    - The screen: the whole buffer with a box for each window, and a close-up of the window last touched, drawn from
+      the sound itself (Freeze.peaks) so the hits can be seen.
     - The standard modulation, moved by a Rossler at Speed: attenuverters on each window's Position, Size, Pitch and
-      level, each a different phase. The screen shows the Rossler and each window's box moving.
+      Level, each a different phase. The screen shows the Rossler.
 
   What the plugin must do that this sketch can't:
     - One buffer for the three windows.
     - No latency.
-    - Not saved with a project: Freeze, Clear, the Resets.
+    - Not saved with a project: Freeze, Clear, the Resets, Focus.
 -->
 </body>
 </html>
