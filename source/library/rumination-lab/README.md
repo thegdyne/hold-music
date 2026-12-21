@@ -37,7 +37,6 @@ Header-only C++, namespace `rumination`. Each has `prepare (sampleRate)` and can
 | `Freeze.h` | Always recording the last few seconds, mono or stereo; frozen, loops a part with Position, Size and Pitch. Moves slide and never bend the pitch. `prepare (rate, seconds, channels)` |
 | `Sloths.h` | Three slow chaotic double scrolls, each seen from three sides, seeded so two copies differ |
 | `Breakup.h` | A PT2399 pushed too far: clean up to 1200 ms of delay, then a 1-bit coder whose clock falls away |
-| `Onset.h` | Hears hits (a drum, a plucked note, a syllable): a fast envelope jumping clear above a slow one |
 | `Rossler.h` | A smooth chaotic modulation source: one loop, no jumps between wings |
 | `Modulation.h` | The standard modulation: one source (Lorenz by default) as a plane, each modulated control at its own phase of it, through its attenuverter, in its own travel. `Targets<N>` does a capsule's list |
 | `Input.h` | The standard input stage: level in dB and Mute, smoothed, bad samples cleaned out, peaks for the meter |
@@ -63,7 +62,8 @@ takes the sound as it came. The page has `Lab.input (c)` in its header.
 ## Panel (`page/`)
 
 `lab.js` makes the controls, `lab.css` draws the rest, `parts/` has the rendered pictures.
-Open `parts.html` in a browser to see every part working; its script is the example to copy.
+Open `parts.html` in a browser to see every part working, on the sketches' walnut (`sketch/sketch.css`); its
+script is the example to copy.
 
 `Lab.withMods (list)` adds an attenuverter (`<id>_mod`) for every knob and fader in a control list, and
 `Lab.knob` and `Lab.fader` then draw it beside the control, with its phase as the tag. `Lab.input (c)` is
@@ -92,7 +92,8 @@ C++ for it is `Drive.h`, `Spectrum.h` and `SpectralNodes.h`.
 ## Pictures (`blender/`)
 
 `theme.json` has the colours and `parts.json` the shared parts. A pedal only renders its own
-panel, from the boxes in its `panel.json`. `build_library.py` says how at the top.
+panel, from the boxes in its `panel.json`. `build_library.py` says how at the top. Its `--wood` renders the
+board, cheeks, well and corner screws that sketches are drawn on, from the faceplates' own walnut.
 
 `nameplate.py` burns a pedal's name into a wooden plaque, with its look in `nameplate.json`. The page
 has `<div class="nameplate picture"><img src="./assets/nameplate.png" alt="Canon"></div>`, and
