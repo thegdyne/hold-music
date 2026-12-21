@@ -148,7 +148,7 @@
 <body>
 
 <!-- ===== PANEL ===== -->
-<div class="panel" id="panel" style="width: 1300px;">
+<div class="panel" id="panel" style="width: 1560px;">
   <div class="panel-header">
     <div id="input"></div>
     <div class="nameplate">Hold Music</div>
@@ -286,7 +286,7 @@ for (const w of [1, 2, 3]) {
     { id: `w${w}_mod_reset`, knobs: [`position_${w}_mod`, `size_${w}_mod`, `pitch_${w}_mod`, `level_${w}_mod`], toZero: true }]));
   // The close-up follows the window last touched.
   for (const id of ["position", "size", "pitch", "level"])
-    for (const which of [id, id + "_mod"]) c[`${which}_${w}`].valueChangedEvent.addListener(() => c.focus.setScaledValue(w));
+    for (const which of [`${id}_${w}`, `${id}_${w}_mod`]) c[which].valueChangedEvent.addListener(() => c.focus.setScaledValue(w));
 }
 
 put("bufButtons", Lab.button(c.freeze));
@@ -303,7 +303,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v16";
+const SKETCH = "v17";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -340,6 +340,10 @@ function draw(t) {
   ctx.fillStyle = `rgba(${colours[k][1]}, 0.5)`;
   ctx.fillRect(left + zf * wide, whole.y + whole.h + 10, Math.max(3, span * wide), 4);
   const close = { x: left, y: 280, w: wide, h: 230 };
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(close.x - 4, close.y - 10, close.w + 8, close.h + 20);
+  ctx.clip();
   t.windows.forEach((win, j) => {
     if (j === k) return;
     Lab.waveBox(ctx, close, { wave: t.zoom, begin: (win.begin - zf) / span, size: win.size / span, head: (win.head - zf) / span,
@@ -348,6 +352,7 @@ function draw(t) {
   const win = t.windows[k];
   Lab.waveBox(ctx, close, { wave: t.zoom, begin: (win.begin - zf) / span, size: win.size / span, head: (win.head - zf) / span,
     on: t.on && win.heard, colour: colours[k][1], bars: true });
+  ctx.restore();
   ctx.fillStyle = `rgb(${colours[k][1]})`;
   ctx.fillText(`CLOSE-UP: WINDOW ${k + 1}   ${seconds(win.size * 30)} LONG`, left, 262);
   ctx.fillStyle = ink(0.4);
@@ -484,7 +489,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v16 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v17 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, with three windows: one 30 s buffer, always recording, to put in front of
     anything. Window 1 is the bed (the whole buffer); Windows 2 and 3 are small bits of it, brought in on their Level
