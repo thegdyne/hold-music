@@ -106,10 +106,10 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "input_mute",    name: "Mute",     kind: "toggle", def: 0, cc: 93 },
 
     // Buffer
-    { id: "position",      name: "Position", min: 0,    max: 1,     def: 0.967, unit: "%",  cc: 21 },
-    { id: "size",          name: "Size",     min: 0.04, max: 30,    def: 1,     unit: "s",  cc: 22, skew: 0.3 },
+    { id: "position",      name: "Position", min: 0,    max: 1,     def: 0,     unit: "%",  cc: 21 },
+    { id: "size",          name: "Size",     min: 0.04, max: 30,    def: 30,    unit: "s",  cc: 22, skew: 0.3 },
     { id: "pitch",         name: "Pitch",    min: -24,  max: 24,    def: 0,     unit: "st", cc: 23 },
-    { id: "drift_rate",    name: "Drift",    min: 0.02, max: 2,     def: 0.15,  unit: "",   cc: 24, skew: 0.4 },
+    { id: "drift_rate",    name: "Drift",    min: 0,    max: 2,     def: 0,     unit: "",   cc: 24, skew: 0.4 },
     { id: "freeze",        name: "Freeze",   kind: "toggle", def: 0, cc: 81 },
 
     // Clock
@@ -276,12 +276,12 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.fillStyle = ink(0.7);
     ["LOW", "MID", "HIGH"].forEach((name, z) => ctx.fillText(name + (t.held[z] ? " HELD" : ""), sLeft + edges[z] * sWide + 10, sTop + 26));
   }
-  draw({ on: 0, pulsed: 0, bpm: 120, div: "1/4", host: 0, pulse: 0, pattern: "1:3", beat: 0, begin: 29 / 30, size: 1 / 30, head: 0,
+  draw({ on: 0, pulsed: 0, bpm: 120, div: "1/4", host: 0, pulse: 0, pattern: "1:3", beat: 0, begin: 0, size: 1, head: 0,
     wave: new Float32Array(200), dx: 0, dy: 0, zones: 0, splitLowX: 0.4, splitHighX: 0.7, held: [0, 0, 0], spec: new Float32Array(64) });
 
   // What the plugin last sent (live() in ../Capsule.h), as it is before it has sent anything.
   const heard = {
-    view: [0, 0.967, 1 / 30, 0], wave: new Array(200).fill(0), drift: [0, 0], clock: [0, 0, 120],
+    view: [0, 0, 1, 0], wave: new Array(200).fill(0), drift: [0, 0], clock: [0, 0, 120],
     spec: new Array(64).fill(-120), zones: [0, 0, 0, 0.4, 0.7]
   };
   let ticks = 0, glow = 0;

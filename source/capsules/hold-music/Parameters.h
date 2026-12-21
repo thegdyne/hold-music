@@ -12,10 +12,10 @@ namespace capsule::param
 inline constexpr params::FloatParameter inputLevel { "input_level", "Input", -24.0f, 12.0f, 0.0f, 1.0f, "dB", 1 };
 
 // Buffer
-inline constexpr params::FloatParameter position { "position", "Position", 0.0f, 100.0f, 96.7f, 1.0f, "%", 1 };
-inline constexpr params::FloatParameter size { "size", "Size", 0.04f, 30.0f, 1.0f, 0.3f, "s", 1 };
+inline constexpr params::FloatParameter position { "position", "Position", 0.0f, 100.0f, 0.0f, 1.0f, "%", 1 };
+inline constexpr params::FloatParameter size { "size", "Size", 0.04f, 30.0f, 30.0f, 0.3f, "s", 1 };
 inline constexpr params::FloatParameter pitch { "pitch", "Pitch", -24.0f, 24.0f, 0.0f, 1.0f, "st", 1 };   // whole semitones are heard
-inline constexpr params::FloatParameter driftRate { "drift_rate", "Drift", 0.02f, 2.0f, 0.15f, 0.4f, "", 1 };
+inline constexpr params::FloatParameter driftRate { "drift_rate", "Drift", 0.0f, 2.0f, 0.0f, 0.4f, "", 1 };
 
 // Clock
 inline constexpr params::FloatParameter tempo { "tempo", "Tempo", 40.0f, 200.0f, 120.0f, 1.0f, "BPM", 1 };
