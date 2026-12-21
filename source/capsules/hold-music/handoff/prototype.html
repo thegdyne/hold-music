@@ -138,12 +138,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@54821010dc1753df1c55d5b8c469b42ed425c8e1/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@54821010dc1753df1c55d5b8c469b42ed425c8e1/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@54821010dc1753df1c55d5b8c469b42ed425c8e1/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@54821010dc1753df1c55d5b8c469b42ed425c8e1/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@54821010dc1753df1c55d5b8c469b42ed425c8e1/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@54821010dc1753df1c55d5b8c469b42ed425c8e1/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@99f3312fedd8e569ecee9deeac9ee4e8aceb05a0/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@99f3312fedd8e569ecee9deeac9ee4e8aceb05a0/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@99f3312fedd8e569ecee9deeac9ee4e8aceb05a0/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@99f3312fedd8e569ecee9deeac9ee4e8aceb05a0/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@99f3312fedd8e569ecee9deeac9ee4e8aceb05a0/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@99f3312fedd8e569ecee9deeac9ee4e8aceb05a0/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -161,22 +161,22 @@
     <div class="well" style="flex: 1;">
       <div class="section-label" id="w1Label"><span>Window 1</span></div>
       <div style="display: flex; align-items: center;">
-        <div style="flex: 1;"><div class="controls" id="w1Row"></div><div class="controls" id="w1Buttons"></div></div>
-        <div class="controls faders" id="w1Level" style="height: 200px;"></div>
+        <div style="flex: 1;"><div class="controls" id="w1Row"></div><div class="controls" id="w1Time"></div><div class="controls" id="w1Buttons"></div></div>
+        <div class="controls faders" id="w1Level" style="height: 300px;"></div>
       </div>
     </div>
     <div class="well" style="flex: 1;">
       <div class="section-label" id="w2Label"><span>Window 2</span></div>
       <div style="display: flex; align-items: center;">
-        <div style="flex: 1;"><div class="controls" id="w2Row"></div><div class="controls" id="w2Buttons"></div></div>
-        <div class="controls faders" id="w2Level" style="height: 200px;"></div>
+        <div style="flex: 1;"><div class="controls" id="w2Row"></div><div class="controls" id="w2Time"></div><div class="controls" id="w2Buttons"></div></div>
+        <div class="controls faders" id="w2Level" style="height: 300px;"></div>
       </div>
     </div>
     <div class="well" style="flex: 1;">
       <div class="section-label" id="w3Label"><span>Window 3</span></div>
       <div style="display: flex; align-items: center;">
-        <div style="flex: 1;"><div class="controls" id="w3Row"></div><div class="controls" id="w3Buttons"></div></div>
-        <div class="controls faders" id="w3Level" style="height: 200px;"></div>
+        <div style="flex: 1;"><div class="controls" id="w3Row"></div><div class="controls" id="w3Time"></div><div class="controls" id="w3Buttons"></div></div>
+        <div class="controls faders" id="w3Level" style="height: 300px;"></div>
       </div>
     </div>
   </div>
@@ -199,11 +199,16 @@
 
 <!-- ===== CONTROLS ===== -->
 <script>
-// One 30 s buffer, always recording, and three windows into it. Position, Size, Pitch and each window's level have
-// attenuverters (withMods), all moved by one Rossler at Speed, each a different phase of it.
+// One buffer, always recording up to 10 minutes, and three windows into it, played in grains so Speed and Pitch are
+// apart. Every window knob and Level has an attenuverter (withMods), all moved by one Rossler at Rate, each a different
+// phase of it.
 const position = { name: "Position", min: 0, max: 1, unit: "%", help: "Where this window starts in the buffer. Fully left is the oldest sound" };
 const size = { name: "Size", min: 0, max: 1, unit: "%", skew: 0.3, help: "How much of the buffer from Position to the newest sound this window plays. Fully right is all of it" };
 const pitch = { name: "Pitch", min: -24, max: 24, def: 0, unit: "st", help: "Plays this window higher or lower, in semitones" };
+const speed = { name: "Speed", min: -2, max: 2, def: 1, unit: "x",
+  help: "How fast this window plays through, without changing its pitch. 1 as recorded, 0 holds one spot, below 0 backwards" };
+const grain = { name: "Grain", min: 0.01, max: 0.5, def: 0.1, unit: "s", skew: 0.5,
+  help: "How long each grain is. Short is buzzy and robotic, long smears and echoes. At Speed 1 and Pitch 0 you hear neither" };
 const on = { name: "On", kind: "toggle", def: 1, help: "Turns this window on and off" };
 const level = { name: "Level", min: 0, max: 1, unit: "%", help: "How loud this window is" };
 
@@ -215,6 +220,8 @@ const c = Lab.controls(Lab.withMods([
   { id: "position_1",  ...position, def: 0,    cc: 21 },
   { id: "size_1",      ...size,     def: 1,    cc: 22 },
   { id: "pitch_1",     ...pitch,               cc: 23 },
+  { id: "speed_1",     ...speed,               cc: 44 },
+  { id: "grain_1",     ...grain,               cc: 47 },
   { id: "on_1",        ...on,                  cc: 83 },
   { id: "level_1",     ...level,    def: 1,    cc: 51 },
 
@@ -222,11 +229,15 @@ const c = Lab.controls(Lab.withMods([
   { id: "position_2",  ...position, def: 0.5,  cc: 24 },
   { id: "size_2",      ...size,     def: 0.04, cc: 25 },
   { id: "pitch_2",     ...pitch,               cc: 26 },
+  { id: "speed_2",     ...speed,               cc: 45 },
+  { id: "grain_2",     ...grain,               cc: 48 },
   { id: "on_2",        ...on,                  cc: 84 },
   { id: "level_2",     ...level,    def: 0,    cc: 52 },
   { id: "position_3",  ...position, def: 0.75, cc: 27 },
   { id: "size_3",      ...size,     def: 0.04, cc: 28 },
   { id: "pitch_3",     ...pitch,               cc: 42 },
+  { id: "speed_3",     ...speed,               cc: 46 },
+  { id: "grain_3",     ...grain },
   { id: "on_3",        ...on,                  cc: 85 },
   { id: "level_3",     ...level,    def: 0,    cc: 53 },
 
@@ -235,7 +246,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "clear",       name: "Clear",     kind: "trigger", cc: 82, help: "Empties the buffer and lets go of Freeze. Start again from nothing" },
 
   // Modulation
-  { id: "speed",       name: "Speed",     min: 0.01, max: 2,   def: 0.15, unit: "",   cc: 43, skew: 0.4,
+  { id: "speed",       name: "Rate",      min: 0.01, max: 2,   def: 0.15, unit: "",   cc: 43, skew: 0.4,
     help: "How fast the modulation (the Rossler on the screen) moves. The small knob beside each control says how far it moves that one" },
 
   // Mix
@@ -265,10 +276,14 @@ const colours = [["var(--amber)", "244, 184, 72"], ["var(--cyan)", "120, 205, 21
 
 // What the screen last showed: Size says how long its window is in seconds.
 let last = null;
-const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v.toFixed(v < 10 ? 2 : 1) + " s";
+const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v < 60 ? v.toFixed(v < 10 ? 2 : 1) + " s"
+  : Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
+const BUFFER = 600;   // seconds: Lab's buffer, as long as it goes
 for (const w of [1, 2, 3]) {
   c["pitch_" + w].text = () => { const n = Math.round(c["pitch_" + w].getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
-  c["size_" + w].text = () => last ? seconds(last.windows[w - 1].size * 30) : Math.round(c["size_" + w].getNormalisedValue() * 100) + "%";
+  c["size_" + w].text = () => last ? seconds(last.windows[w - 1].size * BUFFER) : Math.round(c["size_" + w].getNormalisedValue() * 100) + "%";
+  c["speed_" + w].text = () => c["speed_" + w].getScaledValue().toFixed(2) + "x";
+  c["grain_" + w].text = () => Math.round(c["grain_" + w].getScaledValue() * 1000) + " ms";
 }
 
 put("input", Lab.input(c));
@@ -280,12 +295,14 @@ for (const w of [1, 2, 3]) {
   put(`w${w}Row`, Lab.knob(c["position_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["size_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["pitch_" + w], { colour }));
+  put(`w${w}Time`, Lab.knob(c["speed_" + w], { colour }));
+  put(`w${w}Time`, Lab.knob(c["grain_" + w], { colour }));
   put(`w${w}Buttons`, Lab.button(c["on_" + w]));
   put(`w${w}Level`, Lab.fader(c["level_" + w]));
-  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: [`position_${w}`, `size_${w}`, `pitch_${w}`, `level_${w}`] },
-    { id: `w${w}_mod_reset`, knobs: [`position_${w}_mod`, `size_${w}_mod`, `pitch_${w}_mod`, `level_${w}_mod`], toZero: true }]));
+  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "level"].map(id => `${id}_${w}`) },
+    { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
   // The close-up follows the window last touched.
-  for (const id of ["position", "size", "pitch", "level"])
+  for (const id of ["position", "size", "pitch", "speed", "grain", "level"])
     for (const which of [`${id}_${w}`, `${id}_${w}_mod`]) c[which].valueChangedEvent.addListener(() => c.focus.setScaledValue(w));
 }
 
@@ -303,7 +320,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v17";
+const SKETCH = "v18";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -323,13 +340,16 @@ function draw(t) {
   ctx.fillStyle = ink(0.6);
   ctx.fillText(t.hint, left, 98);
 
-  // The whole buffer, oldest on the left, with a box for each window in its colour.
+  // All that is recorded, oldest on the left, with a box for each window in its colour. Places come as parts of the
+  // whole 10 minutes; the strip shows only the part with sound in it.
   const whole = { x: left, y: 140, w: wide, h: 70 };
+  const wf = t.wholeFrom, ws = Math.max(1e-6, t.wholeTo - t.wholeFrom);
   t.windows.forEach((win, k) => Lab.waveBox(ctx, whole, {
-    wave: t.wave, begin: win.begin, size: win.size, head: win.head, on: t.on && win.heard, colour: colours[k][1], bars: k === 0 }));
+    wave: t.wave, begin: (win.begin - wf) / ws, size: win.size / ws, head: (win.head - wf) / ws, on: t.on && win.heard,
+    colour: colours[k][1], bars: k === 0 }));
   ctx.font = mono(600, 20);
   ctx.fillStyle = ink(0.4);
-  ctx.fillText("WHOLE BUFFER   30 s AGO", left, 128);
+  ctx.fillText(`RECORDED: ${seconds(t.recorded)} OF ${seconds(BUFFER)}   ${seconds(ws * BUFFER)} AGO`, left, 128);
   ctx.textAlign = "right";
   ctx.fillText(t.on ? "WHEN YOU FROZE" : "NOW", left + wide, 128);
   ctx.textAlign = "left";
@@ -338,7 +358,7 @@ function draw(t) {
   // sits in the whole buffer is marked under the strip.
   const k = t.focus, zf = t.zoomFrom, span = Math.max(1e-6, t.zoomTo - t.zoomFrom);
   ctx.fillStyle = `rgba(${colours[k][1]}, 0.5)`;
-  ctx.fillRect(left + zf * wide, whole.y + whole.h + 10, Math.max(3, span * wide), 4);
+  ctx.fillRect(left + (zf - wf) / ws * wide, whole.y + whole.h + 10, Math.max(3, span / ws * wide), 4);
   const close = { x: left, y: 280, w: wide, h: 230 };
   ctx.save();
   ctx.beginPath();
@@ -354,9 +374,9 @@ function draw(t) {
     on: t.on && win.heard, colour: colours[k][1], bars: true });
   ctx.restore();
   ctx.fillStyle = `rgb(${colours[k][1]})`;
-  ctx.fillText(`CLOSE-UP: WINDOW ${k + 1}   ${seconds(win.size * 30)} LONG`, left, 262);
+  ctx.fillText(`CLOSE-UP: WINDOW ${k + 1}   ${seconds(win.size * BUFFER)} LONG   SPEED ${t.speeds[k].toFixed(2)}x`, left, 262);
   ctx.fillStyle = ink(0.4);
-  const ago = part => seconds((1 - part) * 30) + " AGO";
+  const ago = part => seconds((1 - part) * BUFFER) + " AGO";
   ctx.fillText(ago(t.zoomFrom), left, 546);
   ctx.textAlign = "right";
   ctx.fillText(t.zoomTo > 0.999 ? (t.on ? "WHEN YOU FROZE" : "NOW") : ago(t.zoomTo), left + wide, 546);
@@ -388,7 +408,8 @@ function draw(t) {
 }
 const still = { begin: 0, size: 1, head: 0, heard: false };
 draw({ on: false, headline: "RECORDING", hint: "Play something, then press Freeze.", wave: new Float32Array(800),
-  zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1, focus: 0, windows: [still, still, still] });
+  zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1, wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1, 1, 1], focus: 0,
+  windows: [still, still, still] });
 
 Lab.fit(document.getElementById("panel"), 40, 100);
 
@@ -406,23 +427,21 @@ Lab.sketch(c, (shown, peak) => {
 <script type="text/sound" id="sound">
 function setup(lab, rate) {
   const step = seconds => 1 - Math.exp(-1 / (seconds * rate));
-  const makeWindow = () => ({ freeze: lab.freeze({ seconds: 30, stereo: true }), gain: 0, to: 0, begin: 0, size: 1, head: 0, heard: false });
+  const buffer = lab.buffer({ seconds: 600, stereo: true });
+  const makeWindow = () => ({ window: buffer.window(), gain: 0, to: 0, begin: 0, size: 1, head: 0, heard: false });
   return {
-    lab,
-    // Three windows on one buffer: each Freeze records the same input and freezes on the same block, so they hold the
-    // same sound. The plugin has one buffer with three windows.
+    lab, buffer,
     windows: [makeWindow(), makeWindow(), makeWindow()],
     mod: lab.modulation("rossler"),
     glide: step(0.02),
-    live: 1, loop: 1, clearWas: false, cleared: 0,
+    live: 1, loop: 1, clearWas: false, cleared: 0, block: 0, picture: null,
     tel: { on: false, headline: "", hint: "", wave: new Float32Array(800), zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1,
-      focus: 0, x: 0, y: 0, windows: [] }
+      wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1, 1, 1], focus: 0, x: 0, y: 0, windows: [] }
   };
 }
 
 function process(s, c, input, output, n) {
   const { tel } = s;
-  const frozen = c.freeze >= 0.5;
   const clear = c.clear >= 0.5 && !s.clearWas;
   s.clearWas = c.clear >= 0.5;
   if (clear) s.cleared = 40;   // blocks the screen says so, about a tenth of a second
@@ -430,14 +449,12 @@ function process(s, c, input, output, n) {
   // Every control with an attenuverter, where the Rossler has taken it.
   const m = s.mod.run(c, c.speed), v = m.value;
 
-  // The close-up is drawn from Window 1's buffer (they all hold the same), around the focused window.
-  const focus = Math.min(2, Math.max(0, Math.round(c.focus) - 1)), fw = s.windows[focus];
-  const closeUp = [Math.max(0, fw.begin - 0.25 * fw.size), Math.min(1, fw.begin + 1.25 * fw.size)];
-
+  // The buffer records this block; then each window plays it, while it is frozen.
+  s.buffer.run(input, { on: c.freeze >= 0.5, clear });
   const runs = s.windows.map((w, k) => {
     const i = k + 1;
-    const f = w.freeze.run(input, { on: frozen, position: v["position_" + i], length: v["size_" + i], sizeOfRoom: true,
-      semitones: Math.round(v["pitch_" + i]), clear, closeUp: k === 0 ? closeUp : null });
+    const f = w.window.run({ position: v["position_" + i], size: v["size_" + i], semitones: Math.round(v["pitch_" + i]),
+      speed: v["speed_" + i], grain: v["grain_" + i] });
     const playing = c["on_" + i] >= 0.5;
     w.to = playing ? v["level_" + i] : 0;
     [w.begin, w.size, w.head] = [f.begin, f.size, f.head];
@@ -461,8 +478,17 @@ function process(s, c, input, output, n) {
     }
   }
 
+  // The pictures, about 30 times a second: what is recorded, and a close-up of the focused window, a quarter of its
+  // length either side.
+  const focus = Math.min(2, Math.max(0, Math.round(c.focus) - 1)), fw = s.windows[focus];
+  if (s.block++ % 12 === 0 || !s.picture) {
+    const recorded = s.picture ? s.picture.recorded : 0, wholeFrom = Math.max(0, 1 - Math.max(1, recorded) / 600);
+    s.picture = s.buffer.pictures([Math.max(0, fw.begin - 0.25 * fw.size), Math.min(1, fw.begin + 1.25 * fw.size)], [wholeFrom, 1]);
+  }
+  const p = s.picture;
+
   // What to say on the screen.
-  tel.on = runs[0].on;
+  tel.on = p.on;
   if (s.cleared > 0) {
     s.cleared--;
     tel.headline = "CLEARED";
@@ -470,17 +496,17 @@ function process(s, c, input, output, n) {
   } else if (tel.on) {
     const heard = s.windows.filter(w => w.heard).length;
     tel.headline = "FROZEN: " + heard + (heard === 1 ? " WINDOW" : " WINDOWS") + " PLAYING";
-    tel.hint = heard < 3 ? "Bring in Windows 2 and 3 on their Level faders. The close-up shows the window you last touched."
+    tel.hint = heard < 3 ? "Bring in Windows 2 and 3 on their Level faders. Speed slows or reverses a window without changing its pitch."
       : "Turn the small knobs to let the modulation move them. Freeze again to go back to live, Clear to start again.";
   } else {
     tel.headline = "RECORDING";
-    tel.hint = "Play something, then press Freeze. Window 1 plays all of it; Windows 2 and 3 are small bits of it.";
+    tel.hint = "Play something, then press Freeze. It keeps up to 10 minutes. Window 1 plays all of it; 2 and 3 are small bits.";
   }
-  const f0 = runs[0];
-  tel.wave.set(f0.wave);
-  tel.zoom.set(f0.zoom);
-  [tel.zoomFrom, tel.zoomTo] = [f0.zoomFrom, f0.zoomTo];
+  tel.wave.set(p.wave);
+  tel.zoom.set(p.zoom);
+  [tel.zoomFrom, tel.zoomTo, tel.wholeFrom, tel.wholeTo, tel.recorded] = [p.from, p.to, p.wholeFrom, p.wholeTo, p.recorded];
   tel.focus = focus;
+  tel.speeds = [1, 2, 3].map(i => v["speed_" + i]);
   tel.windows = s.windows.map(w => ({ begin: w.begin, size: w.size, head: w.head, heard: w.heard }));
   [tel.x, tel.y] = [m.x, m.y];
   s.lab.show("tel", tel);
@@ -489,33 +515,34 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v17 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v18 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
-    Sloth No More's freeze section on its own, with three windows: one 30 s buffer, always recording, to put in front of
-    anything. Window 1 is the bed (the whole buffer); Windows 2 and 3 are small bits of it, brought in on their Level
-    faders and moved around by the modulation.
+    Sloth No More's freeze section on its own, with three windows played in grains: one buffer, always recording up to
+    10 minutes, to put in front of anything. Window 1 is the bed (all of it); Windows 2 and 3 are small bits of it,
+    brought in on their Level faders and moved around by the modulation. Each window can be slowed, held or reversed
+    without its pitch changing (Speed), and pitched without its speed changing (Pitch).
 
   Signal path, in order:
     1. The standard input stage: Input level and Mute.
-    2. One buffer, rumination::Freeze, prepare (rate, 30.0, 2), with three windows. The sketch uses three Freezes fed the
-       same input; the plugin needs one buffer read by three windows.
+    2. rumination::Buffer, prepare (rate, 600.0, 2): always recording, also while frozen. Three rumination::Window
+       read it, each giving only its own sound.
     3. Balance (ForeHead's: both at full in the middle), then a ceiling that leaves anything under 0.9 alone and never
        reaches 1.
 
   How it is played, and the controls that matter most:
-    - Freeze holds the buffer and the windows play it; again, back to live. Clear empties it and lets go of Freeze.
-    - Each window: Position (its start, oldest on the left), Size (Freeze's sizeOfRoom: the part of what lies from
-      Position to the newest sound, so the knob is never dead), Pitch, On, Level. It opens with Window 1 on the whole
-      buffer at full, Windows 2 and 3 small and at 0, and every attenuverter at 0.
-    - The screen: the whole buffer with a box for each window, and a close-up of the window last touched, drawn from
-      the sound itself (Freeze.peaks) so the hits can be seen.
-    - The standard modulation, moved by a Rossler at Speed: attenuverters on each window's Position, Size, Pitch and
-      Level, each a different phase. The screen shows the Rossler.
+    - Freeze holds the buffer and the windows play it; again, back to live. Clear forgets it and lets go of Freeze.
+    - Each window: Position (its start, oldest recorded on the left), Size (the part of what lies from Position to the
+      newest sound), Pitch, Speed (-2 to 2), Grain (10 to 500 ms), On, Level. It opens with Window 1 on all of it at full,
+      Windows 2 and 3 small and at 0, every Speed at 1, and every attenuverter at 0.
+    - The screen: what is recorded, with a box for each window, and a close-up of the window last touched, drawn from
+      the sound itself so the hits can be seen.
+    - The standard modulation, moved by a Rossler at Rate: attenuverters on every window knob and Level, each a
+      different phase. The screen shows the Rossler.
 
   What the plugin must do that this sketch can't:
-    - One buffer for the three windows.
     - No latency.
-    - Not saved with a project: Freeze, Clear, the Resets, Focus.
+    - Not saved with a project: Freeze, Clear, the Resets, Focus, and what is in the buffer.
+    - Grain 3 has no cc: the controller's encoders ran out.
 -->
 </body>
 </html>
