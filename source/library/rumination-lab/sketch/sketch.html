@@ -56,11 +56,16 @@
 
   WIRING parts (each gives { el }):
     Lab.knob(c.x, { colour })   Lab.fader(c.x)   Lab.amount(c.x, { tag: "Q1", tagClass: "q1" })  a small knob, -1 to 1
+    A modulated fader is always Lab.movedFader, so its attenuverter sits to its right and the fader keeps its full height.
     Lab.button(c.x)  toggle, trigger, or step through labels    Lab.choice(c.x)  a button for each label
     Lab.crossfader(element, c.x)    Lab.capacitor({ name, colour }) with show(charge, burst)
     Lab.lorenz(canvas) returns draw(x, z, stir)    Lab.reading(name, colour) with show(-1 to 1)
     Lab.meter(element, 2) returns hit([left, right])
     A knob or fader also has ghost(0 to 1), which shows where modulation has moved it.
+    Lab.moved(c.x, c.x_mod, { tag: "S1", tagClass: "q1", live })  a knob with its attenuverter beside it; show(0 to 1)
+                  puts a dot where modulation took it, and a line from where it is set. live() false hides them.
+    Lab.movedFader(c.x, c.x_mod, { tag, tagClass, colour, live })  the same for a fader. Use these for anything modulated.
+    Lab.waveBox(ctx, { x, y, w, h }, { wave, begin, size, head, on })  a buffer's peaks on a canvas, with the loop box
 
   SOUND blocks, made once in setup(lab, rate). Each run() takes and gives { left, right }, n samples long:
     lab.reverb()  set({ size 0.5-2, decay 0.5-2, preDelayMs, brightness 0-1, shimmer 0-1, freeze,
@@ -77,18 +82,28 @@
     lab.capacitors()  const caps = s.caps.run(s.lorenz, { fire: [four], reset, mix }); pass s.caps to looper.run.
                   Gives charge[4], burst[4], stir (for lorenz.run), thrown[4] of { position, size, semitones, pan } to add to the heads
 
+    lab.freeze({ seconds: 4, stereo: false })  always recording the last seconds; frozen, loops a part of them.
+                  const f = s.freeze.run(input, { on, position 0-1 (0 oldest), length seconds, semitones },
+                  { position, octaves, semitones } of modulation, added on). Gives left, right (the loop only, silent
+                  when not frozen), on, where modulation took position, length and semitones, and begin, size, head
+                  and wave (200 peaks) for Lab.waveBox. Moving it never bends the pitch; joins are 20 ms.
+    lab.sloths(seed)  three slow chaotic double scrolls: const m = s.sloths.run(speed 0.1-5); m.x[k], m.y[k], m.z[k]
+                  are -1 to 1 for k 0 to 2; s.sloths.kick() throws them to the other side. For modulating many
+                  controls, give each kind of control all three in a different order and from a different side.
+    lab.breakup() set({ ms }) what a PT2399 does to a delay ms long: clean up to 1200 ms, then rougher and noisier.
+
   In process(), n is always 128. Keep anything that lasts between calls in the object setup() returns.
   Don't make arrays or objects per sample. Each block's output is reused, so copy it if you need it later.
 -->
 <head>
 <meta charset="UTF-8">
 <title>Sketch</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@848b6790f9949abe9f41f98a7b7dbbf854033b8c/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@848b6790f9949abe9f41f98a7b7dbbf854033b8c/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@848b6790f9949abe9f41f98a7b7dbbf854033b8c/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@848b6790f9949abe9f41f98a7b7dbbf854033b8c/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@848b6790f9949abe9f41f98a7b7dbbf854033b8c/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@848b6790f9949abe9f41f98a7b7dbbf854033b8c/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7dce02f953e30a858de8a83de350d30287aa7187/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7dce02f953e30a858de8a83de350d30287aa7187/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7dce02f953e30a858de8a83de350d30287aa7187/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7dce02f953e30a858de8a83de350d30287aa7187/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7dce02f953e30a858de8a83de350d30287aa7187/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7dce02f953e30a858de8a83de350d30287aa7187/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -149,8 +164,7 @@ put("driveRow", Lab.knob(c.drive, { colour: "var(--coral)" }));
 put("driveRow", Lab.knob(c.speed, { colour: "var(--cyan)" }));
 const q1 = put("driveRow", Lab.reading("Q1", "var(--amber)"));
 
-const time = put("delayRow", Lab.fader(c.time));
-time.el.appendChild(Lab.amount(c.time_mod, { tag: "Q1", tagClass: "q1" }).el);
+const time = put("delayRow", Lab.movedFader(c.time, c.time_mod, { tag: "Q1", tagClass: "q1" }));
 put("delayRow", Lab.fader(c.feedback));
 put("delayRow", Lab.fader(c.pingpong));
 put("delayRow", Lab.fader(c.echo));
@@ -174,7 +188,7 @@ Lab.sketch(c, (shown, peak) => {
     const [x, z, q] = shown.lorenz;
     drawScope(x, z);
     q1.show(q);
-    time.ghost(shown.time);
+    time.show(shown.time);
   }
 });
 </script>
