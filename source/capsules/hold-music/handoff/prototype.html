@@ -255,7 +255,7 @@ const c = Lab.controls(Lab.withMods([
 
   // Which window the close-up shows: the last one touched. Not on the panel.
   { id: "focus",       name: "Focus",     min: 1,    max: 3,   def: 1 },
-  // What the close-up looks at: the whole window, or right in on its start (Position moving) or its end (Size moving).
+  // What the close-up looks at: the whole window, or with FINE held right in on its start (Position) or end (Size).
   { id: "edge",        name: "Edge",      labels: ["Window", "Start", "End"], def: 0 },
 
   // Resets, in panel order
@@ -307,12 +307,11 @@ for (const w of [1, 2, 3]) {
   for (const id of ["position", "size", "pitch", "speed", "grain", "level"])
     for (const which of [`${id}_${w}`, `${id}_${w}_mod`]) c[which].valueChangedEvent.addListener(() => {
       c.focus.setScaledValue(w);
-      // Position zooms right in on the window's start, Size on its end, while they move and two seconds after.
-      if (which === `position_${w}` || which === `size_${w}`) {
-        c.edge.setScaledValue(id === "position" ? 1 : 2);
+      // With FINE held, Position zooms right in on the window's start, Size on its end.
+      if (c.fine.isOn() && (which === `position_${w}` || which === `size_${w}`)) {
         clearTimeout(edgeBack);
-        edgeBack = setTimeout(() => c.edge.setScaledValue(0), 2000);
-      } else c.edge.setScaledValue(0);
+        c.edge.setScaledValue(id === "position" ? 1 : 2);
+      } else if (!c.fine.isOn()) c.edge.setScaledValue(0);
     });
 }
 
@@ -322,6 +321,12 @@ put("modRow", Lab.knob(c.speed, { colour: "var(--cyan)" }));
 put("mixRow", Lab.fader(c.balance));
 put("mixLabel", Lab.resets(c, [{ id: "mix_reset", knobs: ["balance"] }]));
 
+// Letting go of FINE goes back to the whole window, a second later.
+c.fine.valueChangedEvent.addListener(() => {
+  clearTimeout(edgeBack);
+  if (!c.fine.isOn()) edgeBack = setTimeout(() => c.edge.setScaledValue(0), 1000);
+});
+
 // Clear lets go of Freeze too: it starts again from nothing.
 c.clear.valueChangedEvent.addListener(() => { if (c.clear.isOn()) c.freeze.setNormalisedValue(0); });
 
@@ -330,7 +335,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v19";
+const SKETCH = "v20";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -535,7 +540,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v19 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v20 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, with three windows played in grains: one buffer, always recording up to
     10 minutes, to put in front of anything. Window 1 is the bed (all of it); Windows 2 and 3 are small bits of it,
@@ -555,8 +560,8 @@ function process(s, c, input, output, n) {
       newest sound), Pitch, Speed (-2 to 2), Grain (10 to 500 ms), On, Level. It opens with Window 1 on all of it at full,
       Windows 2 and 3 small and at 0, every Speed at 1, and every attenuverter at 0.
     - The screen: what is recorded, with a box for each window, and a close-up of the window last touched, drawn from
-      the sound itself so the hits can be seen. Moving Position zooms right in on the window's start, Size on its end
-      (up to a second either side), back to the whole window two seconds after.
+      the sound itself so the hits can be seen. With FINE held, moving Position zooms right in on the window's start,
+      Size on its end (up to a second either side), back to the whole window a second after FINE is let go.
     - The standard modulation, moved by a Rossler at Rate: attenuverters on every window knob and Level, each a
       different phase. The screen shows the Rossler.
 
