@@ -185,7 +185,7 @@
 
   <div class="panel-row">
     <div class="plate" style="flex: 1;">
-      <div class="section-label" id="lockLabel"><span>Slices <span id="lockTitle" style="color: #ffac45; margin-left: 10px;">Editing: All</span></span></div>
+      <div class="section-label" id="lockLabel"><span>Slices <span id="lockTitle" style="color: #ffac45; margin-left: 10px;"></span></span></div>
       <div class="transport bare-key" id="sliceKeys" style="padding-top: 6px;"></div>
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 10px;">
         <div class="transport bare-key" id="countKeys"></div>
@@ -266,7 +266,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "count_16",    name: "16", kind: "trigger", cc: 114, help: "Cuts the window into 16 slices. Pressed again, no slices" },
   { id: "mute",        name: "Mute", kind: "trigger", cc: 115,
     help: "Mutes or unmutes the selected slice (with All, every slice). Held, from a controller, slice keys pressed mute or unmute those" },
-  { id: "all",         name: "All",  kind: "trigger", cc: 116, help: "Selects every slice: the Slice knobs then change them all" },
+  { id: "all",         name: "All",  kind: "trigger", cc: 116, help: "Lit: the Slice knobs change every slice at once. Pressed again, back to the slice you had selected" },
   { id: "selected",    name: "Selected", min: -1, max: 15, def: -1 },
 
   // The selected slice's own settings (its parameter locks), or every slice's with All
@@ -443,7 +443,7 @@ const countKeys = [2, 4, 8, 16].map((n, i) => {
 });
 c.slices_1.valueChangedEvent.addListener(() => {
   c.off_1.setScaledValue(0);
-  c.selected.setScaledValue(-1);
+  c.selected.setScaledValue(sliceCount() > 0 ? 0 : -1);
   locks.forEach((s, k) => { Object.assign(s, plain()); sendLock(k); });
   countKeys.forEach(key => key.show());
   showSlices();
@@ -460,7 +460,7 @@ const sliceKeys = sliceControls.map((state, k) => {
 function pressSlice(k) {
   if (k >= sliceCount()) return;
   if (c.mute.isOn()) { mutedWhileHeld = true; c.off_1.setScaledValue(offBits() ^ (1 << k)); }
-  else c.selected.setScaledValue(selected() === k ? -1 : k);
+  else c.selected.setScaledValue(k);
 }
 // Mute: the selected slice's mute, lit while it is muted. Pressed, it mutes or unmutes it (with All, mutes every slice,
 // or unmutes them all if any is muted). Held, slice keys pressed mute or unmute those instead, Octatrack style.
@@ -475,7 +475,13 @@ c.mute.valueChangedEvent.addListener(() => {
   else c.off_1.setScaledValue(offBits() ? 0 : (1 << n) - 1);
 });
 const allKey = Lab.key(c.all, { symbol: "all", width: 84, lit: () => selected() < 0 && sliceCount() > 0 });
-c.all.valueChangedEvent.addListener(() => { if (c.all.isOn()) c.selected.setScaledValue(-1); });
+// All: lit while the Slice knobs change every slice. Pressed again, back to the slice that was selected.
+let lastSlice = 0;
+c.selected.valueChangedEvent.addListener(() => { if (selected() >= 0) lastSlice = selected(); });
+c.all.valueChangedEvent.addListener(() => {
+  if (!c.all.isOn() || sliceCount() === 0) return;
+  c.selected.setScaledValue(selected() < 0 ? Math.min(lastSlice, sliceCount() - 1) : -1);
+});
 const muteKey = put("sliceModes", Lab.key(c.mute, { symbol: "mute", width: 84, lit: muteLit }));
 put("sliceModes", allKey);
 function showSlices() {
@@ -512,7 +518,7 @@ for (const [id, what] of [["lock_chance", "chance"], ["lock_pitch", "semitones"]
   });
 c.selected.valueChangedEvent.addListener(() => {
   const k = selected();
-  document.getElementById("lockTitle").textContent = k < 0 ? "Editing: All" : "Editing: Slice " + (k + 1);
+  document.getElementById("lockTitle").textContent = sliceCount() === 0 ? "" : k < 0 ? "Editing: All" : "Editing: Slice " + (k + 1);
   if (k >= 0) toKnobs(locks[k]);
   showSlices();
 });
@@ -664,7 +670,7 @@ canvas.addEventListener("pointerdown", e => {
     return;
   }
   const k = sliceAt(p);
-  if (k >= 0 && !c.mute.isOn() && !e.altKey) return c.selected.setScaledValue(selected() === k ? -1 : k);
+  if (k >= 0 && !c.mute.isOn() && !e.altKey) return c.selected.setScaledValue(k);
   if (k >= 0) {
     painting = { off: !((offBits() >> k) & 1) };
     paint(k);
