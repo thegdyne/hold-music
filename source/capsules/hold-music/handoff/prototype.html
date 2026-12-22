@@ -197,7 +197,7 @@
     <div class="plate" style="flex: 1;">
       <div class="section-label" id="lockLabel"><span>Slices <span id="lockTitle" style="color: #ffac45; margin-left: 10px;"></span></span></div>
       <div class="transport bare-key" id="sliceKeys" style="padding-top: 6px;"></div>
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 10px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px;">
         <div class="transport bare-key" id="countKeys"></div>
         <div class="controls" id="lockRow" style="flex: 1; flex-wrap: nowrap; gap: 10px; justify-content: space-evenly;"></div>
         <div class="transport" id="sliceModes"></div>
@@ -521,7 +521,7 @@ const sendLock = k => {
 };
 // The count keys: the one in use lit. A new count starts with every slice plain, unmuted and All selected.
 const countKeys = [2, 4, 8, 16].map((n, i) => {
-  const key = Lab.key(c["count_" + n], { symbol: "n" + n, width: 76, frame: () => (sliceCount() === n ? 1 : 0) });
+  const key = Lab.key(c["count_" + n], { symbol: "n" + n, width: 62, frame: () => (sliceCount() === n ? 1 : 0) });
   c["count_" + n].valueChangedEvent.addListener(() => {
     if (!c["count_" + n].isOn()) return;
     c.slices_1.setScaledValue(sliceCount() === n ? 0 : i + 1);
@@ -566,7 +566,7 @@ c.mute.valueChangedEvent.addListener(() => {
     c.off_1.setScaledValue(muteLit() ? offBits() & ~mask : offBits() | mask);
   } else c.off_1.setScaledValue(offBits() ? 0 : (1 << n) - 1);
 });
-const allKey = Lab.key(c.all, { symbol: "all", width: 84, lit: () => selected() === -1 && sliceCount() > 0 });
+const allKey = Lab.key(c.all, { symbol: "all", width: 72, lit: () => selected() === -1 && sliceCount() > 0 });
 // All: lit while the Slice knobs change every slice. Pressed again, back to the slice that was selected.
 let lastSlice = 0;
 c.selected.valueChangedEvent.addListener(() => { if (selected() >= 0) lastSlice = selected(); });
@@ -576,7 +576,7 @@ c.all.valueChangedEvent.addListener(() => {
   c.selected.setScaledValue(selected() === -1 ? Math.min(lastSlice, sliceCount() - 1) : -1);
   showEditing();
 });
-const muteKey = put("sliceModes", Lab.key(c.mute, { symbol: "mute", width: 84, lit: muteLit }));
+const muteKey = put("sliceModes", Lab.key(c.mute, { symbol: "mute", width: 72, lit: muteLit }));
 put("sliceModes", allKey);
 function showSlices() {
   const n = sliceCount();
@@ -591,7 +591,7 @@ const lockParts = {};
 const lockKnob = id => { lockParts[id] = put("lockRow", Lab.knob(c[id], { colour: "var(--amber)" })); };
 ["lock_chance", "lock_pitch", "lock_level", "lock_retrig", "lock_nudge", "lock_send"].forEach(lockKnob);
 c.lock_nudge.text = () => { const n = Math.round(c.lock_nudge.getScaledValue() * 100); return n === 0 ? "on time" : (n > 0 ? "late " : "early ") + Math.abs(n) + "%"; };
-const revKey = put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 84 }));
+const revKey = put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 72 }));
 // Each Slice knob's Vary, the small knob beside it (VAR); Rev's beside its key.
 for (const v of VARY) {
   const small = Lab.amount(c[v.id], { word: "VAR", rest: 0, text: () => v.text(c[v.id].getScaledValue()) });
