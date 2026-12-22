@@ -13,7 +13,10 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <string>
 #include <memory>
 #include <span>
 #include <tuple>
@@ -261,6 +264,7 @@ public:
     template <typename Out>
     void live (Out&& out)
     {
+        writeDebug();
         const std::array peaks { shownPeaks[0].exchange (0.0f, std::memory_order_relaxed), shownPeaks[1].exchange (0.0f, std::memory_order_relaxed) };
         out ("out", std::span<const float> { peaks });
         const auto inPeaks = input.takePeaks();
@@ -407,6 +411,11 @@ private:
         d.spaceReturn = std::clamp (at (atSpaceReturn) / 100.0, 0.0, 1.0);
         d.balance = std::clamp (at (atBalance) / 100.0, 0.0, 1.0);
         deck->set (d);
+        const std::array<double, 15> debugNow { at (atPosition), at (atSize), d.position, d.size, d.speed, d.grain,
+                                                 s.rec ? 1.0 : 0.0, s.play ? 1.0 : 0.0, s.rev ? 1.0 : 0.0, static_cast<double> (s.edge),
+                                                 static_cast<double> (d.slices), static_cast<double> (s.off), 0.0, 0.0, 0.0 };
+        for (std::size_t i = 0; i < debugNow.size(); ++i)
+            debugValues[i].store (debugNow[i], std::memory_order_relaxed);
 
         const auto& r = deck->read();
         const std::array<double, 8> reading { r.begin * bufferSeconds, r.size * bufferSeconds, r.head * bufferSeconds,
@@ -414,6 +423,9 @@ private:
                                               static_cast<double> (r.ejects) };
         for (std::size_t i = 0; i < reading.size(); ++i)
             put (shownReading[i], reading[i]);
+        debugValues[12].store (r.begin * bufferSeconds, std::memory_order_relaxed);
+        debugValues[13].store (r.size * bufferSeconds, std::memory_order_relaxed);
+        debugValues[14].store (r.recorded, std::memory_order_relaxed);
         for (std::size_t k = 0; k < modulated.size(); ++k)
             put (shownMoved[k], targets.normalised (k));
         put (shownDrift[0], drift.outX());
@@ -450,6 +462,30 @@ private:
         put (shownPicture[3], to * bufferSeconds);
     }
 
+    // Debug: while a file named hold-music-debug.csv is on the Desktop, each time the page is sent its values (about
+    // 30 times a second, with the window open) a line is added to it: what the knobs are set to, what the deck is
+    // told, and where it says the window is, at full precision. Message thread only. Delete the file to stop.
+    void writeDebug()
+    {
+        const auto* home = std::getenv ("HOME");
+        if (home == nullptr)
+            return;
+        const auto path = std::string (home) + "/Desktop/hold-music-debug.csv";
+        auto* file = std::fopen (path.c_str(), "r+");
+        if (file == nullptr)
+            return;
+        std::fseek (file, 0, SEEK_END);
+        if (std::ftell (file) == 0)
+            std::fputs ("tick,position_knob_pct,size_knob_pct,deck_position,deck_size,speed,grain_s,rec,play,rev,edge,slices,off_bits,"
+                        "window_begin_s,window_length_s,recorded_s\n",
+                        file);
+        std::fprintf (file, "%llu", static_cast<unsigned long long> (debugTick++));
+        for (const auto& v : debugValues)
+            std::fprintf (file, ",%.9g", v.load (std::memory_order_relaxed));
+        std::fputc ('\n', file);
+        std::fclose (file);
+    }
+
     static void put (std::atomic<float>& shown, double value) noexcept { shown.store (static_cast<float> (value), std::memory_order_relaxed); }
     static void raise (std::atomic<float>& peak, float value) noexcept
     {
@@ -475,6 +511,8 @@ private:
     Values<8> shownReading {};
     Values<4> shownPicture { 0.0f, 600.0f, 0.0f, 600.0f };
     Values<2> shownDrift {};
+    std::array<std::atomic<double>, 15> debugValues {};
+    std::uint64_t debugTick = 0;
     Values<columns> shownWave {}, shownZoom {};
 };
 }
