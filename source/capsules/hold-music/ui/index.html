@@ -174,7 +174,7 @@ const c = Lab.controls(Lab.withMods([
   ...Lab.deck.controls(),
 
   { id: "zoom",        name: "Zoom",      kind: "toggle", def: 0, cc: 98,
-    help: "Zoom: lit, the close-up goes right in on the window's start while you move Position, and on its end while you move Size, for a last close tweak. Off, it shows the whole window with its slices, so you can line them up against the hits. FINE (or Shift) makes the moves finer either way. With Zoom on, Shift-click Position or Size to look at its edge without moving it. Key: Z" },
+    help: "Zoom: lit, the close-up goes right in on the window's start while you move Position, and on its end while you move Size, for a last close tweak. Off, it shows the whole window with its slices, so you can line them up against the hits. FINE (or Shift) makes the moves finer either way. Shift-click Position or Size to look at its edge without moving it (with Zoom off, for two seconds). Key: Z" },
   { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
     help: "Hold End: off, turning Position slides the whole window along the buffer, keeping its length (up to the newest sound). On, turning Position trims only the window's start and its end stays put. Holding Alt (Option) while you turn Position does the same" },
 
@@ -262,9 +262,21 @@ for (const w of [1]) {
   const colour = colours[w - 1][0];
   const positionKnob = put(`w${w}Row`, Lab.knob(c["position_" + w], { colour }));
   const sizeKnob = put(`w${w}Row`, Lab.knob(c["size_" + w], { colour }));
-  // With ZOOM on, Shift-click Position to look at the window's start, Size its end, without moving either.
+  // Shift-click (no drag) Position to look at the window's start, Size its end, without moving either. With ZOOM on
+  // the close-up stays there; off, it goes back to the whole window after a moment. A Shift-drag is a fine move, and
+  // with ZOOM off keeps the whole window in view.
+  let glance = 0;
   for (const [part, edge] of [[positionKnob, 1], [sizeKnob, 2]])
-    part.el.addEventListener("pointerdown", e => { if (e.shiftKey && c.zoom.isOn()) c.edge.setScaledValue(edge); }, { capture: true });
+    part.el.addEventListener("pointerdown", e => {
+      if (!e.shiftKey || e.button !== 0) return;
+      const x = e.clientX, y = e.clientY;
+      window.addEventListener("pointerup", up => {
+        if (Math.hypot(up.clientX - x, up.clientY - y) > 3) return;
+        clearTimeout(glance);
+        c.edge.setScaledValue(edge);
+        if (!c.zoom.isOn()) glance = setTimeout(() => { if (!c.zoom.isOn()) c.edge.setScaledValue(0); }, 2000);
+      }, { once: true });
+    }, { capture: true });
   put(`w${w}Row`, Lab.knob(c["speed_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["pitch_" + w], { colour }));
   // Grain, with its three settings under it: lit while the knob is on one.
