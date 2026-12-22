@@ -561,13 +561,9 @@ private:
         d.reverse = s.rev;
         d.rtz = s.rtz;
         d.eject = s.eject;
-        // SYNC: following the host's tempo and beats while it plays; once it has, its tempo is kept when it stops (the
-        // deck goes on counting). Off, or never followed: free.
-        if (! s.sync)
-            followed = false;
-        else if (hostPlaying)
-            followed = true;
-        d.clock.free = ! s.sync || ! followed;
+        // SYNC: following the host's tempo and beats while it plays. The host stopped, or SYNC off: free (the loop keeps
+        // its length and plays on). The host starting again starts the loop again from its start (Deck.h).
+        d.clock.free = ! s.sync || ! hostPlaying;
         d.clock.sync = true;
         d.clock.tempo = hostBpm;
         d.clock.hostPlaying = hostPlaying;
@@ -707,7 +703,7 @@ private:
     std::atomic<double> recordedShown { 0.0 }, sizeShown { 1.0 };
     std::atomic<bool> clearNow { false };
     double recordedNow = 0.0, heldEnd = 1.0, lastPosition = 0.0, lastSize = 1.0;
-    bool hostPlaying = false, followed = false;
+    bool hostPlaying = false;
     double hostBpm = 120.0, hostBeats = 0.0, hostBeatsPerBar = 4.0;
     int tickDone = 0;
     bool holding = false, remark = false;

@@ -83,7 +83,8 @@ public:
         std::uint32_t off = 0;    // slice k is off where bit k is set
         std::uint32_t restarts = 0;   // each time it goes up, back to the start (RTZ), the grains playing cut in 2 ms
         double beat = 0.0;        // samples in a beat: the length is whole beats. 0: free
-        double clock = -1.0;      // where the song is, in beats: the playhead follows it. Below 0: free
+        double clock = -1.0;      // where the song is, in beats: the playhead follows it. Below 0: free (unless locked)
+        bool locked = false;      // the playhead follows clock even below 0 (a loop locked before where it began)
         double send = 0.0;        // 0 to 1: unsliced, how much goes to sent()
         // Size as a part of all that is recorded, so moving Position slides the window and keeps its length (up to the
         // newest sound, where it is cut short). Off: a part of what lies from Position to the newest sound.
@@ -156,7 +157,7 @@ public:
                 toLength = beats * s.beat;
         }
         step = std::exp2 (std::clamp (s.semitones, -24.0, 24.0) / 12.0);
-        clockFresh = s.clock >= 0.0 && s.beat >= 1.0;
+        clockFresh = (s.locked || s.clock >= 0.0) && s.beat >= 1.0;
     }
 
     // One frame of the window, after the buffer has recorded it. Nothing while the buffer isn't frozen.

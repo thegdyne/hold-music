@@ -127,6 +127,7 @@ public:
         gain = pan = send = 0.0;
         beats = 0.0;
         wasRunning = rtzWas = ejectWas = wasFollowing = holding = false;
+        wasFollowingBefore = rtzBefore = false;
         restarts = 0;
         reading = {};
         counted = 0;
@@ -134,8 +135,9 @@ public:
         startSet = waitingForHit = recordWas = false;
         lastHitSeen = false;
         holdMark = 0;
-        freezeAtBeat = -1.0;
-        gridStart = clockOrigin = 0.0;
+        waitingToFreeze = false;
+        gridStartAt = freezeAt = 0;
+        clockOrigin = 0.0;
     }
 
     void set (const Settings& s) noexcept { settings = s; }
@@ -165,13 +167,14 @@ public:
         const auto& hostClock = s.clock;
         const bool onGrid = s.marks && ! hostClock.free && hostClock.sync && hostClock.hostPlaying && hostClock.hostBpm > 1.0;
         if (pressed)
-            freezeAtBeat = -1.0;
-        buffer.set (! s.record && freezeAtBeat < 0.0 && ! (letGo && startSet && onGrid));
+            waitingToFreeze = false;
+        buffer.set (! s.record && ! waitingToFreeze && ! (letGo && startSet && onGrid));
         if (letGo && startSet && onGrid)
             markOnGrid (hostClock);
         else if (s.marks)
             markLoop (pressed, letGo);
-        if (freezeAtBeat >= 0.0 && (s.record || ! onGrid || hostClock.hostBeats >= freezeAtBeat - 1e-9))
+        // Counted in samples, so Logic's cycle or a jump of its playhead doesn't keep it waiting.
+        if (waitingToFreeze && (s.record || ! onGrid || counted >= freezeAt))
             freezeOnBar (hostClock, onGrid && ! s.record);
         const auto early = static_cast<std::uint64_t> (Onset::reactsWithin * rate);
         for (std::size_t i = 0; i < count; ++i)
@@ -191,7 +194,7 @@ public:
         }
 
         // The clock.
-        const bool running = (s.play || s.reverse) && freezeAtBeat < 0.0;   // waiting for the bar: not yet
+        const bool running = (s.play || s.reverse) && ! waitingToFreeze;   // waiting for the bar: not yet
         const auto& c = s.clock;
         const bool following = ! c.free && c.sync && c.hostPlaying;
         if (wasFollowing && ! following && c.sync && ! c.hostPlaying)
@@ -205,9 +208,15 @@ public:
         wasFollowing = following;
         if (following)
         {
+            if (! wasFollowingBefore)
+                clockOrigin = c.hostBeats;   // the host starts (or Sync goes on): the loop from its start
+            if (s.rtz && ! rtzBefore)
+                clockOrigin = std::ceil (c.hostBeats / std::max (0.5, c.beatsPerBar) - 1e-9) * std::max (0.5, c.beatsPerBar);   // RTZ: from the next bar
             lastHostBpm = c.hostBpm;
             beats = c.hostBeats;
         }
+        wasFollowingBefore = following;
+        rtzBefore = s.rtz;
         const double bpm = following ? c.hostBpm : holding ? heldBpm : c.tempo;
         const bool grid = ! c.free && bpm > 1.0;
         const double beat = grid ? 60.0 / bpm * rate : 0.0;
@@ -241,8 +250,10 @@ public:
         w.slices = s.slices;
         w.off = s.off;
         w.restarts = restarts;
-        w.beat = beat;
-        w.clock = grid && running ? beats - clockOrigin : -1.0;   // the loop's start where it was recorded
+        const auto unit = following ? unitOf (c.beatsPerBar) : 1.0;
+        w.beat = beat * unit;
+        w.clock = grid && running ? (beats - (following ? clockOrigin : 0.0)) / unit : -1.0;
+        w.locked = grid && running && following;
         w.send = 0.0;
         for (int k = 0; k < slots; ++k)
             window.slice (k, s.locks[static_cast<std::size_t> (k)]);
@@ -303,11 +314,11 @@ public:
             outR[i] = ceiling (inR[i] * live + right * loop);
         }
 
-        reading.waitingForBar = freezeAtBeat >= 0.0;
+        reading.waitingForBar = waitingToFreeze;
         reading.armed = startSet;
         reading.waiting = startSet && waitingForHit;
         reading.startAgo = startSet ? static_cast<double> (counted - startAt) / rate
-                         : freezeAtBeat >= 0.0 && s.clock.hostBpm > 1.0 ? (s.clock.hostBeats - gridStart) * 60.0 / s.clock.hostBpm : 0.0;
+                         : waitingToFreeze ? static_cast<double> (counted - gridStartAt) / rate : 0.0;
         reading.begin = window.shownBegin (buffer);
         reading.size = window.shownLength (buffer);
         reading.head = window.shownHead (buffer);
@@ -328,32 +339,39 @@ private:
     // a hit up to 30 ms before (else now), and Position and Size are worked out for that stretch of the frozen buffer.
     std::uint64_t snapSamples() const noexcept { return static_cast<std::uint64_t> (0.03 * rate); }
 
-    // Rec let go of while following the host: the start on the nearest beat, the length whole bars (whole beats under
-    // three quarters of a bar), the end where that falls: passed, it freezes now; to come, it records on until then.
+    // The grid's unit: a beat (a quarter note), or an eighth where a bar isn't whole quarters (5/8, 7/8, 9/8).
+    static double unitOf (double beatsPerBar) noexcept
+    {
+        return std::abs (beatsPerBar - std::round (beatsPerBar)) > 1e-6 ? 0.5 : 1.0;
+    }
+
+    // Rec let go of while following the host: the start on the nearest unit, the length whole bars (whole units under
+    // three quarters of a bar). Its end, in samples from now: passed, it freezes now; to come, it records on until then.
     void markOnGrid (const Clock& c) noexcept
     {
-        const auto beat = 60.0 / c.hostBpm * rate, bar = std::max (1.0, c.beatsPerBar);
+        const auto beat = 60.0 / c.hostBpm * rate, bar = std::max (0.5, c.beatsPerBar), unit = unitOf (bar);
         const auto beatOf = [&] (std::uint64_t at) { return c.hostBeats - static_cast<double> (counted - at) / beat; };
-        const auto start = std::round (beatOf (startAt)), heard = beatOf (counted) - start;
-        const auto length = heard >= 0.75 * bar ? std::max (1.0, std::round (heard / bar)) * bar : std::max (1.0, std::round (heard));
-        gridStart = start;
-        freezeAtBeat = start + length;
+        const auto start = std::round (beatOf (startAt) / unit) * unit, heard = beatOf (counted) - start;
+        const auto length = heard >= 0.75 * bar ? std::max (1.0, std::round (heard / bar)) * bar
+                                                : std::max (1.0, std::round (heard / unit)) * unit;
+        const auto toStart = (c.hostBeats - start) * beat, toEnd = (start + length - c.hostBeats) * beat;
+        gridStartAt = toStart > static_cast<double> (counted) ? 0 : counted - static_cast<std::uint64_t> (std::llround (std::max (0.0, toStart)));
+        freezeAt = toEnd <= 0.0 ? counted - std::min (counted, static_cast<std::uint64_t> (std::llround (-toEnd)))
+                                : counted + static_cast<std::uint64_t> (std::llround (toEnd));
+        waitingToFreeze = true;
         startSet = waitingForHit = false;
     }
 
-    // The loop's end reached (or the host stopped, or Rec pressed again): frozen now and marked from its start beat to
-    // its end beat; with the host stopped it ends now. Rec pressed again: nothing is marked.
+    // The loop's end reached (or the host stopped, or Rec pressed again): frozen now, marked from its start to its end;
+    // with the host stopped it ends now. It locks to the host from here: the loop's start is where its end bar fell.
     void freezeOnBar (const Clock& c, bool onTime) noexcept
     {
-        const auto end = freezeAtBeat;
-        freezeAtBeat = -1.0;
-        if (c.hostBpm <= 1.0)
-            return;
-        const auto beat = 60.0 / c.hostBpm * rate;
-        const auto ago = [&] (double at) { return std::max (0.0, (c.hostBeats - at) * beat); };
+        waitingToFreeze = false;
+        const auto fromEnd = onTime && freezeAt <= counted ? static_cast<double> (counted - freezeAt) : 0.0;
         buffer.set (true);
-        setMarked (ago (gridStart), onTime ? ago (end) : 0.0);
-        clockOrigin = gridStart;
+        setMarked (static_cast<double> (counted - std::min (counted, gridStartAt)), fromEnd);
+        if (c.hostBpm > 1.0)
+            clockOrigin = c.hostBeats - fromEnd / (60.0 / c.hostBpm * rate);
     }
 
     void setMarked (double fromStart, double fromEnd) noexcept
@@ -387,7 +405,6 @@ private:
         startSet = waitingForHit = false;
         const auto endAt = lastHitSeen && lastHit > startAt && lastHit + snapSamples() >= counted ? lastHit : counted;
         setMarked (static_cast<double> (counted - startAt), static_cast<double> (counted - endAt));
-        clockOrigin = 0.0;
     }
 
     static float ceiling (double sum) noexcept
@@ -403,7 +420,9 @@ private:
     Window window;
     Onset onset;
     std::uint64_t counted = 0, startAt = 0, lastHit = 0, holdMark = 0;   // samples since prepared
-    double freezeAtBeat = -1.0, gridStart = 0.0, clockOrigin = 0.0;      // in the host's beats
+    std::uint64_t gridStartAt = 0, freezeAt = 0;                         // Rec's loop on the grid, in samples
+    bool waitingToFreeze = false;
+    double clockOrigin = 0.0;   // the host's beat the loop's start is locked to
     bool startSet = false, waitingForHit = false, recordWas = false, lastHitSeen = false;
     Reverb space;
     Settings settings;
@@ -413,5 +432,6 @@ private:
     double beats = 0.0, heldBpm = 120.0, lastHostBpm = 120.0, tempoWhenHeld = 120.0;
     std::uint32_t restarts = 0;
     bool wasRunning = false, rtzWas = false, ejectWas = false, wasFollowing = false, holding = false;
+    bool wasFollowingBefore = false, rtzBefore = false;
 };
 }
