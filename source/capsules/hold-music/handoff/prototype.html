@@ -289,6 +289,7 @@ const c = Lab.controls(Lab.withMods([
     help: "The song's tempo. In the plugin it is the host's, and this knob isn't there" },
   { id: "sync",        name: "Sync",   kind: "toggle", def: 0, cc: 85,
     help: "On: Size is whole beats, Speed steps (x0.25 to x2), and the playhead follows the song's clock. Off: free" },
+  { id: "slice_clear", name: "Unselect", kind: "trigger", cc: 119, help: "Unselects every slice but the one the knobs show, so a new selection starts from there. Esc on the keyboard too" },
   { id: "lock_reset",  name: "Reset",     kind: "trigger", cc: 118, help: "Puts the selected slice back to plain (with All, every slice)" },
   { id: "lock_reset_all", name: "Reset All", kind: "trigger", cc: 92, help: "Puts every slice back to plain, and unmutes them" },
 
@@ -558,7 +559,10 @@ const lockKnob = id => put("lockRow", Lab.knob(c[id], { colour: "var(--amber)" }
 ["lock_chance", "lock_pitch", "lock_level", "lock_retrig", "lock_nudge", "lock_send"].forEach(lockKnob);
 c.lock_nudge.text = () => { const n = Math.round(c.lock_nudge.getScaledValue() * 100); return n === 0 ? "on time" : (n > 0 ? "late " : "early ") + Math.abs(n) + "%"; };
 put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 84 }));
-put("lockLabel", Lab.resets(c, [{ id: "lock_reset", knobs: [] }, { id: "lock_reset_all", knobs: [] }]));
+put("lockLabel", Lab.resets(c, [{ id: "slice_clear", knobs: [] }, { id: "lock_reset", knobs: [] }, { id: "lock_reset_all", knobs: [] }]));
+// Unselect: back to the one slice the knobs show (from All, to the slice last picked).
+const unselect = () => { if (sliceCount() > 0) pick(selected() >= 0 ? selected() : Math.min(lastSlice, sliceCount() - 1)); };
+c.slice_clear.valueChangedEvent.addListener(() => { if (c.slice_clear.isOn()) unselect(); });
 c.lock_pitch.text = () => { const n = Math.round(c.lock_pitch.getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
 let loading = false;
 const fromKnobs = () => ({ chance: c.lock_chance.getScaledValue(), semitones: Math.round(c.lock_pitch.getScaledValue()),
@@ -619,6 +623,8 @@ window.addEventListener("keydown", e => {
     else if (n > 0) pick(k < 0 ? (way > 0 ? 0 : n - 1) : (k + way + n) % n);
   } else if (e.key === "m" || e.key === "M") {
     if (k >= 0) { c.mute.setNormalisedValue(1); c.mute.setNormalisedValue(0); }
+  } else if (e.key === "Escape") {
+    unselect();
   } else if (e.key === "0") {
     if (k >= 0) c.lock_nudge.setScaledValue(0);
   } else if (e.key === " ") {
