@@ -218,7 +218,8 @@ Lab.look({ knob: "knob_deck", knob_small: "knob_deck_small", fader_cap: "fader_c
 const colours = [["var(--amber)", "244, 184, 72"], ["var(--cyan)", "120, 205, 215"], ["var(--coral)", "232, 118, 92"]];
 
 // What the screen last showed: Size says how long its window is in seconds.
-let last = null;
+let last = null, redraw = () => {};   // redraw: the plugin's, once linked
+let hover = 0, dragging = null, keeping = false;   // the screen's edge under the mouse and its drag; Hold End at work
 const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v < 60 ? v.toFixed(v < 10 ? 2 : 1) + " s"
   : Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
 const BUFFER = 600;   // seconds: Lab's buffer, as long as it goes
@@ -284,6 +285,8 @@ for (const w of [1]) {
   // shows the whole window with its slices, FINE or not.
   for (const id of ["position", "size"])
     c[`${id}_${w}`].valueChangedEvent.addListener(() => {
+      // A drag on the screen sets both edges itself, and says which it moves; Hold End's own Size move isn't a Size move.
+      if (dragging || keeping) return;
       if (id === "position") keepEnd(w);
       if (c.zoom.isOn()) c.edge.setScaledValue(id === "position" ? 1 : 2);
     });
@@ -312,7 +315,6 @@ const keys = { ctrl: false, alt: false };
 let heldEnds = null;
 const holding = () => c.hold_end.isOn() || keys.ctrl || keys.alt;
 const holdChanged = () => { if (!holding()) heldEnds = null; else if (!heldEnds && last) heldEnds = last.windows.map(w => w.begin + w.size); };
-let keeping = false;
 function keepEnd(w) {
   if (!holding() || !last) return;
   keeping = true;
@@ -386,7 +388,6 @@ const paint = k => {
 
 // Drag a window's start or end in the close-up: the start keeps the end where it is. Shift (or FINE) moves it 12
 // times less. Clicking a slice turns it off or on.
-let hover = 0, dragging = null;
 const canvasPoint = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; };
 const edgeAt = p => {
   if (!last || p.y < closeArea.y - 30 || p.y > closeArea.y + closeArea.h + 4) return 0;
@@ -399,7 +400,8 @@ canvas.addEventListener("pointermove", e => {
   const p = canvasPoint(e);
   if (painting) return paint(sliceAt(p));
   if (!dragging) {
-    hover = edgeAt(p);
+    const next = edgeAt(p);
+    if (next !== hover) { hover = next; redraw(); }
     canvas.style.cursor = hover ? "ew-resize" : last && sliceAt(p) >= 0 ? "pointer" : "default";
     return;
   }
@@ -410,7 +412,8 @@ canvas.addEventListener("pointermove", e => {
   let { begin, end } = dragging;
   if (dragging.which === 1) begin = dragging.begin = Math.min(Math.max(first, begin + moved), end - BUFFER_LEAST);
   else end = dragging.end = Math.min(Math.max(begin + BUFFER_LEAST, end + moved), 1);
-  c["position_" + n].setScaledValue(Math.max(0, Math.min(1, (begin - first) / Math.max(1e-9, 1 - first))));
+  if (c.zoom.isOn()) c.edge.setScaledValue(dragging.which);
+  if (dragging.which === 1) c["position_" + n].setScaledValue(Math.max(0, Math.min(1, (begin - first) / Math.max(1e-9, 1 - first))));
   c["size_" + n].setScaledValue(Math.max(0, Math.min(1, (end - begin - BUFFER_LEAST) / Math.max(1e-9, 1 - first - BUFFER_LEAST))));
 });
 canvas.addEventListener("pointerdown", e => {
@@ -599,14 +602,13 @@ if (plugin) {
   let ejects = null, ejectedUntil = 0, redrawing = false;
   // What the page changes by itself (picking or muting slices, their settings, the close-up's edge) shows at once,
   // even while the plugin has nothing new to send.
-  const redraw = () => {
+  redraw = () => {
     if (redrawing || !last) return;
     redrawing = true;
     requestAnimationFrame(() => { redrawing = false; last.edge = Math.round(c.edge.getScaledValue()); draw(last); });
   };
   for (const id of ["selected", "off_1", "slices_1", "edge", ...Object.keys(c).filter(id => id.startsWith("lock_"))])
     c[id].valueChangedEvent.addListener(redraw);
-  canvas.addEventListener("pointermove", redraw);
   plugin.onLive((live, changed) => {
     if (changed.includes("out")) out.hit(live.out);
     if (changed.includes("in")) c.input_level.showPeak?.(live.in);
