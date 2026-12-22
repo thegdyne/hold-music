@@ -424,6 +424,30 @@ const SLICES = [0, 2, 4, 8, 16], RETRIGS = [1, 2, 3, 4, 8];
 const sliceCount = () => SLICES[Math.round(c.slices_1.getScaledValue())] || 0;
 const offBits = () => Math.round(c.off_1.getScaledValue());
 const selected = () => Math.round(c.selected.getScaledValue());
+// More than one slice can be edited at once: Shift with a slice key (or a click), or, from a controller, a slice key held
+// while others are pressed, adds or takes away slices. The knobs then set the one you turn on every slice chosen.
+let chosen = 0;
+let shiftHeld = false;
+window.addEventListener("keydown", e => { if (e.key === "Shift") shiftHeld = true; });
+window.addEventListener("keyup", e => { if (e.key === "Shift") shiftHeld = false; });
+window.addEventListener("blur", () => { shiftHeld = false; });
+const editing = () => {
+  const n = sliceCount(), k = selected();
+  if (k < 0) return [...Array(16).keys()];
+  return [...Array(n).keys()].filter(j => j === k || ((chosen >> j) & 1));
+};
+const isChosen = k => selected() >= 0 && editing().includes(k);
+function pick(k) { chosen = 0; c.selected.setScaledValue(k); showEditing(); }
+function addOrTake(k) {
+  const k0 = selected();
+  if (k0 < 0) return pick(k);
+  const now = (chosen | (1 << k0)) ^ (1 << k);
+  if (!now) return pick(k);
+  chosen = now;
+  if ((now >> k) & 1) c.selected.setScaledValue(k);
+  else if (k === k0) c.selected.setScaledValue(Math.max(0, 31 - Math.clz32(now)));
+  showEditing();
+}
 const plain = () => ({ chance: 1, semitones: 0, level: 1, reverse: false, retrig: 1, nudge: 0 });
 const locks = Array.from({ length: 16 }, plain);
 const sendLock = k => {
@@ -443,6 +467,7 @@ const countKeys = [2, 4, 8, 16].map((n, i) => {
 });
 c.slices_1.valueChangedEvent.addListener(() => {
   c.off_1.setScaledValue(0);
+  chosen = 0;
   c.selected.setScaledValue(sliceCount() > 0 ? 0 : -1);
   locks.forEach((s, k) => { Object.assign(s, plain()); sendLock(k); });
   countKeys.forEach(key => key.show());
@@ -450,29 +475,33 @@ c.slices_1.valueChangedEvent.addListener(() => {
 });
 // The slice keys: selected lit amber, muted with a red lamp. Past the count, dim.
 const sliceControls = Array.from({ length: 16 }, (_, k) => Lab.control({ id: "slice_" + k, name: String(k + 1), kind: "trigger",
-  help: "Selects this slice, so the Slice knobs change it. With Mute held, mutes or unmutes it" }));
+  help: "Selects this slice, so the Slice knobs change it. With Shift, or another slice key held, adds it or takes it away, so the knobs change all of them. With Mute held, mutes or unmutes it" }));
 const sliceKeys = sliceControls.map((state, k) => {
   const key = Lab.key(state, { symbol: "n" + (k + 1), width: 86,
-    frame: () => (selected() === k ? 1 : 0) + ((offBits() >> k) & 1 ? 2 : 0) });
+    frame: () => (isChosen(k) ? 1 : 0) + ((offBits() >> k) & 1 ? 2 : 0) });
   state.valueChangedEvent.addListener(() => { if (state.isOn()) pressSlice(k); });
   return put("sliceKeys", key);
 });
 function pressSlice(k) {
   if (k >= sliceCount()) return;
-  if (c.mute.isOn()) { mutedWhileHeld = true; c.off_1.setScaledValue(offBits() ^ (1 << k)); }
-  else c.selected.setScaledValue(k);
+  if (c.mute.isOn()) { mutedWhileHeld = true; c.off_1.setScaledValue(offBits() ^ (1 << k)); return; }
+  const held = sliceControls.some((s, j) => j !== k && j < sliceCount() && s.isOn());
+  if (shiftHeld || held) addOrTake(k);
+  else pick(k);
 }
 // Mute: the selected slice's mute, lit while it is muted. Pressed, it mutes or unmutes it (with All, mutes every slice,
 // or unmutes them all if any is muted). Held, slice keys pressed mute or unmute those instead, Octatrack style.
 let mutedWhileHeld = false;
-const muteLit = () => { const k = selected(); return k >= 0 ? ((offBits() >> k) & 1) === 1 : offBits() !== 0; };
+const muteLit = () => { const k = selected(); return k >= 0 ? editing().every(j => (offBits() >> j) & 1) : offBits() !== 0; };
 c.mute.valueChangedEvent.addListener(() => {
   if (c.mute.isOn()) { mutedWhileHeld = false; return; }
   if (mutedWhileHeld) return;
   const k = selected(), n = sliceCount();
   if (n === 0) return;
-  if (k >= 0) c.off_1.setScaledValue(offBits() ^ (1 << k));
-  else c.off_1.setScaledValue(offBits() ? 0 : (1 << n) - 1);
+  if (k >= 0) {
+    const mask = editing().reduce((m, j) => m | (1 << j), 0);
+    c.off_1.setScaledValue(muteLit() ? offBits() & ~mask : offBits() | mask);
+  } else c.off_1.setScaledValue(offBits() ? 0 : (1 << n) - 1);
 });
 const allKey = Lab.key(c.all, { symbol: "all", width: 84, lit: () => selected() < 0 && sliceCount() > 0 });
 // All: lit while the Slice knobs change every slice. Pressed again, back to the slice that was selected.
@@ -480,7 +509,9 @@ let lastSlice = 0;
 c.selected.valueChangedEvent.addListener(() => { if (selected() >= 0) lastSlice = selected(); });
 c.all.valueChangedEvent.addListener(() => {
   if (!c.all.isOn() || sliceCount() === 0) return;
+  chosen = 0;
   c.selected.setScaledValue(selected() < 0 ? Math.min(lastSlice, sliceCount() - 1) : -1);
+  showEditing();
 });
 const muteKey = put("sliceModes", Lab.key(c.mute, { symbol: "mute", width: 84, lit: muteLit }));
 put("sliceModes", allKey);
@@ -513,19 +544,20 @@ const toKnobs = s => {
 for (const [id, what] of [["lock_chance", "chance"], ["lock_pitch", "semitones"], ["lock_level", "level"], ["lock_rev", "reverse"], ["lock_retrig", "retrig"], ["lock_nudge", "nudge"]])
   c[id].valueChangedEvent.addListener(() => {
     if (loading) return;
-    const value = fromKnobs()[what], k = selected();
-    for (const j of k < 0 ? [...Array(16).keys()] : [k]) { locks[j][what] = value; sendLock(j); }
+    const value = fromKnobs()[what];
+    for (const j of editing()) { locks[j][what] = value; sendLock(j); }
   });
-c.selected.valueChangedEvent.addListener(() => {
-  const k = selected();
-  document.getElementById("lockTitle").textContent = sliceCount() === 0 ? "" : k < 0 ? "Editing: All" : "Editing: Slice " + (k + 1);
+function showEditing() {
+  const k = selected(), set = editing();
+  document.getElementById("lockTitle").textContent = sliceCount() === 0 ? "" : k < 0 ? "Editing: All"
+    : set.length > 1 ? "Editing: Slices " + set.map(j => j + 1).join(", ") : "Editing: Slice " + (k + 1);
   if (k >= 0) toKnobs(locks[k]);
   showSlices();
-});
+}
+c.selected.valueChangedEvent.addListener(showEditing);
 c.lock_reset.valueChangedEvent.addListener(() => {
   if (!c.lock_reset.isOn()) return;
-  const k = selected();
-  for (const j of k < 0 ? [...Array(16).keys()] : [k]) { Object.assign(locks[j], plain()); sendLock(j); }
+  for (const j of editing()) { Object.assign(locks[j], plain()); sendLock(j); }
   toKnobs(plain());
 });
 c.lock_reset_all.valueChangedEvent.addListener(() => {
@@ -554,9 +586,9 @@ window.addEventListener("keydown", e => {
     const way = e.key === "ArrowRight" ? 1 : -1;
     if (e.shiftKey) nudgeBy(way / 64);
     else if (e.altKey) nudgeBy(way / 16);
-    else if (n > 0) c.selected.setScaledValue(k < 0 ? (way > 0 ? 0 : n - 1) : (k + way + n) % n);
+    else if (n > 0) pick(k < 0 ? (way > 0 ? 0 : n - 1) : (k + way + n) % n);
   } else if (e.key === "m" || e.key === "M") {
-    if (k >= 0) c.off_1.setScaledValue(offBits() ^ (1 << k));
+    if (k >= 0) { c.mute.setNormalisedValue(1); c.mute.setNormalisedValue(0); }
   } else if (e.key === "0") {
     if (k >= 0) c.lock_nudge.setScaledValue(0);
   } else if (e.key === " ") {
@@ -670,7 +702,7 @@ canvas.addEventListener("pointerdown", e => {
     return;
   }
   const k = sliceAt(p);
-  if (k >= 0 && !c.mute.isOn() && !e.altKey) return c.selected.setScaledValue(k);
+  if (k >= 0 && !c.mute.isOn() && !e.altKey) return e.shiftKey ? addOrTake(k) : pick(k);
   if (k >= 0) {
     painting = { off: !((offBits() >> k) & 1) };
     paint(k);
@@ -752,8 +784,8 @@ function draw(t) {
     if (own.chance < 0.995) ctx.fillRect(x0 + 4, close.y + 4, Math.max(2, (x1 - x0 - 8) * own.chance), 5);
     ctx.font = mono(700, 20);
     ctx.fillText(marks.join(" "), x0 + 6, close.y + 32, x1 - x0 - 10);
-    if (selected() === s) {
-      ctx.strokeStyle = "#ffac45";
+    if (isChosen(s)) {
+      ctx.strokeStyle = selected() === s ? "#ffac45" : "rgba(255, 172, 69, 0.6)";
       ctx.lineWidth = 4;
       ctx.strokeRect(x0 + 2, close.y + 2, x1 - x0 - 4, close.h - 4);
     }
