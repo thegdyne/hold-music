@@ -174,7 +174,7 @@ const c = Lab.controls(Lab.withMods([
   ...Lab.deck.controls(),
 
   { id: "zoom",        name: "Zoom",      kind: "toggle", def: 0, cc: 98,
-    help: "Zoom: lit, the close-up goes right in on the window's start while you move Position, and on its end while you move Size, for a last close tweak. Off, it shows the whole window with its slices, so you can line them up against the hits. FINE (or Shift) makes the moves finer either way" },
+    help: "Zoom: lit, the close-up goes right in on the window's start while you move Position, and on its end while you move Size, for a last close tweak. Off, it shows the whole window with its slices, so you can line them up against the hits. FINE (or Shift) makes the moves finer either way. Key: Z" },
   { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
     help: "Hold End: off, turning Position slides the whole window along the buffer, keeping its length (up to the newest sound). On, turning Position trims only the window's start and its end stays put. Holding Alt (Option) while you turn Position does the same" },
 
@@ -338,6 +338,13 @@ c.hold_end.valueChangedEvent.addListener(holdChanged);
 // Ctrl-click on a Mac would open a menu over the knob; with Hold End it is a drag instead.
 document.addEventListener("contextmenu", e => { if (e.ctrlKey) e.preventDefault(); });
 
+// Z turns ZOOM on or off.
+window.addEventListener("keydown", e => {
+  if (e.target.closest?.("input, textarea, select") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key !== "z" && e.key !== "Z") return;
+  c.zoom.setNormalisedValue(c.zoom.isOn() ? 0 : 1);
+  e.preventDefault();
+});
 // ZOOM on starts on the window's start; off goes back to the whole window.
 c.zoom.valueChangedEvent.addListener(() => {
   if (!c.zoom.isOn()) c.edge.setScaledValue(0);
