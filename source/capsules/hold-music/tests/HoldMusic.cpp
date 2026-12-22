@@ -348,3 +348,23 @@ TEST_CASE ("Hold Music: stopped, the window follows Position and Size at once", 
     const auto recorded = static_cast<double> (reading[5]), first = 600.0 - recorded;
     CHECK (std::abs (static_cast<double> (reading[0]) - (first + 0.5 * recorded)) < 0.01);
 }
+
+TEST_CASE ("Hold Music: Position slides the window and keeps its length, up to the newest sound", "[capsule]")
+{
+    auto rig = frozenNote ({ { "size_1", 20.0f } });
+    const auto window = [&rig] {
+        rig.play (0.3, silence);
+        std::map<std::string, std::vector<float>> shown;
+        rig.capsule->live ([&] (const char* name, std::span<const float> list) { shown[name] = { list.begin(), list.end() }; });
+        return std::pair { static_cast<double> (shown["reading"][0]), static_cast<double> (shown["reading"][1]) };
+    };
+    const auto [begin0, length0] = window();
+    rig.values["position_1"] = 30.0f;
+    const auto [begin1, length1] = window();
+    CHECK (begin1 > begin0 + 0.5);
+    CHECK (std::abs (length1 - length0) < 0.001);
+    rig.values["position_1"] = 95.0f;
+    const auto [begin2, length2] = window();
+    CHECK (length2 < length0);
+    CHECK (std::abs (begin2 + length2 - 600.0) < 0.01);
+}

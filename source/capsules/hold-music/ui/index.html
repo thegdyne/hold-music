@@ -144,7 +144,7 @@ const plugin = window.plugin;   // undefined in a browser
 // into slices. Worked from a tape deck's transport. Every window knob and Level has an attenuverter (withMods), all
 // moved by one Rossler at Rate, each a different phase of it.
 const position = { name: "Position", min: 0, max: 1, unit: "%", help: "Where this window starts in the buffer. Fully left is the oldest sound" };
-const size = { name: "Size", min: 0, max: 1, unit: "%", skew: 0.3, help: "How much of the buffer from Position to the newest sound this window plays. Fully right is all of it" };
+const size = { name: "Size", min: 0, max: 1, unit: "%", skew: 0.3, help: "How long the window is, as a part of all that is recorded. Fully right is all of it. Position slides it along, keeping this length up to the newest sound" };
 const pitch = { name: "Pitch", min: -24, max: 24, def: 0, unit: "st", help: "Plays this window higher or lower, in semitones" };
 const speed = { name: "Speed", min: -2, max: 2, def: 1, unit: "x",
   help: "How fast this window plays through, without changing its pitch. 1 as recorded, 0 holds one spot, below 0 backwards" };
@@ -176,7 +176,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "zoom",        name: "Zoom",      kind: "toggle", def: 0, cc: 98,
     help: "Zoom: lit, the close-up goes right in on the window's start while you move Position, and on its end while you move Size, for a last close tweak. Off, it shows the whole window with its slices, so you can line them up against the hits. FINE (or Shift) makes the moves finer either way" },
   { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
-    help: "Hold End: off, turning Position slides the whole window along the buffer, keeping its length. On, turning Position trims only the window's start and its end stays put. Holding Alt (Option) while you turn Position does the same" },
+    help: "Hold End: off, turning Position slides the whole window along the buffer, keeping its length (up to the newest sound). On, turning Position trims only the window's start and its end stays put. Holding Alt (Option) while you turn Position does the same" },
 
   // Grains: on or off, then how they sound
   { id: "space_type",   name: "Type",   labels: ["Room", "Chamber", "Hall", "Plate", "Spring", "Shimmer", "Space"], def: 2, cc: 117,
@@ -243,7 +243,7 @@ for (const w of [1]) {
   c["position_" + w].finer = travel => last ? last.recorded / (travel * MS) : 0;
   c["size_" + w].finer = travel => {
     if (!last) return 0;
-    const win = last.windows[w - 1], after = Math.max(0, (1 - win.begin) * BUFFER - 0.04), k = 1 / 0.3;
+    const after = Math.max(0, last.recorded - 0.04), k = 1 / 0.3;   // Size is a part of all that is recorded
     const n = Math.max(1e-6, c["size_" + w].getNormalisedValue());
     return after * k * Math.pow(n, k - 1) / (travel * MS);
   };
@@ -323,14 +323,14 @@ c.size_1.valueChangedEvent.addListener(() => {
   if (keeping || !holding() || !heldEnds || !last) return;
   const first = last.first;
   const begin = first + c.position_1.getScaledValue() * (1 - first), least = 0.04 / 600;
-  heldEnds[0] = begin + least + c.size_1.getScaledValue() * Math.max(0, 1 - begin - least);
+  heldEnds[0] = Math.min(1, begin + least + c.size_1.getScaledValue() * Math.max(0, 1 - first - least));
 });
 function keepEndNow(w) {
   if (!heldEnds) holdChanged();
   const first = last.first, end = heldEnds[w - 1], least = 0.04 / 600;
   const wanted = first + c["position_" + w].getScaledValue() * (1 - first), begin = Math.min(wanted, end - least);
   if (wanted > begin + 1e-9) return c["position_" + w].setScaledValue((begin - first) / Math.max(1e-9, 1 - first));   // stops at the end
-  c["size_" + w].setScaledValue(Math.max(0, Math.min(1, (end - begin - least) / Math.max(1e-9, 1 - begin - least))));
+  c["size_" + w].setScaledValue(Math.max(0, Math.min(1, (end - begin - least) / Math.max(1e-9, 1 - first - least))));
 }
 for (const type of ["keydown", "keyup"]) window.addEventListener(type, e => { keys.ctrl = e.ctrlKey; keys.alt = e.altKey; holdChanged(); });
 window.addEventListener("blur", () => { keys.ctrl = keys.alt = false; holdChanged(); });
@@ -404,7 +404,7 @@ canvas.addEventListener("pointermove", e => {
   if (dragging.which === 1) begin = dragging.begin = Math.min(Math.max(first, begin + moved), end - BUFFER_LEAST);
   else end = dragging.end = Math.min(Math.max(begin + BUFFER_LEAST, end + moved), 1);
   c["position_" + n].setScaledValue(Math.max(0, Math.min(1, (begin - first) / Math.max(1e-9, 1 - first))));
-  c["size_" + n].setScaledValue(Math.max(0, Math.min(1, (end - begin - BUFFER_LEAST) / Math.max(1e-9, 1 - begin - BUFFER_LEAST))));
+  c["size_" + n].setScaledValue(Math.max(0, Math.min(1, (end - begin - BUFFER_LEAST) / Math.max(1e-9, 1 - first - BUFFER_LEAST))));
 });
 canvas.addEventListener("pointerdown", e => {
   if (!last) return;
