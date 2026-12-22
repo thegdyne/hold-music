@@ -235,6 +235,16 @@ for (const w of [1]) {
   };
   c["speed_" + w].text = () => (gridOn() ? stepped(c["speed_" + w].getScaledValue()) : c["speed_" + w].getScaledValue()).toFixed(2) + "x";
   c["grain_" + w].text = () => Math.round(c["grain_" + w].getScaledValue() * 1000) + " ms";
+  // Shift-drag on Position and Size: a millisecond a pixel, however long the recording, so the start and end can be
+  // put exactly on a hit. Position is a part of all that is recorded; Size a part (skewed) of what lies after the start.
+  const MS = 0.001;
+  c["position_" + w].finer = travel => last ? last.recorded / (travel * MS) : 0;
+  c["size_" + w].finer = travel => {
+    if (!last) return 0;
+    const win = last.windows[w - 1], after = Math.max(0, (1 - win.begin) * BUFFER - 0.04), k = 1 / 0.3;
+    const n = Math.max(1e-6, c["size_" + w].getNormalisedValue());
+    return after * k * Math.pow(n, k - 1) / (travel * MS);
+  };
   c.lock_send.text = () => Math.round(c.lock_send.getScaledValue() * 100) + "%";
   c["send_" + w].text = () => Math.round(c["send_" + w].getScaledValue() * 100) + "%";
   c["pan_" + w].text = () => { const p = Math.round(c["pan_" + w].getScaledValue() * 100); return p === 0 ? "C" : (p < 0 ? "L " : "R ") + Math.abs(p); };
