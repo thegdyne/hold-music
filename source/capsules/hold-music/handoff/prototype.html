@@ -138,12 +138,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b014045ce8c5df6135c58028b7a5437b1e0bc350/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b014045ce8c5df6135c58028b7a5437b1e0bc350/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b014045ce8c5df6135c58028b7a5437b1e0bc350/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b014045ce8c5df6135c58028b7a5437b1e0bc350/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b014045ce8c5df6135c58028b7a5437b1e0bc350/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b014045ce8c5df6135c58028b7a5437b1e0bc350/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6ac34d6dd90fdd5335f8bcfe68f877f4535e656a/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6ac34d6dd90fdd5335f8bcfe68f877f4535e656a/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6ac34d6dd90fdd5335f8bcfe68f877f4535e656a/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6ac34d6dd90fdd5335f8bcfe68f877f4535e656a/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6ac34d6dd90fdd5335f8bcfe68f877f4535e656a/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@6ac34d6dd90fdd5335f8bcfe68f877f4535e656a/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -197,8 +197,12 @@
 
   <div class="panel-row">
     <div class="plate" style="flex: 1.4;">
-      <div class="section-label" id="grainsLabel"><span style="display: flex; align-items: center; gap: 14px;">Grains <span id="grainsOn" class="bare-key"></span></span></div>
-      <div class="controls faders" id="grainsRow" style="height: 280px;"></div>
+      <div class="section-label" id="spaceLabel"><span>Space</span></div>
+      <div id="spaceType" style="width: 620px; margin: 4px auto 0;"></div>
+      <div style="display: flex; align-items: center;">
+        <div class="controls" id="spaceRow" style="flex: 1;"></div>
+        <div class="controls faders" id="spaceReturn" style="height: 250px;"></div>
+      </div>
     </div>
     <div class="plate" style="flex: 0.6;">
       <div class="section-label"><span>Modulation</span></div>
@@ -221,12 +225,10 @@ const size = { name: "Size", min: 0, max: 1, unit: "%", skew: 0.3, help: "How mu
 const pitch = { name: "Pitch", min: -24, max: 24, def: 0, unit: "st", help: "Plays this window higher or lower, in semitones" };
 const speed = { name: "Speed", min: -2, max: 2, def: 1, unit: "x",
   help: "How fast this window plays through, without changing its pitch. 1 as recorded, 0 holds one spot, below 0 backwards" };
-const grain = { name: "Grain", min: 0.01, max: 0.5, def: 0.1, unit: "s", skew: 0.5,
-  help: "With Grains on, how long each grain is. Every grain is lined up on the sound, so at any length it stays clean until the Grains faders bring in the texture" };
+const grain = { name: "Grain", min: 0.01, max: 0.5, def: 0.0427, unit: "s", skew: 0.5,
+  help: "How long each grain of the stretch is. Short keeps drums tight; long is smooth on pads and voices. Every grain is lined up on the sound, so it stays clean at any length" };
 const pan = { name: "Pan", min: -1, max: 1, def: 0, unit: "",
   help: "Where this window sits, left to right. In the middle both sides at full; to one side the other side goes" };
-const grains = { name: "On", kind: "toggle", def: 0,
-  help: "Off: the sound itself, only slower or faster, every hit once and sharp. On: played in grains of Grain's length, shaped by Cloud, Shimmer and Width" };
 const slices = { name: "Slices", labels: ["None", "2", "4", "8", "16"], def: 0,
   help: "Cuts the window into equal slices. Click a slice in the close-up to turn it off or on, drag to do several, double-click for all on. An off slice is never heard" };
 const off = { name: "Off slices", min: 0, max: 65535, def: 0, help: "Which slices are off, one bit each. Set by clicking the close-up" };
@@ -277,6 +279,8 @@ const c = Lab.controls(Lab.withMods([
   { id: "lock_retrig", name: "Retrig", labels: ["1", "2", "3", "4", "8"], def: 0, cc: 42,
     help: "Repeats the start of this slice: 2 plays its first half twice, 4 its first quarter four times" },
   { id: "lock_rev",    name: "Rev",    kind: "toggle", def: 0, cc: 117, help: "Plays this slice backwards, inside the loop" },
+  { id: "lock_send",   name: "Send",   min: 0, max: 1, def: 0, unit: "%", cc: 48,
+    help: "How much of this slice goes to the Space" },
   { id: "lock_nudge",  name: "Nudge",  min: -0.5, max: 0.5, def: 0, unit: "", cc: 46,
     help: "Micro-timing: this slice starts earlier or later, up to half a slice. Shift with the arrow keys nudges finely, Alt coarsely" },
 
@@ -292,15 +296,16 @@ const c = Lab.controls(Lab.withMods([
     help: "On (or Ctrl or Alt held), moving Position moves the start and the end stays where it is" },
 
   // Grains: on or off, then how they sound
-  { id: "grains_1",    ...grains,              cc: 97 },
-  { id: "cloud",       name: "Cloud",     min: 0,    max: 1,   def: 0,    unit: "%",  cc: 55,
-    help: "More grains, sprayed further apart: from a slight smear to a wash. At 0 the grains are lined up and clean" },
-  { id: "shimmer",     name: "Shimmer",   min: 0,    max: 1,   def: 0,    unit: "%",  cc: 56,
-    help: "Moves each grain's pitch a little, a chorus; past halfway some grains go up an octave, a shimmer" },
-  { id: "width",       name: "Width",     min: 0,    max: 1,   def: 0,    unit: "%",  cc: 57,
-    help: "Throws each grain somewhere across the stereo field, around the window's Pan" },
-  { id: "grains_reset",     name: "Reset",     kind: "trigger", help: "Puts Cloud, Shimmer and Width back to 0" },
-  { id: "grains_mod_reset", name: "Reset Mod", kind: "trigger", help: "Turns the Grains section's small modulation knobs to 0" },
+  { id: "space_type",   name: "Type",   labels: ["Room", "Chamber", "Hall", "Plate", "Spring", "Shimmer", "Space"], def: 3, cc: 97,
+    help: "Which space the slices' Send goes to" },
+  { id: "space_size",   name: "Size",   min: 0.5, max: 2, def: 1, unit: "x", cc: 55, help: "How big the space is, against its type's own" },
+  { id: "space_decay",  name: "Decay",  min: 0.5, max: 2, def: 1, unit: "x", cc: 56, help: "How long it rings, against its type's own" },
+  { id: "space_tone",   name: "Tone",   min: 0, max: 1, def: 0.5, unit: "%", cc: 57, help: "Dark to bright. In the middle, the type's own" },
+  { id: "space_return", name: "Return", min: 0, max: 1, def: 0.7, unit: "%", cc: 58, help: "How loud the space comes back. Each slice's Send says how much of it goes in" },
+  { id: "space_reset",  name: "Reset",  kind: "trigger", help: "Puts Size, Decay, Tone and Return back" },
+  { id: "grain_tight",  name: "Tight",  kind: "trigger", cc: 31, help: "Grain 20 ms: drums and anything sharp" },
+  { id: "grain_normal", name: "Normal", kind: "trigger", cc: 32, help: "Grain 43 ms: the stretch as it always was" },
+  { id: "grain_smooth", name: "Smooth", kind: "trigger", cc: 33, help: "Grain 150 ms: pads, voices, drones" },
 
   // Modulation
   { id: "speed",       name: "Rate",      min: 0.01, max: 2,   def: 0.15, unit: "",   cc: 43, skew: 0.4,
@@ -320,14 +325,15 @@ const c = Lab.controls(Lab.withMods([
     { id: `lock_${k}_level`, name: "Level", min: 0, max: 1, def: 1, kind: "hidden" },
     { id: `lock_${k}_rev`, name: "Rev", min: 0, max: 1, def: 0, kind: "hidden" },
     { id: `lock_${k}_retrig`, name: "Retrig", min: 1, max: 8, def: 1, kind: "hidden" },
-    { id: `lock_${k}_nudge`, name: "Nudge", min: -0.5, max: 0.5, def: 0, kind: "hidden" }]).flat(),
+    { id: `lock_${k}_nudge`, name: "Nudge", min: -0.5, max: 0.5, def: 0, kind: "hidden" },
+    { id: `lock_${k}_send`, name: "Send", min: 0, max: 1, def: 0, kind: "hidden" }]).flat(),
 
   // Resets, in panel order
   { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101, help: "Puts the window's knobs and Level back where they start" },
   { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102, help: "Turns the window's small modulation knobs to 0, so nothing in it moves" },
   { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 107, help: "Puts Balance back in the middle" },
   { id: "fine",         name: "Fine",      kind: "toggle",  cc: 99 }
-], { except: ["speed", "balance", "edge", "off_1", "slices_1", "selected", "lock_chance", "lock_pitch", "lock_level", "lock_nudge", "tempo"] }));
+], { except: ["speed", "balance", "edge", "off_1", "slices_1", "selected", "lock_chance", "lock_pitch", "lock_level", "lock_nudge", "lock_send", "tempo", "space_size", "space_decay", "space_tone", "space_return"] }));
 </script>
 
 <!-- ===== WIRING ===== -->
@@ -358,6 +364,7 @@ for (const w of [1]) {
   };
   c["speed_" + w].text = () => (c.sync.isOn() ? stepped(c["speed_" + w].getScaledValue()) : c["speed_" + w].getScaledValue()).toFixed(2) + "x";
   c["grain_" + w].text = () => Math.round(c["grain_" + w].getScaledValue() * 1000) + " ms";
+  c.lock_send.text = () => Math.round(c.lock_send.getScaledValue() * 100) + "%";
   c["pan_" + w].text = () => { const p = Math.round(c["pan_" + w].getScaledValue() * 100); return p === 0 ? "C" : (p < 0 ? "L " : "R ") + Math.abs(p); };
 }
 
@@ -371,7 +378,30 @@ for (const w of [1]) {
   put(`w${w}Row`, Lab.knob(c["size_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["pitch_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["speed_" + w], { colour }));
-  put(`w${w}Row`, Lab.knob(c["grain_" + w], { colour }));
+  // Grain, with its three settings under it: lit while the knob is on one.
+  const grainKnob = Lab.knob(c["grain_" + w], { colour });
+  const grainBox = document.createElement("div");
+  grainBox.style.cssText = "display: flex; flex-direction: column; align-items: center; gap: 8px;";
+  grainBox.appendChild(grainKnob.el);
+  const presetRow = document.createElement("div");
+  presetRow.className = "choice-row";
+  presetRow.style.width = "190px";
+  const presets = [["grain_tight", 0.02], ["grain_normal", 0.0427], ["grain_smooth", 0.15]].map(([id, seconds]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill-btn";
+    b.textContent = c[id].name;
+    b.title = c[id].help;
+    b.addEventListener("click", () => c["grain_" + w].setScaledValue(seconds));
+    c[id].valueChangedEvent.addListener(() => { if (c[id].isOn()) c["grain_" + w].setScaledValue(seconds); });
+    presetRow.appendChild(b);
+    return [b, seconds];
+  });
+  const showPresets = () => presets.forEach(([b, seconds]) => b.classList.toggle("active", Math.abs(c["grain_" + w].getScaledValue() - seconds) < 0.0005));
+  c["grain_" + w].valueChangedEvent.addListener(showPresets);
+  showPresets();
+  grainBox.appendChild(presetRow);
+  document.getElementById(`w${w}Row`).appendChild(grainBox);
   put(`w${w}Row`, Lab.knob(c["pan_" + w], { colour }));
 
   put(`w${w}Level`, Lab.fader(c["level_" + w]));
@@ -415,7 +445,6 @@ put("transport", Lab.key(c.play, { symbol: "play", width: 128 }));
 put("transport", Lab.key(c.rev, { symbol: "rev", width: 128 }));
 put("transport", Lab.key(c.rtz, { symbol: "rtz", width: 128 }));
 put("transport", Lab.key(c.eject, { symbol: "eject", width: 128 }));
-put("grainsOn", Lab.key(c.grains_1, { symbol: "power", width: 58 }));
 
 // ---- Slices, as an Octatrack's: count keys, sixteen slice keys, Mute and All, and the selected slice's locks ----
 // Each slice's locks live here, in `locks`, and go to the sound as hidden controls (lock_<k>_<what>); the plugin keeps
@@ -448,13 +477,14 @@ function addOrTake(k) {
   else if (k === k0) c.selected.setScaledValue(Math.max(0, 31 - Math.clz32(now)));
   showEditing();
 }
-const plain = () => ({ chance: 1, semitones: 0, level: 1, reverse: false, retrig: 1, nudge: 0 });
+const plain = () => ({ chance: 1, semitones: 0, level: 1, reverse: false, retrig: 1, nudge: 0, send: 0 });
 const locks = Array.from({ length: 16 }, plain);
 const sendLock = k => {
   const s = locks[k];
   c[`lock_${k}_chance`].setScaledValue(s.chance); c[`lock_${k}_pitch`].setScaledValue(s.semitones);
   c[`lock_${k}_level`].setScaledValue(s.level); c[`lock_${k}_rev`].setScaledValue(s.reverse ? 1 : 0);
   c[`lock_${k}_retrig`].setScaledValue(s.retrig); c[`lock_${k}_nudge`].setScaledValue(s.nudge);
+  c[`lock_${k}_send`].setScaledValue(s.send);
 };
 // The count keys: the one in use lit. A new count starts with every slice plain, unmuted and All selected.
 const countKeys = [2, 4, 8, 16].map((n, i) => {
@@ -525,7 +555,7 @@ c.off_1.valueChangedEvent.addListener(showSlices);
 
 // The Slice knobs: the selected slice's locks, or, with All, every slice's at once.
 const lockKnob = id => put("lockRow", Lab.knob(c[id], { colour: "var(--amber)" }));
-["lock_chance", "lock_pitch", "lock_level", "lock_retrig", "lock_nudge"].forEach(lockKnob);
+["lock_chance", "lock_pitch", "lock_level", "lock_retrig", "lock_nudge", "lock_send"].forEach(lockKnob);
 c.lock_nudge.text = () => { const n = Math.round(c.lock_nudge.getScaledValue() * 100); return n === 0 ? "on time" : (n > 0 ? "late " : "early ") + Math.abs(n) + "%"; };
 put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 84 }));
 put("lockLabel", Lab.resets(c, [{ id: "lock_reset", knobs: [] }, { id: "lock_reset_all", knobs: [] }]));
@@ -533,15 +563,15 @@ c.lock_pitch.text = () => { const n = Math.round(c.lock_pitch.getScaledValue());
 let loading = false;
 const fromKnobs = () => ({ chance: c.lock_chance.getScaledValue(), semitones: Math.round(c.lock_pitch.getScaledValue()),
   level: c.lock_level.getScaledValue(), reverse: c.lock_rev.isOn(), retrig: RETRIGS[Math.round(c.lock_retrig.getScaledValue())],
-  nudge: Math.round(c.lock_nudge.getScaledValue() * 64) / 64 });
+  nudge: Math.round(c.lock_nudge.getScaledValue() * 64) / 64, send: c.lock_send.getScaledValue() });
 const toKnobs = s => {
   loading = true;
   c.lock_chance.setScaledValue(s.chance); c.lock_pitch.setScaledValue(s.semitones); c.lock_level.setScaledValue(s.level);
   c.lock_rev.setNormalisedValue(s.reverse ? 1 : 0); c.lock_retrig.setScaledValue(RETRIGS.indexOf(s.retrig));
-  c.lock_nudge.setScaledValue(s.nudge);
+  c.lock_nudge.setScaledValue(s.nudge); c.lock_send.setScaledValue(s.send);
   loading = false;
 };
-for (const [id, what] of [["lock_chance", "chance"], ["lock_pitch", "semitones"], ["lock_level", "level"], ["lock_rev", "reverse"], ["lock_retrig", "retrig"], ["lock_nudge", "nudge"]])
+for (const [id, what] of [["lock_chance", "chance"], ["lock_pitch", "semitones"], ["lock_level", "level"], ["lock_rev", "reverse"], ["lock_retrig", "retrig"], ["lock_nudge", "nudge"], ["lock_send", "send"]])
   c[id].valueChangedEvent.addListener(() => {
     if (loading) return;
     const value = fromKnobs()[what];
@@ -599,9 +629,10 @@ window.addEventListener("keydown", e => {
   } else return;
   e.preventDefault();
 });
-for (const id of ["cloud", "shimmer", "width"]) put("grainsRow", Lab.fader(c[id]));
-put("grainsLabel", Lab.resets(c, [{ id: "grains_reset", knobs: ["cloud", "shimmer", "width"] },
-  { id: "grains_mod_reset", knobs: ["cloud_mod", "shimmer_mod", "width_mod"], toZero: true }]));
+put("spaceType", Lab.choice(c.space_type));
+for (const id of ["space_size", "space_decay", "space_tone"]) put("spaceRow", Lab.knob(c[id], { colour: "var(--cyan)" }));
+put("spaceReturn", Lab.fader(c.space_return));
+put("spaceLabel", Lab.resets(c, [{ id: "space_reset", knobs: ["space_size", "space_decay", "space_tone", "space_return"] }]));
 put("modRow", Lab.knob(c.speed, { colour: "var(--cyan)" }));
 put("mixRow", Lab.fader(c.balance));
 put("mixLabel", Lab.resets(c, [{ id: "mix_reset", knobs: ["balance"] }]));
@@ -638,7 +669,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v35";
+const SKETCH = "v36";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -829,7 +860,7 @@ function draw(t) {
   ctx.restore();
   ctx.fillStyle = `rgb(${colours[k][1]})`;
   const looking = ["", "   START (POSITION)", "   END (SIZE)"][t.edge];
-  ctx.fillText(`CLOSE-UP${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s   SPEED ${t.speeds[k].toFixed(2)}x   ${t.grains[k] ? "GRAINS" : "CLEAN"}${n ? `   ${n} SLICES, ${[...Array(n).keys()].filter(s => (bits >> s) & 1).length} OFF` : ""}`, left, 240);
+  ctx.fillText(`CLOSE-UP${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s   SPEED ${t.speeds[k].toFixed(2)}x   GRAIN ${t.grain} MS${n ? `   ${n} SLICES, ${[...Array(n).keys()].filter(s => (bits >> s) & 1).length} OFF` : ""}`, left, 240);
   // Exactly where the edges are, under them, and the length between.
   const exact = part => { const v = (1 - part) * BUFFER; return v < 60 ? v.toFixed(3) + " s" : seconds(v); };
   ctx.font = mono(600, 20);
@@ -865,7 +896,7 @@ function draw(t) {
 }
 const still = { begin: 0, size: 1, head: 0, heard: false };
 draw({ on: false, headline: "RECORDING", hint: "It keeps the last 10 minutes. Press Rec to stop recording.", wave: new Float32Array(800),
-  zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1, wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1], grains: [false], focus: 0, edge: 0,
+  zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1, wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1], grain: 43, focus: 0, edge: 0,
   windows: [still] });
 
 Lab.fit(document.getElementById("panel"), 40, 100);
@@ -889,6 +920,7 @@ function setup(lab, rate) {
   return {
     lab, buffer, rate,
     windows: [makeWindow()],
+    space: lab.reverb(), spaceIn: { left: new Float32Array(128), right: new Float32Array(128) },
     mod: lab.modulation("rossler"),
     glide: step(0.02),
     live: 1, loop: 1, clearWas: false, rtzWas: false, restarts: 0, beats: 0, wasRunning: false, cleared: 0, block: 0, picture: null,
@@ -925,11 +957,11 @@ function process(s, c, input, output, n) {
     const f = w.window.run({ position: v["position_" + i], size: v["size_" + i], semitones: Math.round(v["pitch_" + i]),
       speed: speedNow * (c.rev >= 0.5 ? -1 : 1), grain: v["grain_" + i], playing: running, restarts: s.restarts,
       beat: sync ? beat : 0, clock: sync && running ? s.beats : -1,
-      grains: c["grains_" + i] >= 0.5, cloud: v.cloud, shimmer: v.shimmer, width: v.width,
+      grains: true,
       slices: [0, 2, 4, 8, 16][Math.round(c["slices_" + i])] || 0, off: offOf(c["off_" + i]),
       locks: Array.from({ length: 16 }, (_, k) => ({ chance: c[`lock_${k}_chance`], semitones: c[`lock_${k}_pitch`],
         level: c[`lock_${k}_level`], reverse: c[`lock_${k}_rev`] >= 0.5, retrig: Math.round(c[`lock_${k}_retrig`]),
-        nudge: c[`lock_${k}_nudge`] })) });
+        nudge: c[`lock_${k}_nudge`], send: c[`lock_${k}_send`] })), send: c.lock_0_send });
     if (running) s.beats += n / beat;
     const playing = true;
     w.to = playing ? v["level_" + i] : 0;
@@ -938,6 +970,19 @@ function process(s, c, input, output, n) {
     w.heard = playing && running && v["level_" + i] > 0.001;
     return f;
   });
+
+  // The Space: each slice's Send of the window, after its Level and Pan, into the reverb; it comes back with the window.
+  for (let i = 0; i < n; i++) {
+    let l = 0, r = 0;
+    for (let k = 0; k < s.windows.length; k++) {
+      const w = s.windows[k], angle = (w.pan + 1) * Math.PI / 4;
+      l += runs[k].sent.left[i] * w.gain * Math.min(1, Math.SQRT2 * Math.cos(angle));
+      r += runs[k].sent.right[i] * w.gain * Math.min(1, Math.SQRT2 * Math.sin(angle));
+    }
+    s.spaceIn.left[i] = l;
+    s.spaceIn.right[i] = r;
+  }
+  const verb = s.space.set({ size: c.space_size, decay: c.space_decay, brightness: c.space_tone, type: Math.round(c.space_type) + 1 }).run(s.spaceIn);
 
   // Balance: in the middle both at full; down, the windows go; up, the input goes. Then a ceiling that leaves anything
   // under 0.9 alone and never reaches 1.
@@ -957,6 +1002,7 @@ function process(s, c, input, output, n) {
         const toSide = Math.min(1, Math.SQRT2 * (side === "left" ? Math.cos(angle) : Math.sin(angle)));
         windows += runs[k][side][i] * s.windows[k].gain * toSide;
       }
+      windows += verb[side][i] * c.space_return;
       const sum = input[side][i] * s.live + windows * s.loop;
       const a = Math.abs(sum);
       output[side][i] = !Number.isFinite(sum) ? 0 : a <= 0.9 ? sum : Math.sign(sum) * (0.9 + 0.099 * Math.tanh((a - 0.9) / 0.099));
@@ -999,7 +1045,7 @@ function process(s, c, input, output, n) {
   tel.edge = edge;
   tel.first = 1 - p.recorded / 600;
   tel.speeds = [1].map(i => (c.sync >= 0.5 ? [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2].reduce((a, b) => (Math.abs(b - v["speed_" + i]) < Math.abs(a - v["speed_" + i]) ? b : a)) : v["speed_" + i]) * (c.rev >= 0.5 ? -1 : 1));
-  tel.grains = [1].map(i => c["grains_" + i] >= 0.5);
+  tel.grain = Math.round(v.grain_1 * 1000);
   tel.windows = s.windows.map(w => ({ begin: w.begin, size: w.size, head: w.head, heard: w.heard }));
   [tel.x, tel.y] = [m.x, m.y];
   s.lab.show("tel", tel);
@@ -1008,7 +1054,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v35 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v36 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, worked like a tape deck: one buffer, recording up to 10 minutes, to
     put in front of anything, and one window into it played in grains, which can be cut into slices. The window can
@@ -1032,13 +1078,14 @@ function process(s, c, input, output, n) {
         Eject: empties the buffer and turns Rec back on.
     - Hold End (button, or Ctrl or Alt held): Position moves the start and the end stays where it is.
     - Window: Position (its start, oldest recorded on the left), Size (the part of what lies from Position to the
-      newest sound), Pitch, Speed (-2 to 2), Grain (10 to 500 ms, with Grains on), Pan (equal power), Level. It opens
+      newest sound), Pitch, Speed (-2 to 2), Grain (10 to 500 ms, 43 by default: the stretch as Grains off was, sample for sample; Tight, Normal, Smooth under it set 20, 43, 150), Pan (equal power), Level. It opens
       on all of the buffer at full, Speed 1, every attenuverter at 0.
     - Slices: a knob, None, 2, 4, 8 or 16 equal slices. Click a slice in the close-up to turn it off or on, drag to
       paint more the same way, double-click for all on. An off slice is never heard: each grain fades in 3 ms as it
       reads into it (Window slices and off). A new number of slices turns them all on; Reset is no slices.
-    - Grains: On (off: the sound itself), then Cloud, Shimmer, Width (faders with attenuverters, all 0; at 0 Grains on
-      is as clean as off).
+    - Space: the library Reverb (Type Room to Space, Size, Decay, Tone, Return fader), fed by each slice's Send
+      (Window.sent(), after Level and Pan); it comes back with the window, before Balance. Cloud, Shimmer, Width and
+      Grains On are gone: the window always plays grains of Grain's length.
     - The screen: what is recorded with the window's box; a close-up of the window drawn from the sound itself, its
       start and end lines to drag (Shift for fine), its slices; with FINE held, Position zooms in on the start and
       Size on the end. The Rossler.
@@ -1048,7 +1095,7 @@ function process(s, c, input, output, n) {
     - No latency.
     - Saved with the project: the held buffer (Rec off) and the off slices (as data, not host parameters: off_1 here is
       a hidden control only because a sketch has nothing else). Not saved: Stop, RTZ, Eject, the Resets, Edge.
-    - The Grains and Slices Resets and Grains On's twin have no cc where the buttons ran out; see CONTROLS.
+    - The Space and Slices Resets have no cc where the buttons ran out; see CONTROLS.
 -->
 </body>
 </html>
