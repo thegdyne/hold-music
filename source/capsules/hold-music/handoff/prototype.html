@@ -138,12 +138,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@71e5720fa78a947acdba7667a58c11a16cd1c4c3/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@71e5720fa78a947acdba7667a58c11a16cd1c4c3/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@71e5720fa78a947acdba7667a58c11a16cd1c4c3/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@71e5720fa78a947acdba7667a58c11a16cd1c4c3/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@71e5720fa78a947acdba7667a58c11a16cd1c4c3/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@71e5720fa78a947acdba7667a58c11a16cd1c4c3/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@45f212473a6789b1b90b03c5e279d6b8b68e58ff/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@45f212473a6789b1b90b03c5e279d6b8b68e58ff/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@45f212473a6789b1b90b03c5e279d6b8b68e58ff/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@45f212473a6789b1b90b03c5e279d6b8b68e58ff/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@45f212473a6789b1b90b03c5e279d6b8b68e58ff/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@45f212473a6789b1b90b03c5e279d6b8b68e58ff/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -335,11 +335,59 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v21";
+const SKETCH = "v22";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
 const trail = [];
+
+// Where things are on the screen, in its own pixels, for dragging.
+const closeArea = { x: 40, y: 280, w: 2400 - 80 - 360 - 40, h: 230 }, wholeArea = { x: 40, y: 140, w: closeArea.w, h: 70 };
+const BUFFER_LEAST = 0.04 / 600;   // a window's shortest, as a part of the buffer
+
+// Drag a window's start or end in the close-up: the start keeps the end where it is. Shift (or FINE) moves it 12
+// times less. Clicking a window's box in the strip above shows it in the close-up.
+let hover = 0, dragging = null;
+const canvasPoint = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; };
+const edgeAt = p => {
+  if (!last || p.y < closeArea.y - 30 || p.y > closeArea.y + closeArea.h + 4) return 0;
+  const w = last.windows[last.focus], span = Math.max(1e-6, last.zoomTo - last.zoomFrom);
+  const X = part => closeArea.x + (part - last.zoomFrom) / span * closeArea.w;
+  const toStart = Math.abs(p.x - X(w.begin)), toEnd = Math.abs(p.x - X(w.begin + w.size));
+  return Math.min(toStart, toEnd) > 16 ? 0 : toStart <= toEnd ? 1 : 2;
+};
+canvas.addEventListener("pointermove", e => {
+  const p = canvasPoint(e);
+  if (!dragging) {
+    hover = edgeAt(p);
+    canvas.style.cursor = hover ? "ew-resize" : "default";
+    return;
+  }
+  const fine = e.shiftKey || c.fine.isOn() ? 12 : 1;
+  const moved = (p.x - dragging.x) / closeArea.w * dragging.span / fine, first = last.first, n = dragging.window;
+  let begin = dragging.begin, end = dragging.end;
+  if (dragging.which === 1) begin = Math.min(Math.max(first, begin + moved), end - BUFFER_LEAST);
+  else end = Math.min(Math.max(begin + BUFFER_LEAST, end + moved), 1);
+  c["position_" + n].setScaledValue(Math.max(0, Math.min(1, (begin - first) / Math.max(1e-9, 1 - first))));
+  c["size_" + n].setScaledValue(Math.max(0, Math.min(1, (end - begin - BUFFER_LEAST) / Math.max(1e-9, 1 - begin - BUFFER_LEAST))));
+});
+canvas.addEventListener("pointerdown", e => {
+  if (!last) return;
+  const p = canvasPoint(e), which = edgeAt(p);
+  if (which) {
+    const w = last.windows[last.focus];
+    dragging = { which, window: last.focus + 1, x: p.x, begin: w.begin, end: w.begin + w.size, span: last.zoomTo - last.zoomFrom };
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
+  if (p.y < wholeArea.y || p.y > wholeArea.y + wholeArea.h) return;
+  const ws = Math.max(1e-6, last.wholeTo - last.wholeFrom), at = last.wholeFrom + (p.x - wholeArea.x) / wholeArea.w * ws;
+  const hit = [2, 1, 0].find(j => at >= last.windows[j].begin && at <= last.windows[j].begin + last.windows[j].size);
+  if (hit !== undefined) c.focus.setScaledValue(hit + 1);
+});
+const letGo = () => { dragging = null; };
+canvas.addEventListener("pointerup", letGo);
+canvas.addEventListener("pointercancel", letGo);
 
 // The screen: what it is doing in words; the whole buffer with each window's box; a close-up of the window last
 // touched, where the hits can be seen; and the Rossler moving the windows.
@@ -355,9 +403,10 @@ function draw(t) {
   ctx.fillStyle = ink(0.6);
   ctx.fillText(t.hint, left, 98);
 
+  const close = closeArea;
   // All that is recorded, oldest on the left, with a box for each window in its colour. Places come as parts of the
   // whole 10 minutes; the strip shows only the part with sound in it.
-  const whole = { x: left, y: 140, w: wide, h: 70 };
+  const whole = wholeArea;
   const wf = t.wholeFrom, ws = Math.max(1e-6, t.wholeTo - t.wholeFrom);
   t.windows.forEach((win, k) => Lab.waveBox(ctx, whole, {
     wave: t.wave, begin: (win.begin - wf) / ws, size: win.size / ws, head: (win.head - wf) / ws, on: t.on && win.heard,
@@ -370,38 +419,58 @@ function draw(t) {
   ctx.textAlign = "left";
 
   // The close-up: the focused window, a quarter of its length either side, drawn from the sound itself. Where it
-  // sits in the whole buffer is marked under the strip.
-  const k = t.focus, zf = t.zoomFrom, span = Math.max(1e-6, t.zoomTo - t.zoomFrom);
+  // sits in the whole buffer is marked under the strip. Its start and end are thin lines with a tab each, to drag;
+  // the other windows are bands along the bottom, so nothing covers an edge.
+  const k = t.focus, zf = t.zoomFrom, span = Math.max(1e-6, t.zoomTo - t.zoomFrom), win = t.windows[k];
   ctx.fillStyle = `rgba(${colours[k][1]}, 0.5)`;
   ctx.fillRect(left + (zf - wf) / ws * wide, whole.y + whole.h + 10, Math.max(3, span / ws * wide), 4);
-  const close = { x: left, y: 280, w: wide, h: 230 };
+  const X = part => close.x + (part - zf) / span * close.w;
+  const startX = X(win.begin), endX = X(win.begin + win.size);
   ctx.save();
   ctx.beginPath();
-  ctx.rect(close.x - 4, close.y - 10, close.w + 8, close.h + 20);
+  ctx.rect(close.x, close.y - 30, close.w, close.h + 40);
   ctx.clip();
-  t.windows.forEach((win, j) => {
+  ctx.fillStyle = `rgba(${colours[k][1]}, 0.10)`;
+  ctx.fillRect(startX, close.y, endX - startX, close.h);
+  const bar = close.w / t.zoom.length;
+  for (let i = 0; i < t.zoom.length; i++) {
+    const at = close.x + i * bar, inside = at >= startX && at <= endX, tall = Math.max(2, Math.min(1, t.zoom[i] * 1.3) * close.h);
+    ctx.fillStyle = inside ? "rgba(242, 235, 217, 0.9)" : "rgba(242, 235, 217, 0.25)";
+    ctx.fillRect(at, close.y + (close.h - tall) / 2, Math.max(1, bar - 1), tall);
+  }
+  t.windows.forEach((other, j) => {
     if (j === k) return;
-    Lab.waveBox(ctx, close, { wave: t.zoom, begin: (win.begin - zf) / span, size: win.size / span, head: (win.head - zf) / span,
-      on: false, colour: colours[j][1], bars: false });
+    ctx.fillStyle = `rgba(${colours[j][1]}, ${other.heard ? 0.7 : 0.35})`;
+    ctx.fillRect(X(other.begin), close.y + close.h - 8 - 10 * (j > k ? j - 1 : j), Math.max(2, other.size / span * close.w), 6);
   });
-  const win = t.windows[k];
-  Lab.waveBox(ctx, close, { wave: t.zoom, begin: (win.begin - zf) / span, size: win.size / span, head: (win.head - zf) / span,
-    on: t.on && win.heard, colour: colours[k][1], bars: true });
-  // Zoomed in on an edge, a bright line marks it.
-  if (t.edge > 0) {
-    const at = ((t.edge === 1 ? win.begin : win.begin + win.size) - zf) / span;
+  if (t.on && win.heard) {
+    ctx.fillStyle = "rgba(255, 143, 90, 0.8)";
+    ctx.fillRect(X(win.head) - 1, close.y, 2, close.h);
+  }
+  for (const [x, which] of [[startX, 1], [endX, 2]]) {
+    const lit = hover === which || dragging?.which === which || t.edge === which;
     ctx.fillStyle = `rgb(${colours[k][1]})`;
-    ctx.fillRect(close.x + at * close.w - 3, close.y - 10, 6, close.h + 20);
+    ctx.globalAlpha = lit ? 1 : 0.8;
+    ctx.fillRect(x - 1, close.y - 4, 2, close.h + 8);
+    ctx.beginPath();   // a tab above the line, pointing into the window
+    ctx.moveTo(x, close.y - 26);
+    ctx.lineTo(x + (which === 1 ? 18 : -18), close.y - 26);
+    ctx.lineTo(x, close.y - 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
   }
   ctx.restore();
   ctx.fillStyle = `rgb(${colours[k][1]})`;
   const looking = ["", "   START (POSITION)", "   END (SIZE)"][t.edge];
-  ctx.fillText(`CLOSE-UP: WINDOW ${k + 1}${looking}   ${seconds(win.size * BUFFER)} LONG   SPEED ${t.speeds[k].toFixed(2)}x`, left, 262);
-  ctx.fillStyle = ink(0.4);
-  const ago = part => seconds((1 - part) * BUFFER) + " AGO";
-  ctx.fillText(ago(t.zoomFrom), left, 546);
+  ctx.fillText(`CLOSE-UP: WINDOW ${k + 1}${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s   SPEED ${t.speeds[k].toFixed(2)}x`, left, 240);
+  // Exactly where the edges are, under them, and the length between.
+  const exact = part => { const v = (1 - part) * BUFFER; return v < 60 ? v.toFixed(3) + " s" : seconds(v); };
+  ctx.font = mono(600, 20);
+  ctx.textAlign = "left";
+  ctx.fillText(`START ${exact(win.begin)} AGO`, Math.min(Math.max(close.x, startX), close.x + close.w - 520), 538);
   ctx.textAlign = "right";
-  ctx.fillText(t.zoomTo > 0.999 ? (t.on ? "WHEN YOU FROZE" : "NOW") : ago(t.zoomTo), left + wide, 546);
+  ctx.fillText(`END ${exact(win.begin + win.size)} AGO`, Math.max(Math.min(close.x + close.w, endX), close.x + 520), 562);
   ctx.textAlign = "left";
 
   // The modulation: the Rossler, where it is now and where it has been.
@@ -531,6 +600,7 @@ function process(s, c, input, output, n) {
   [tel.zoomFrom, tel.zoomTo, tel.wholeFrom, tel.wholeTo, tel.recorded] = [p.from, p.to, p.wholeFrom, p.wholeTo, p.recorded];
   tel.focus = focus;
   tel.edge = edge;
+  tel.first = 1 - p.recorded / 600;
   tel.speeds = [1, 2, 3].map(i => v["speed_" + i]);
   tel.windows = s.windows.map(w => ({ begin: w.begin, size: w.size, head: w.head, heard: w.heard }));
   [tel.x, tel.y] = [m.x, m.y];
@@ -540,7 +610,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v21 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v22 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, with three windows played in grains: one buffer, always recording up to
     10 minutes, to put in front of anything. Window 1 is the bed (all of it); Windows 2 and 3 are small bits of it,
@@ -561,7 +631,9 @@ function process(s, c, input, output, n) {
       Windows 2 and 3 small and at 0, every Speed at 1, and every attenuverter at 0.
     - The screen: what is recorded, with a box for each window, and a close-up of the window last touched, drawn from
       the sound itself so the hits can be seen. With FINE held, moving Position zooms right in on the window's start,
-      Size on its end (up to a second either side), back to the whole window a second after FINE is let go.
+      Size on its end (up to a second either side), back to the whole window a second after FINE is let go. In the
+      close-up the window's start and end are thin lines with tabs: drag them (Shift for fine), and the start keeps
+      the end where it is. Clicking a window's box in the strip above shows it in the close-up.
     - The standard modulation, moved by a Rossler at Rate: attenuverters on every window knob and Level, each a
       different phase. The screen shows the Rossler.
 
