@@ -58,274 +58,456 @@
 <body>
 
 <div class="stage-wrap">
-  <div class="panel" id="panel" style="width: 1240px;">
+<div class="panel" id="panel" style="width: 1560px;">
   <div class="panel-header">
     <div id="input"></div>
     <div class="nameplate">Hold Music</div>
-    <div style="gap:28px;"><div class="subbrand">Rumination Lab</div><div id="fineButton"></div><div id="output"></div></div>
+    <div style="gap:28px;"><div class="subbrand">Rumination Lab</div><div id="holdEndButton"></div><div id="fineButton"></div><div id="output"></div></div>
   </div>
 
-  <div class="display" style="height: 230px;"><canvas id="screen" width="2400" height="440"></canvas></div>
+  <div class="display" style="height: 300px;"><canvas id="screen" width="2400" height="576"></canvas></div>
 
   <div class="panel-row">
-    <div class="plate" style="flex: 1.6;">
-      <div class="section-label" id="bufLabel"><span>Buffer</span></div>
-      <div class="controls" id="bufRow"></div>
-      <div class="controls big" id="freezeButton"></div>
+    <div class="well" style="flex: 1;">
+      <div class="section-label" id="w1Label"><span>Window 1</span></div>
+      <div style="display: flex; align-items: center;">
+        <div style="flex: 1;"><div class="controls" id="w1Row"></div><div class="controls" id="w1Time"></div><div class="controls" id="w1Buttons"></div></div>
+        <div class="controls faders" id="w1Level" style="height: 300px;"></div>
+      </div>
     </div>
     <div class="well" style="flex: 1;">
-      <div class="section-label" id="clockLabel"><span>Clock</span></div>
-      <div class="controls" id="clockRow"></div>
-      <div class="controls" id="clockButtons"></div>
+      <div class="section-label" id="w2Label"><span>Window 2</span></div>
+      <div style="display: flex; align-items: center;">
+        <div style="flex: 1;"><div class="controls" id="w2Row"></div><div class="controls" id="w2Time"></div><div class="controls" id="w2Buttons"></div></div>
+        <div class="controls faders" id="w2Level" style="height: 300px;"></div>
+      </div>
+    </div>
+    <div class="well" style="flex: 1;">
+      <div class="section-label" id="w3Label"><span>Window 3</span></div>
+      <div style="display: flex; align-items: center;">
+        <div style="flex: 1;"><div class="controls" id="w3Row"></div><div class="controls" id="w3Time"></div><div class="controls" id="w3Buttons"></div></div>
+        <div class="controls faders" id="w3Level" style="height: 300px;"></div>
+      </div>
     </div>
   </div>
 
   <div class="panel-row">
-    <div class="plate" style="flex: 1.7;">
-      <div class="section-label" id="zoneLabel"><span>Zones</span></div>
-      <div class="controls" id="zoneKnobs"></div>
-      <div class="controls" id="zoneButtons"></div>
-      <div class="controls faders" id="zoneFaders" style="height: 170px;"></div>
+    <div class="plate" style="flex: 1;">
+      <div class="section-label"><span>Buffer</span></div>
+      <div class="controls big" id="bufButtons"></div>
     </div>
-    <div class="well" style="flex: 0.6;">
-      <div class="section-label" id="outLabel"><span>Output</span></div>
-      <div class="controls faders" id="outRow" style="height: 250px;"></div>
+    <div class="plate" style="flex: 1;">
+      <div class="section-label"><span>Modulation</span></div>
+      <div class="controls" id="modRow"></div>
+    </div>
+    <div class="plate" style="flex: 0 0 220px;">
+      <div class="section-label" id="mixLabel"><span>Mix</span></div>
+      <div class="controls faders" id="mixRow" style="height: 200px;"></div>
     </div>
   </div>
 </div>
+
 </div>
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-  const plugin = window.plugin;   // undefined in a browser
+const plugin = window.plugin;   // undefined in a browser
 
-  // ---- controls. The plugin has the same ids, ranges and defaults (../Parameters.h) ----
-  const c = Lab.controls(Lab.withMods([
-    // Input, in the header
-    { id: "input_level",   name: "Input",    min: -24,  max: 12,    def: 0,     unit: "dB", cc: 43 },
-    { id: "input_mute",    name: "Mute",     kind: "toggle", def: 0, cc: 93 },
+// ---- controls. The plugin has the same ids, ranges and defaults (../Parameters.h) ----
 
-    // Buffer
-    { id: "position",      name: "Position", min: 0,    max: 1,     def: 0,     unit: "%",  cc: 21 },
-    { id: "size",          name: "Size",     min: 0.04, max: 30,    def: 30,    unit: "s",  cc: 22, skew: 0.3 },
-    { id: "pitch",         name: "Pitch",    min: -24,  max: 24,    def: 0,     unit: "st", cc: 23 },
-    { id: "drift_rate",    name: "Drift",    min: 0,    max: 2,     def: 0,     unit: "",   cc: 24, skew: 0.4 },
-    { id: "freeze",        name: "Freeze",   kind: "toggle", def: 0, cc: 81 },
-    { id: "snap",          name: "Snap",     kind: "toggle", def: 0, cc: 111 },
-    { id: "size_sync",     name: "Sync",     kind: "toggle", def: 0, cc: 112 },
+// One buffer, always recording up to 10 minutes, and three windows into it, played in grains so Speed and Pitch are
+// apart. Every window knob and Level has an attenuverter (withMods), all moved by one Rossler at Rate, each a different
+// phase of it.
+const position = { name: "Position", min: 0, max: 1, unit: "%", help: "Where this window starts in the buffer. Fully left is the oldest sound" };
+const size = { name: "Size", min: 0, max: 1, unit: "%", skew: 0.3, help: "How much of the buffer from Position to the newest sound this window plays. Fully right is all of it" };
+const pitch = { name: "Pitch", min: -24, max: 24, def: 0, unit: "st", help: "Plays this window higher or lower, in semitones" };
+const speed = { name: "Speed", min: -2, max: 2, def: 1, unit: "x",
+  help: "How fast this window plays through, without changing its pitch. 1 as recorded, 0 holds one spot, below 0 backwards" };
+const grain = { name: "Grain", min: 0.01, max: 0.5, def: 0.1, unit: "s", skew: 0.5,
+  help: "With the Grain engine, how long each grain is. Short is buzzy and robotic, long smears and echoes. Clean doesn't use it" };
+const pan = { name: "Pan", min: -1, max: 1, def: 0, unit: "",
+  help: "Where this window sits, left to right. In the middle both sides at full; to one side the other side goes" };
+const engine = { name: "Engine", labels: ["Clean", "Grain"], def: 0,
+  help: "Clean: sounds like the sound itself, only slower or faster, every hit once and sharp. Grain: grains of Grain's length, for texture" };
+const play = { name: "Play", kind: "toggle", def: 1,
+  help: "This window's transport. Stopped, it fades out and holds still. Played, it starts again from its start" };
+const rev = { name: "Rev", kind: "toggle", def: 0, help: "Plays this window backwards, at the pitch it was recorded" };
+const on = { name: "On", kind: "toggle", def: 1, help: "Turns this window on and off" };
+const level = { name: "Level", min: 0, max: 1, unit: "%", help: "How loud this window is" };
 
-    // Clock
-    { id: "tempo",         name: "Tempo",    min: 40,   max: 200,   def: 90,    unit: "",   cc: 25 },
-    { id: "division",      name: "Division", labels: ["1/16", "1/8", "1/4", "1/2", "1 Bar", "2 Bar", "4 Bar"], def: 2, cc: 115 },
-    { id: "clock_mode",    name: "Clock",    labels: ["Internal", "Host"], def: 0 },
-    { id: "pulse",         name: "Pulse",    kind: "toggle", def: 0, cc: 82 },
-    { id: "pulse_pattern", name: "Pattern",  labels: ["1:1", "1:3", "2:2", "1:7", "4:4"], def: 1, cc: 107 },
-    { id: "trigger",       name: "Trigger",  labels: ["Now", "Clock", "Hit", "Clock+Hit"], def: 1, cc: 83 },
-    { id: "sensitivity",   name: "Hits",     min: 0,    max: 1,     def: 0.5,   unit: "%",  cc: 44 },
-    { id: "lock",          name: "Lock",     kind: "toggle", def: 0 },
+const c = Lab.controls(Lab.withMods([
+  { id: "input_level", name: "Input",     min: -24,  max: 12,  def: 0,    unit: "dB", cc: 41, help: "How loud the input is going into the buffer" },
+  { id: "input_mute",  name: "Mute",      kind: "toggle", def: 0, cc: 91, help: "Silences the input. The windows carry on" },
 
-    // Zones
-    { id: "split_low",     name: "Low/Mid",  min: 100,  max: 1000,  def: 250,   unit: "Hz", cc: 26, skew: 0.3 },
-    { id: "split_high",    name: "Mid/High", min: 1000, max: 12000, def: 3000,  unit: "Hz", cc: 27, skew: 0.3 },
-    { id: "tilt",          name: "Tilt",     min: -12,  max: 12,    def: 0,     unit: "dB", cc: 28 },
-    { id: "threshold",     name: "Threshold",min: -96,  max: 24,    def: -96,   unit: "dB", cc: 41 },
-    { id: "zones",         name: "Zones",    kind: "toggle", def: 0, cc: 84 },
-    { id: "freeze_low",    name: "Low",      kind: "toggle", def: 0, cc: 85 },
-    { id: "freeze_mid",    name: "Mid",      kind: "toggle", def: 0, cc: 86 },
-    { id: "freeze_high",   name: "High",     kind: "toggle", def: 0, cc: 87 },
-    { id: "level_low",     name: "Low",      min: -60,  max: 6,     def: 0,     unit: "dB", cc: 51 },
-    { id: "level_mid",     name: "Mid",      min: -60,  max: 6,     def: 0,     unit: "dB", cc: 52 },
-    { id: "level_high",    name: "High",     min: -60,  max: 6,     def: 0,     unit: "dB", cc: 53 },
+  // Window 1: the bed, the whole buffer
+  { id: "position_1",  ...position, def: 0,    cc: 21 },
+  { id: "size_1",      ...size,     def: 1,    cc: 22 },
+  { id: "pitch_1",     ...pitch,               cc: 23 },
+  { id: "speed_1",     ...speed,               cc: 44 },
+  { id: "grain_1",     ...grain,               cc: 47 },
+  { id: "pan_1",       ...pan },
+  { id: "on_1",        ...on,                  cc: 83 },
+  { id: "play_1",      ...play,                cc: 111 },
+  { id: "engine_1",    ...engine,              cc: 97 },
+  { id: "rev_1",       ...rev,                 cc: 94 },
+  { id: "level_1",     ...level,    def: 1,    cc: 51 },
 
-    // Output
-    { id: "trim",          name: "Trim",     min: -24,  max: 12,    def: 0,     unit: "dB", cc: 42 },
-    { id: "mix",           name: "Mix",      min: 0,    max: 1,     def: 1,     unit: "%",  cc: 59 },
+  // Windows 2 and 3: small bits, brought in on their Level faders
+  { id: "position_2",  ...position, def: 0.5,  cc: 24 },
+  { id: "size_2",      ...size,     def: 0.04, cc: 25 },
+  { id: "pitch_2",     ...pitch,               cc: 26 },
+  { id: "speed_2",     ...speed,               cc: 45 },
+  { id: "grain_2",     ...grain,               cc: 48 },
+  { id: "pan_2",       ...pan },
+  { id: "on_2",        ...on,                  cc: 84 },
+  { id: "play_2",      ...play,                cc: 114 },
+  { id: "engine_2",    ...engine,              cc: 98 },
+  { id: "rev_2",       ...rev,                 cc: 95 },
+  { id: "level_2",     ...level,    def: 0,    cc: 52 },
+  { id: "position_3",  ...position, def: 0.75, cc: 27 },
+  { id: "size_3",      ...size,     def: 0.04, cc: 28 },
+  { id: "pitch_3",     ...pitch,               cc: 42 },
+  { id: "speed_3",     ...speed,               cc: 46 },
+  { id: "grain_3",     ...grain },
+  { id: "pan_3",       ...pan },
+  { id: "on_3",        ...on,                  cc: 85 },
+  { id: "play_3",      ...play,                cc: 117 },
+  { id: "engine_3",    ...engine,              cc: 93 },
+  { id: "rev_3",       ...rev,                 cc: 96 },
+  { id: "level_3",     ...level,    def: 0,    cc: 53 },
 
-    // Resets, in panel order
-    { id: "buffer_reset",     name: "Reset",     kind: "trigger", cc: 101 },
-    { id: "buffer_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102 },
-    { id: "clock_reset",      name: "Reset",     kind: "trigger", cc: 103 },
-    { id: "zones_reset",      name: "Reset",     kind: "trigger", cc: 104 },
-    { id: "zones_mod_reset",  name: "Reset Mod", kind: "trigger", cc: 105 },
-    { id: "output_reset",     name: "Reset",     kind: "trigger", cc: 106 },
-    { id: "fine",             name: "Fine",      kind: "toggle", def: 0, cc: 99 }
-  ], { except: ["drift_rate", "tempo", "sensitivity"] }));
+  // Buffer
+  { id: "freeze",      name: "Freeze",    kind: "toggle", def: 0, cc: 81, help: "Holds what is in the buffer, and the windows play it. Press again to go back to live" },
+  { id: "clear",       name: "Clear",     kind: "trigger", cc: 82, help: "Empties the buffer and lets go of Freeze. Start again from nothing" },
+  { id: "play",        name: "Play",      kind: "toggle", def: 1, cc: 86,
+    help: "Starts and stops every window together. Played again, they all start from their starts, in step" },
+  { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
+    help: "On (or Ctrl or Alt held), moving Position moves the start and the end stays where it is" },
 
-  const put = (id, part) => { document.getElementById(id).appendChild(part.el); return part; };
-  const cream = "var(--cream)", amber = "var(--amber)", cyan = "var(--cyan)", coral = "var(--coral)";
+  // Modulation
+  { id: "speed",       name: "Rate",      min: 0.01, max: 2,   def: 0.15, unit: "",   cc: 43, skew: 0.4,
+    help: "How fast the modulation (the Rossler on the screen) moves. The small knob beside each control says how far it moves that one" },
 
-  // Whole semitones, seconds below one as ms, and the tempo as BPM.
-  c.pitch.text = () => { const n = Math.round(c.pitch.getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
-  c.size.text = () => { const v = c.size.getScaledValue(); return v < 1 ? Math.round(v * 1000) + " ms" : v.toFixed(v < 10 ? 2 : 1) + " s"; };
-  c.tempo.text = () => Math.round(c.tempo.getScaledValue()) + " BPM";
+  // Mix
+  { id: "balance",     name: "Balance",   min: 0,    max: 1,   def: 0.5,  unit: "%",  cc: 54,
+    help: "Down: only the input. Up: only the windows. In the middle, both at full" },
 
-  put("input", Lab.input(c));
-  const out = put("output", Lab.output());
-  put("fineButton", Lab.fineButton(c.fine));
+  // Which window the close-up shows: the last one touched. Not on the panel.
+  { id: "focus",       name: "Focus",     labels: ["1", "2", "3"], def: 0 },
+  // What the close-up looks at: the whole window, or with FINE held right in on its start (Position) or end (Size).
+  { id: "edge",        name: "Edge",      labels: ["Window", "Start", "End"], def: 0 },
 
-  put("bufRow", Lab.knob(c.position, { colour: cream }));
-  put("bufRow", Lab.knob(c.size, { colour: cream }));
-  put("bufRow", Lab.knob(c.pitch, { colour: cream }));
-  put("bufRow", Lab.knob(c.drift_rate, { colour: coral }));
-  put("freezeButton", Lab.button(c.freeze));
-  put("freezeButton", Lab.button(c.snap));
-  put("freezeButton", Lab.button(c.size_sync));
+  // Resets, in panel order
+  { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101, help: "Puts Window 1's knobs and Level back where they start" },
+  { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102, help: "Turns Window 1's small modulation knobs to 0, so nothing in it moves" },
+  { id: "w2_reset",     name: "Reset",     kind: "trigger", cc: 103, help: "Puts Window 2's knobs and Level back where they start" },
+  { id: "w2_mod_reset", name: "Reset Mod", kind: "trigger", cc: 104, help: "Turns Window 2's small modulation knobs to 0, so nothing in it moves" },
+  { id: "w3_reset",     name: "Reset",     kind: "trigger", cc: 105, help: "Puts Window 3's knobs and Level back where they start" },
+  { id: "w3_mod_reset", name: "Reset Mod", kind: "trigger", cc: 106, help: "Turns Window 3's small modulation knobs to 0, so nothing in it moves" },
+  { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 107, help: "Puts Balance back in the middle" },
+  { id: "fine",         name: "Fine",      kind: "toggle",  cc: 99 }
+], { except: ["speed", "balance", "focus", "edge"] }));
 
-  // Tempo, with Division under it as its push.
-  const tempoCol = document.createElement("div");
-  tempoCol.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px;";
-  tempoCol.append(Lab.knob(c.tempo, { colour: amber }).el, Lab.button(c.division).el);
-  put("clockRow", { el: tempoCol });
-  put("clockRow", Lab.knob(c.sensitivity, { colour: amber }));
-  put("clockRow", Lab.button(c.clock_mode));
-  put("clockButtons", Lab.button(c.pulse));
-  put("clockButtons", Lab.button(c.pulse_pattern));
-  put("clockButtons", Lab.button(c.trigger));
-  put("clockButtons", Lab.button(c.lock));
+// ---- wiring ----
 
-  put("zoneKnobs", Lab.knob(c.split_low, { colour: cyan }));
-  put("zoneKnobs", Lab.knob(c.split_high, { colour: cyan }));
-  put("zoneKnobs", Lab.knob(c.tilt, { colour: cyan }));
-  put("zoneKnobs", Lab.knob(c.threshold, { colour: cyan }));
-  put("zoneButtons", Lab.button(c.zones));
-  put("zoneButtons", Lab.button(c.freeze_low));
-  put("zoneButtons", Lab.button(c.freeze_mid));
-  put("zoneButtons", Lab.button(c.freeze_high));
-  put("zoneFaders", Lab.fader(c.level_low));
-  put("zoneFaders", Lab.fader(c.level_mid));
-  put("zoneFaders", Lab.fader(c.level_high));
+const put = (id, part) => { document.getElementById(id).appendChild(part.el); return part; };
+// Each window has its colour, on its knobs and its box on the screen.
+const colours = [["var(--amber)", "244, 184, 72"], ["var(--cyan)", "120, 205, 215"], ["var(--coral)", "232, 118, 92"]];
 
-  put("outRow", Lab.knob(c.trim, { colour: cream }));
-  put("outRow", Lab.fader(c.mix));
+// What the screen last showed: Size says how long its window is in seconds.
+let last = null, edgeBack = 0;
+const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v < 60 ? v.toFixed(v < 10 ? 2 : 1) + " s"
+  : Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
+const BUFFER = 600;   // seconds: Lab's buffer, as long as it goes
+for (const w of [1, 2, 3]) {
+  c["pitch_" + w].text = () => { const n = Math.round(c["pitch_" + w].getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
+  c["size_" + w].text = () => last ? seconds(last.windows[w - 1].size * BUFFER) : Math.round(c["size_" + w].getNormalisedValue() * 100) + "%";
+  c["speed_" + w].text = () => c["speed_" + w].getScaledValue().toFixed(2) + "x";
+  c["grain_" + w].text = () => Math.round(c["grain_" + w].getScaledValue() * 1000) + " ms";
+  c["pan_" + w].text = () => { const p = Math.round(c["pan_" + w].getScaledValue() * 100); return p === 0 ? "C" : (p < 0 ? "L " : "R ") + Math.abs(p); };
+}
 
-  // Every section with knobs has a Reset; one with attenuverters also a Reset Mod.
-  put("bufLabel", Lab.resets(c, [{ id: "buffer_reset", knobs: ["position", "size", "pitch", "drift_rate"] },
-    { id: "buffer_mod_reset", knobs: ["position_mod", "size_mod", "pitch_mod"], toZero: true }]));
-  put("clockLabel", Lab.resets(c, [{ id: "clock_reset", knobs: ["tempo", "sensitivity"] }]));
-  put("zoneLabel", Lab.resets(c, [{ id: "zones_reset", knobs: ["split_low", "split_high", "tilt", "threshold", "level_low", "level_mid", "level_high"] },
-    { id: "zones_mod_reset", knobs: ["split_low_mod", "split_high_mod", "tilt_mod", "threshold_mod", "level_low_mod", "level_mid_mod", "level_high_mod"], toZero: true }]));
-  put("outLabel", Lab.resets(c, [{ id: "output_reset", knobs: ["trim", "mix"] }]));
+put("input", Lab.input(c));
+const out = put("output", Lab.output());
+put("fineButton", Lab.fineButton(c.fine));
 
-  const canvas = document.getElementById("screen"), ctx = canvas.getContext("2d");
-  const ink = a => `rgba(235, 220, 180, ${a})`;
-  const zoneInk = ["#66d9cf", "#f4b848", "#e8765c"];
-  const trail = [];
-
-  // Top: the 30 seconds, newest on the right, with the loop box. Bottom: what the zones are doing.
-  function draw(t) {
-    const W = canvas.width, left = 30, wide = 1960;
-    ctx.fillStyle = "#12120e";
-    ctx.fillRect(0, 0, W, canvas.height);
-    ctx.font = "600 22px ui-monospace, SFMono-Regular, Menlo, monospace";
-
-    // State and clock
-    ctx.fillStyle = t.on ? "#ff8f5a" : ink(0.7);
-    ctx.fillText(t.on ? (t.pulsed ? "HELD BY PULSE" : "FROZEN") : "LIVE", left, 28);
-    ctx.fillStyle = `rgba(244, 184, 72, ${0.2 + 0.8 * t.beat})`;
-    ctx.beginPath(); ctx.arc(left + 300, 20, 9, 0, 7); ctx.fill();
-    ctx.fillStyle = ink(0.6);
-    ctx.fillText(t.bpm + " BPM  " + t.div + (t.host ? "  HOST" : "") + (t.pulse ? "  PULSE " + t.pattern : "") + "  " + (t.trigger || "CLOCK"), left + 330, 28);
-    ctx.fillStyle = `rgba(232, 118, 92, ${0.2 + 0.8 * (t.hit || 0)})`;
-    ctx.beginPath(); ctx.arc(left + 270, 20, 9, 0, 7); ctx.fill();
-    ctx.textAlign = "right";
-    ctx.fillText(t.on ? "" : "NOW", left + wide, 28);
-    ctx.textAlign = "left";
-
-    // The buffer
-    Lab.waveBox(ctx, { x: left, y: 52, w: wide, h: 140 }, { wave: t.wave, begin: t.begin, size: t.size, head: t.head, on: t.on });
-
-    // The Rossler that moves every attenuverter, top right
-    const cx = 2200, cy = 120, r = 80;
-    ctx.fillStyle = ink(0.5);
-    ctx.fillText("DRIFT", 2040, 28);
-    const x = cx + t.dx * r, y = cy - t.dy * r, last = trail[trail.length - 1];
-    if (!last || Math.hypot(x - last[0], y - last[1]) > 2) trail.push([x, y]);
-    if (trail.length > 200) trail.shift();
-    ctx.strokeStyle = ctx.fillStyle = "#e8765c";
-    ctx.lineWidth = 3;
-    ctx.globalAlpha = 0.4;
-    ctx.beginPath();
-    for (const [px, py] of trail) ctx.lineTo(px, py);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill();
-
-    // The zones
-    const sTop = 230, sTall = 190, sLeft = left, sWide = W - 60;
-    ctx.fillStyle = ink(0.15);
-    ctx.fillRect(sLeft, sTop - 8, sWide, 1);
-    if (!t.zones) {
-      ctx.fillStyle = ink(0.45);
-      ctx.fillText("ZONES OFF: NO FFT, NO ADDED LATENCY", sLeft, sTop + 30);
-      return;
-    }
-    const edges = [0, t.splitLowX, t.splitHighX, 1];
-    for (let z = 0; z < 3; z++) {
-      if (!t.held[z]) continue;
-      ctx.fillStyle = zoneInk[z];
-      ctx.globalAlpha = 0.12;
-      ctx.fillRect(sLeft + edges[z] * sWide, sTop, (edges[z + 1] - edges[z]) * sWide, sTall);
-      ctx.globalAlpha = 1;
-    }
-    const n = t.spec.length, step = sWide / n;
-    for (let i = 0; i < n; i++) {
-      const at = i / (n - 1), z = at < t.splitLowX ? 0 : at < t.splitHighX ? 1 : 2;
-      const h = Math.max(1, Math.min(1, (t.spec[i] + 90) / 96) * sTall);
-      ctx.fillStyle = zoneInk[z];
-      ctx.globalAlpha = t.held[z] ? 0.9 : 0.45;
-      ctx.fillRect(sLeft + i * step, sTop + sTall - h, Math.max(1, step - 3), h);
-    }
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = ink(0.5);
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 6]);
-    for (const sx of [t.splitLowX, t.splitHighX]) {
-      ctx.beginPath(); ctx.moveTo(sLeft + sx * sWide, sTop); ctx.lineTo(sLeft + sx * sWide, sTop + sTall); ctx.stroke();
-    }
-    ctx.setLineDash([]);
-    ctx.fillStyle = ink(0.7);
-    ["LOW", "MID", "HIGH"].forEach((name, z) => ctx.fillText(name + (t.held[z] ? " HELD" : ""), sLeft + edges[z] * sWide + 10, sTop + 26));
-  }
-  draw({ on: 0, pulsed: 0, bpm: 90, div: "1/4", host: 0, pulse: 0, pattern: "1:3", beat: 0, begin: 0, size: 1, head: 0,
-    wave: new Float32Array(200), dx: 0, dy: 0, zones: 0, splitLowX: 0.4, splitHighX: 0.7, held: [0, 0, 0], spec: new Float32Array(64) });
-
-  // What the plugin last sent (live() in ../Capsule.h), as it is before it has sent anything.
-  const heard = {
-    view: [0, 0, 1, 0], wave: new Array(200).fill(0), drift: [0, 0], clock: [0, 0, 90, 0],
-    spec: new Array(64).fill(-120), zones: [0, 0, 0, 0.4, 0.7]
-  };
-  let ticks = 0, glow = 0, hits = 0, flash = 0;
-
-  function redraw() {
-    const [on, begin, size, head] = heard.view;
-    draw({ on, pulsed: heard.clock[1], bpm: Math.round(heard.clock[2]), div: c.division.text().toUpperCase(), host: Math.round(c.clock_mode.getScaledValue()),
-      pulse: c.pulse.isOn() ? 1 : 0, pattern: c.pulse_pattern.text(), beat: glow, hit: flash, trigger: c.trigger.text().toUpperCase(),
-      begin, size, head, wave: heard.wave, dx: heard.drift[0], dy: heard.drift[1], zones: c.zones.isOn() ? 1 : 0,
-      splitLowX: heard.zones[3], splitHighX: heard.zones[4], held: heard.zones.slice(0, 3), spec: heard.spec });
-  }
-  let waiting = false;
-  const soon = () => {
-    if (waiting) return;
-    waiting = true;
-    requestAnimationFrame(() => { waiting = false; redraw(); });
-  };
-  Object.values(c).forEach(control => control.valueChangedEvent.addListener(soon));
-  redraw();
-
-  Lab.fit(document.getElementById("panel"), ...(plugin ? [0, 0] : [20, 20]));
-
-  if (plugin) {
-    for (const [id, control] of Object.entries(c)) plugin.link(id, control);
-    plugin.onLive((live, changed) => {
-      if (changed.includes("out")) out.hit(live.out);
-      if (changed.includes("in")) c.input_level.showPeak(live.in);
-      if (changed.includes("moved")) Lab.showMoved(c, live.moved);
-      for (const name of changed) if (name in heard) heard[name] = live[name];
-      if (heard.clock[0] !== ticks) { ticks = heard.clock[0]; glow = 1; } else glow *= 0.8;
-      if (heard.clock[3] !== hits) { hits = heard.clock[3]; flash = 1; } else flash *= 0.8;
-      soon();
+for (const w of [1, 2, 3]) {
+  const colour = colours[w - 1][0];
+  put(`w${w}Row`, Lab.knob(c["position_" + w], { colour }));
+  put(`w${w}Row`, Lab.knob(c["size_" + w], { colour }));
+  put(`w${w}Row`, Lab.knob(c["pitch_" + w], { colour }));
+  put(`w${w}Time`, Lab.knob(c["speed_" + w], { colour }));
+  put(`w${w}Time`, Lab.knob(c["grain_" + w], { colour }));
+  put(`w${w}Time`, Lab.knob(c["pan_" + w], { colour }));
+  put(`w${w}Buttons`, Lab.button(c["on_" + w]));
+  put(`w${w}Buttons`, Lab.button(c["play_" + w]));
+  put(`w${w}Buttons`, Lab.button(c["rev_" + w]));
+  put(`w${w}Buttons`, Lab.button(c["engine_" + w]));
+  put(`w${w}Level`, Lab.fader(c["level_" + w]));
+  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "level"].map(id => `${id}_${w}`) },
+    { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
+  // The close-up follows the window last touched.
+  for (const id of ["position", "size", "pitch", "speed", "grain", "pan", "level"])
+    for (const which of [`${id}_${w}`, `${id}_${w}_mod`]) c[which].valueChangedEvent.addListener(() => {
+      c.focus.setScaledValue(w - 1);
+      if (which === `position_${w}`) keepEnd(w);
+      // With FINE held, Position zooms right in on the window's start, Size on its end.
+      if (c.fine.isOn() && (which === `position_${w}` || which === `size_${w}`)) {
+        clearTimeout(edgeBack);
+        c.edge.setScaledValue(id === "position" ? 1 : 2);
+      } else if (!c.fine.isOn()) c.edge.setScaledValue(0);
     });
+}
+
+put("bufButtons", Lab.button(c.freeze));
+put("bufButtons", Lab.button(c.clear));
+put("bufButtons", Lab.button(c.play));
+put("holdEndButton", Lab.button(c.hold_end));
+put("modRow", Lab.knob(c.speed, { colour: "var(--cyan)" }));
+put("mixRow", Lab.fader(c.balance));
+put("mixLabel", Lab.resets(c, [{ id: "mix_reset", knobs: ["balance"] }]));
+
+// Hold End (the button, or Ctrl or Alt held): Position moves the start towards an end that stays put, so a loop's end
+// can be found first and its start brought up to it. Each window's end is taken when holding starts.
+const keys = { ctrl: false, alt: false };
+let heldEnds = null;
+const holding = () => c.hold_end.isOn() || keys.ctrl || keys.alt;
+const holdChanged = () => { if (!holding()) heldEnds = null; else if (!heldEnds && last) heldEnds = last.windows.map(w => w.begin + w.size); };
+function keepEnd(w) {
+  if (!holding() || !last) return;
+  if (!heldEnds) holdChanged();
+  const first = last.first, end = heldEnds[w - 1], least = 0.04 / 600;
+  const wanted = first + c["position_" + w].getScaledValue() * (1 - first), begin = Math.min(wanted, end - least);
+  if (wanted > begin + 1e-9) return c["position_" + w].setScaledValue((begin - first) / Math.max(1e-9, 1 - first));   // stops at the end
+  c["size_" + w].setScaledValue(Math.max(0, Math.min(1, (end - begin - least) / Math.max(1e-9, 1 - begin - least))));
+}
+for (const type of ["keydown", "keyup"]) window.addEventListener(type, e => { keys.ctrl = e.ctrlKey; keys.alt = e.altKey; holdChanged(); });
+window.addEventListener("blur", () => { keys.ctrl = keys.alt = false; holdChanged(); });
+c.hold_end.valueChangedEvent.addListener(holdChanged);
+// Ctrl-click on a Mac would open a menu over the knob; with Hold End it is a drag instead.
+document.addEventListener("contextmenu", e => { if (e.ctrlKey) e.preventDefault(); });
+
+// Letting go of FINE goes back to the whole window, a second later.
+c.fine.valueChangedEvent.addListener(() => {
+  clearTimeout(edgeBack);
+  if (!c.fine.isOn()) edgeBack = setTimeout(() => c.edge.setScaledValue(0), 1000);
+});
+
+// Clear lets go of Freeze too: it starts again from nothing.
+c.clear.valueChangedEvent.addListener(() => { if (c.clear.isOn()) c.freeze.setNormalisedValue(0); });
+
+const canvas = document.getElementById("screen"), ctx = canvas.getContext("2d");
+const ink = a => `rgba(235, 220, 180, ${a})`;
+const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+
+
+
+// Where the Rossler has been, for the picture of it.
+const trail = [];
+
+// Where things are on the screen, in its own pixels, for dragging.
+const closeArea = { x: 40, y: 280, w: 2400 - 80 - 360 - 40, h: 230 }, wholeArea = { x: 40, y: 140, w: closeArea.w, h: 70 };
+const BUFFER_LEAST = 0.04 / 600;   // a window's shortest, as a part of the buffer
+
+// Drag a window's start or end in the close-up: the start keeps the end where it is. Shift (or FINE) moves it 12
+// times less. Clicking a window's box in the strip above shows it in the close-up.
+let hover = 0, dragging = null;
+const canvasPoint = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; };
+const edgeAt = p => {
+  if (!last || p.y < closeArea.y - 30 || p.y > closeArea.y + closeArea.h + 4) return 0;
+  const w = last.windows[last.focus], span = Math.max(1e-6, last.zoomTo - last.zoomFrom);
+  const X = part => closeArea.x + (part - last.zoomFrom) / span * closeArea.w;
+  const toStart = Math.abs(p.x - X(w.begin)), toEnd = Math.abs(p.x - X(w.begin + w.size));
+  return Math.min(toStart, toEnd) > 16 ? 0 : toStart <= toEnd ? 1 : 2;
+};
+canvas.addEventListener("pointermove", e => {
+  const p = canvasPoint(e);
+  if (!dragging) {
+    hover = edgeAt(p);
+    canvas.style.cursor = hover ? "ew-resize" : "default";
+    return;
   }
+  const fine = e.shiftKey || c.fine.isOn() ? 12 : 1;
+  const moved = (p.x - dragging.x) / closeArea.w * dragging.span / fine, first = last.first, n = dragging.window;
+  let begin = dragging.begin, end = dragging.end;
+  if (dragging.which === 1) begin = Math.min(Math.max(first, begin + moved), end - BUFFER_LEAST);
+  else end = Math.min(Math.max(begin + BUFFER_LEAST, end + moved), 1);
+  c["position_" + n].setScaledValue(Math.max(0, Math.min(1, (begin - first) / Math.max(1e-9, 1 - first))));
+  c["size_" + n].setScaledValue(Math.max(0, Math.min(1, (end - begin - BUFFER_LEAST) / Math.max(1e-9, 1 - begin - BUFFER_LEAST))));
+});
+canvas.addEventListener("pointerdown", e => {
+  if (!last) return;
+  const p = canvasPoint(e), which = edgeAt(p);
+  if (which) {
+    const w = last.windows[last.focus];
+    dragging = { which, window: last.focus + 1, x: p.x, begin: w.begin, end: w.begin + w.size, span: last.zoomTo - last.zoomFrom };
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
+  if (p.y < wholeArea.y || p.y > wholeArea.y + wholeArea.h) return;
+  const ws = Math.max(1e-6, last.wholeTo - last.wholeFrom), at = last.wholeFrom + (p.x - wholeArea.x) / wholeArea.w * ws;
+  const hit = [2, 1, 0].find(j => at >= last.windows[j].begin && at <= last.windows[j].begin + last.windows[j].size);
+  if (hit !== undefined) c.focus.setScaledValue(hit);
+});
+const letGo = () => { dragging = null; };
+canvas.addEventListener("pointerup", letGo);
+canvas.addEventListener("pointercancel", letGo);
+
+// The screen: what it is doing in words; the whole buffer with each window's box; a close-up of the window last
+// touched, where the hits can be seen; and the Rossler moving the windows.
+function draw(t) {
+  const W = canvas.width, H = canvas.height, left = 40, scope = 360, wide = W - 80 - scope - 40;
+  ctx.fillStyle = "#12120e";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.font = mono(700, 44);
+  ctx.fillStyle = t.on ? "#ff8f5a" : ink(0.85);
+  ctx.fillText(t.headline, left, 60);
+  ctx.font = mono(500, 24);
+  ctx.fillStyle = ink(0.6);
+  ctx.fillText(t.hint, left, 98);
+
+  const close = closeArea;
+  // All that is recorded, oldest on the left, with a box for each window in its colour. Places come as parts of the
+  // whole 10 minutes; the strip shows only the part with sound in it.
+  const whole = wholeArea;
+  const wf = t.wholeFrom, ws = Math.max(1e-6, t.wholeTo - t.wholeFrom);
+  t.windows.forEach((win, k) => Lab.waveBox(ctx, whole, {
+    wave: t.wave, begin: (win.begin - wf) / ws, size: win.size / ws, head: (win.head - wf) / ws, on: t.on && win.heard,
+    colour: colours[k][1], bars: k === 0 }));
+  ctx.font = mono(600, 20);
+  ctx.fillStyle = ink(0.4);
+  ctx.fillText(`RECORDED: ${seconds(t.recorded)} OF ${seconds(BUFFER)}   ${seconds(ws * BUFFER)} AGO`, left, 128);
+  ctx.textAlign = "right";
+  ctx.fillText(t.on ? "WHEN YOU FROZE" : "NOW", left + wide, 128);
+  ctx.textAlign = "left";
+
+  // The close-up: the focused window, a quarter of its length either side, drawn from the sound itself. Where it
+  // sits in the whole buffer is marked under the strip. Its start and end are thin lines with a tab each, to drag;
+  // the other windows are bands along the bottom, so nothing covers an edge.
+  const k = t.focus, zf = t.zoomFrom, span = Math.max(1e-6, t.zoomTo - t.zoomFrom), win = t.windows[k];
+  ctx.fillStyle = `rgba(${colours[k][1]}, 0.5)`;
+  ctx.fillRect(left + (zf - wf) / ws * wide, whole.y + whole.h + 10, Math.max(3, span / ws * wide), 4);
+  const X = part => close.x + (part - zf) / span * close.w;
+  const startX = X(win.begin), endX = X(win.begin + win.size);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(close.x, close.y - 30, close.w, close.h + 40);
+  ctx.clip();
+  ctx.fillStyle = `rgba(${colours[k][1]}, 0.10)`;
+  ctx.fillRect(startX, close.y, endX - startX, close.h);
+  const bar = close.w / t.zoom.length;
+  for (let i = 0; i < t.zoom.length; i++) {
+    const at = close.x + i * bar, inside = at >= startX && at <= endX, tall = Math.max(2, Math.min(1, t.zoom[i] * 1.3) * close.h);
+    ctx.fillStyle = inside ? "rgba(242, 235, 217, 0.9)" : "rgba(242, 235, 217, 0.25)";
+    ctx.fillRect(at, close.y + (close.h - tall) / 2, Math.max(1, bar - 1), tall);
+  }
+  t.windows.forEach((other, j) => {
+    if (j === k) return;
+    ctx.fillStyle = `rgba(${colours[j][1]}, ${other.heard ? 0.7 : 0.35})`;
+    ctx.fillRect(X(other.begin), close.y + close.h - 8 - 10 * (j > k ? j - 1 : j), Math.max(2, other.size / span * close.w), 6);
+  });
+  if (t.on && win.heard) {
+    ctx.fillStyle = "rgba(255, 143, 90, 0.8)";
+    ctx.fillRect(X(win.head) - 1, close.y, 2, close.h);
+  }
+  for (const [x, which] of [[startX, 1], [endX, 2]]) {
+    const lit = hover === which || dragging?.which === which || t.edge === which;
+    ctx.fillStyle = `rgb(${colours[k][1]})`;
+    ctx.globalAlpha = lit ? 1 : 0.8;
+    ctx.fillRect(x - 1, close.y - 4, 2, close.h + 8);
+    ctx.beginPath();   // a tab above the line, pointing into the window
+    ctx.moveTo(x, close.y - 26);
+    ctx.lineTo(x + (which === 1 ? 18 : -18), close.y - 26);
+    ctx.lineTo(x, close.y - 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  ctx.fillStyle = `rgb(${colours[k][1]})`;
+  const looking = ["", "   START (POSITION)", "   END (SIZE)"][t.edge];
+  ctx.fillText(`CLOSE-UP: WINDOW ${k + 1}${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s   SPEED ${t.speeds[k].toFixed(2)}x   ${["CLEAN", "GRAIN"][t.engines[k]]}`, left, 240);
+  // Exactly where the edges are, under them, and the length between.
+  const exact = part => { const v = (1 - part) * BUFFER; return v < 60 ? v.toFixed(3) + " s" : seconds(v); };
+  ctx.font = mono(600, 20);
+  ctx.textAlign = "left";
+  ctx.fillText(`START ${exact(win.begin)} AGO`, Math.min(Math.max(close.x, startX), close.x + close.w - 520), 538);
+  ctx.textAlign = "right";
+  ctx.fillText(`END ${exact(win.begin + win.size)} AGO`, Math.max(Math.min(close.x + close.w, endX), close.x + 520), 562);
+  ctx.textAlign = "left";
+
+  // The modulation: the Rossler, where it is now and where it has been.
+  const cx = W - 40 - scope / 2, cy = 300, r = scope / 2 - 20;
+  ctx.fillStyle = ink(0.4);
+  ctx.fillText("MODULATION", cx - scope / 2, 128);
+  ctx.strokeStyle = ink(0.12);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(cx - scope / 2, cy - scope / 2, scope, scope);
+  trail.forEach(([x, y], i) => {
+    ctx.fillStyle = `rgba(120, 205, 215, ${0.05 + 0.6 * i / trail.length})`;
+    ctx.fillRect(cx + x * r - 2, cy - y * r - 2, 4, 4);
+  });
+  if (trail.length) {
+    const [x, y] = trail[trail.length - 1];
+    ctx.fillStyle = "#78cdd7";
+    ctx.beginPath(); ctx.arc(cx + x * r, cy - y * r, 9, 0, 7); ctx.fill();
+  }
+
+  // Frozen, what the project keeps, bottom right.
+  if (t.on && t.savedMb > 0) {
+    ctx.font = mono(500, 18);
+    ctx.fillStyle = ink(0.35);
+    ctx.textAlign = "right";
+    ctx.fillText(`SAVED WITH PROJECT: ABOUT ${t.savedMb.toFixed(1)} MB`, W - 40, 566);
+  }
+  ctx.textAlign = "left";
+}
+const still = { begin: 0, size: 1, head: 0, heard: false };
+draw({ on: false, headline: "RECORDING", hint: "Play something, then press Freeze.", wave: new Float32Array(800),
+  zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1, wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1, 1, 1], engines: [0, 0, 0], focus: 0, edge: 0,
+  windows: [still, still, still] });
+
+Lab.fit(document.getElementById("panel"), ...(plugin ? [0, 0] : [20, 20]));
+
+// What the plugin sends (live() in ../Capsule.h) made into what draw() takes. Places come as seconds ago, to a tenth
+// of a millisecond, and are turned into parts of the whole buffer here.
+const part = ago => 1 - ago / BUFFER;
+let cleared = 0;
+c.clear.valueChangedEvent.addListener(() => { if (c.clear.isOn()) cleared = 4; });
+function show(live) {
+  const [on, recorded, wholeAgo, , zoomFromAgo, zoomToAgo, focus, edge, x, y, savedMb, stopped] = live.view;
+  const w = live.windows, windows = [0, 1, 2].map(k => ({ begin: part(w[k * 6]), size: w[k * 6 + 1] / BUFFER, head: part(w[k * 6 + 2]), heard: w[k * 6 + 3] > 0.5 }));
+  const heard = windows.filter(win => win.heard).length;
+  let headline, hint;
+  if (cleared > 0) {
+    cleared--;
+    [headline, hint] = ["CLEARED", "The buffer is empty. Play something, then press Freeze."];
+  } else if (on > 0.5 && stopped > 0.5) [headline, hint] = ["FROZEN: STOPPED", "Press Play to start every window again from its start, in step."];
+  else if (on > 0.5) {
+    headline = "FROZEN: " + heard + (heard === 1 ? " WINDOW" : " WINDOWS") + " PLAYING";
+    hint = heard < 3 ? "Bring in Windows 2 and 3 on their Level faders. Speed slows or reverses a window without changing its pitch."
+      : "Turn the small knobs to let the modulation move them. Freeze again to go back to live, Clear to start again.";
+  } else [headline, hint] = ["RECORDING", "Play something, then press Freeze. It keeps up to 10 minutes. Window 1 plays all of it; 2 and 3 are small bits."];
+  last = { on: on > 0.5, headline, hint, wave: live.wave, zoom: live.zoom, zoomFrom: part(zoomFromAgo), zoomTo: part(zoomToAgo),
+    wholeFrom: part(wholeAgo), wholeTo: 1, recorded, first: 1 - recorded / BUFFER, focus: Math.round(focus), edge: Math.round(edge),
+    speeds: [0, 1, 2].map(k => w[k * 6 + 4]), engines: [0, 1, 2].map(k => Math.round(w[k * 6 + 5])), savedMb, windows };
+  trail.push([x, y]);
+  if (trail.length > 150) trail.shift();
+  draw(last);
+}
+
+if (plugin) {
+  for (const [id, control] of Object.entries(c)) plugin.link(id, control);
+  const heard = {};
+  plugin.onLive((live, changed) => {
+    if (changed.includes("out")) out.hit(live.out);
+    if (changed.includes("in")) c.input_level.showPeak(live.in);
+    if (changed.includes("moved")) Lab.showMoved(c, live.moved);
+    for (const name of changed) heard[name] = live[name];
+    if (heard.view && heard.windows && heard.wave && heard.zoom) show(heard);
+  });
+}
 });
 </script>
 </body>

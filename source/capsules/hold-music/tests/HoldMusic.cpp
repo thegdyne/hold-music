@@ -1,6 +1,7 @@
-// Hold Music's own tests: that it passes the input through untouched, that Freeze loops what was just played, that the
-// zones change nothing until asked, that the Resets move the right knobs, and that nothing blows up. How it sounds is
-// judged by ear, against handoff/prototype.html. Run them with ./Tests "[capsule]".
+// Hold Music's own tests: that it passes the input through untouched, that Freeze plays what was just played, that
+// Speed keeps the pitch, the transport and Clear, that a frozen buffer comes back with its project, that the Resets
+// move the right knobs, and that nothing blows up. How it sounds is judged by ear, against handoff/prototype.html.
+// Run them with ./Tests "[capsule]".
 
 #include <Capsule.h>
 #include <algorithm>
@@ -78,13 +79,12 @@ double loudness (const std::vector<float>& sound, std::size_t from = 0)
     return std::sqrt (sum / static_cast<double> (std::max (std::size_t { 1 }, sound.size() - from)));
 }
 
-// How far what came out is from what went in, held back by the latency: the largest difference after the first second.
+// How far what came out is from what went in: the largest difference after the first second.
 double offBy (const std::vector<float>& heard, const std::vector<float>& in)
 {
     auto most = 0.0;
-    const auto late = static_cast<std::size_t> (capsule::Capsule::latencySamples);
     for (std::size_t i = 48000; i < heard.size(); ++i)
-        most = std::max (most, std::abs (static_cast<double> (heard[i]) - static_cast<double> (in[i - late])));
+        most = std::max (most, std::abs (static_cast<double> (heard[i]) - static_cast<double> (in[i])));
     return most;
 }
 
@@ -94,130 +94,153 @@ bool allSane (const std::vector<float>& sound)
         return rumination::isSane (static_cast<double> (sample)) && std::abs (static_cast<double> (sample)) < 1.0;
     });
 }
+
+// How much of a sound is a note at hz, 1 being all of it, measured in tenths of a second and averaged.
+double purity (const std::vector<float>& sound, double hz, std::size_t from)
+{
+    auto amount = 0.0, energy = 0.0;
+    for (auto start = from; start + 4800 <= sound.size(); start += 4800)
+    {
+        auto s = 0.0, c = 0.0, e = 0.0;
+        for (std::size_t i = 0; i < 4800; ++i)
+        {
+            const auto x = static_cast<double> (sound[start + i]), phase = 2.0 * std::numbers::pi * hz * static_cast<double> (start + i) / 48000.0;
+            s += x * std::sin (phase);
+            c += x * std::cos (phase);
+            e += x * x;
+        }
+        amount += 2.0 * (s * s + c * c) / 4800.0;
+        energy += e;
+    }
+    return energy > 0.0 ? amount / energy : 0.0;
 }
 
-TEST_CASE ("Hold Music: as it opens, it is the input, only as late as it reports", "[capsule]")
+double note (double t) { return 0.4 * std::sin (2.0 * std::numbers::pi * 220.0 * t); }
+}
+
+TEST_CASE ("Hold Music: as it opens, it is the input, untouched", "[capsule]")
 {
     Rig rig { settingsWith() };
     const auto heard = rig.play (3.0, tone);
     CHECK (offBy (heard, rig.in) < 1.0e-6);
 }
 
-TEST_CASE ("Hold Music: Zones on with nothing held changes nothing", "[capsule]")
+TEST_CASE ("Hold Music: frozen, Window 1 plays what was just played, and Balance up hears only it", "[capsule]")
 {
-    Rig rig { settingsWith ({ { "zones", 1.0f } }) };
-    const auto heard = rig.play (3.0, tone);
-    CHECK (offBy (heard, rig.in) < 1.0e-3);
+    Rig rig { settingsWith ({ { "balance", 100.0f } }) };
+    rig.play (3.0, note);
+    rig.settings = settingsWith ({ { "balance", 100.0f }, { "freeze", 1.0f } });
+    const auto heard = rig.play (3.0, silence);
+    CHECK (loudness (heard, 24000) > 0.2);
+    CHECK (purity (heard, 220.0, 24000) > 0.95);
+    CHECK (allSane (heard));
 }
 
-TEST_CASE ("Hold Music: Freeze keeps playing what was just played", "[capsule]")
+TEST_CASE ("Hold Music: Speed slows a window without changing its pitch, backwards too", "[capsule]")
 {
-    Rig rig { settingsWith ({ { "trigger", 0.0f } }) };
-    rig.play (2.0, tone);
-    rig.settings.freeze = true;
-    rig.play (0.5, tone);
-    const auto after = rig.play (2.0, silence);
-    CHECK (loudness (after, 4800) > 0.05);
-    CHECK (allSane (after));
-
-    rig.settings.freeze = false;
-    rig.play (0.5, silence);
-    const auto released = rig.play (1.0, silence);
-    CHECK (loudness (released) < 1.0e-4);
-}
-
-TEST_CASE ("Hold Music: Trigger on Clock holds a freeze until the next tick", "[capsule]")
-{
-    // A tick a second, and the loop the first second, which has the tone in it.
-    Rig rig { settingsWith ({ { "tempo", 60.0f }, { "division", 2.0f }, { "position", 0.0f }, { "size", 1.0f } }) };
-    rig.play (2.1, tone);
-    rig.settings.freeze = true;
-    const auto waiting = rig.play (0.5, silence);
-    CHECK (loudness (waiting, static_cast<std::size_t> (capsule::Capsule::latencySamples)) < 1.0e-4);
-    const auto held = rig.play (1.0, silence);
-    CHECK (loudness (held, 24000) > 0.05);
-}
-
-TEST_CASE ("Hold Music: everything pushed at once stays sane", "[capsule]")
-{
-    std::map<std::string, float> pushed { { "trigger", 0.0f }, { "drift_rate", 2.0f }, { "pitch", 12.0f }, { "pulse", 1.0f },
-                                          { "pulse_pattern", 0.0f }, { "division", 0.0f }, { "zones", 1.0f }, { "freeze_low", 1.0f },
-                                          { "freeze_mid", 1.0f }, { "freeze_high", 1.0f }, { "tilt", 12.0f }, { "level_low", 6.0f },
-                                          { "level_mid", 6.0f }, { "level_high", 6.0f }, { "trim", 12.0f }, { "input_level", 12.0f } };
-    auto way = 100.0f;
-    for (const auto& target : capsule::modulated)
+    for (const auto speed : { 0.5f, -0.5f, 0.0f, 2.0f })
     {
-        pushed[target.amount->id] = way;   // every attenuverter fully on, alternately each way
-        way = -way;
+        Rig rig { settingsWith ({ { "balance", 100.0f } }) };
+        rig.play (3.0, note);
+        rig.settings = settingsWith ({ { "balance", 100.0f }, { "freeze", 1.0f }, { "speed_1", speed } });
+        const auto heard = rig.play (3.0, silence);
+        INFO ("speed " << speed);
+        CHECK (purity (heard, 220.0, 24000) > 0.9);
     }
-    const auto s = settingsWith (pushed);
-    Rig rig { s };
-    CHECK (allSane (rig.play (6.0, tone)));
 }
 
-TEST_CASE ("Hold Music: Reset buttons move their knobs once a press", "[capsule]")
+TEST_CASE ("Hold Music: Play stops every window and starts them again; Clear forgets and lets go of Freeze", "[capsule]")
+{
+    Rig rig { settingsWith ({ { "balance", 100.0f } }) };
+    rig.play (3.0, note);
+    rig.settings = settingsWith ({ { "balance", 100.0f }, { "freeze", 1.0f }, { "play", 0.0f } });
+    CHECK (loudness (rig.play (1.0, silence), 24000) < 1.0e-6);
+    rig.settings = settingsWith ({ { "balance", 100.0f }, { "freeze", 1.0f } });
+    CHECK (loudness (rig.play (1.0, silence), 4800) > 0.2);
+
+    rig.settings = settingsWith ({ { "balance", 100.0f }, { "freeze", 1.0f }, { "clear", 1.0f } });
+    rig.play (0.1, silence);
+    std::map<std::string, float> moved;
+    rig.capsule->takeMoves ([&] (const auto& p, float value) { moved[p.id] = value; });
+    CHECK (moved.count ("freeze") == 1);
+    CHECK (moved["freeze"] == 0.0f);
+    rig.settings = settingsWith ({ { "balance", 100.0f } });
+    CHECK (loudness (rig.play (1.0, silence), 24000) < 1.0e-6);
+}
+
+TEST_CASE ("Hold Music: frozen, it is saved with the project and comes back frozen, at another rate, at its pitch", "[capsule]")
+{
+    Rig rig { settingsWith ({ { "balance", 100.0f } }) };
+    rig.play (3.0, note);
+    rig.settings = settingsWith ({ { "balance", 100.0f }, { "freeze", 1.0f } });
+    rig.play (0.2, silence);
+    std::vector<std::uint8_t> data;
+    rig.capsule->saveData (data);
+    REQUIRE (! data.empty());
+
+    // A project opening: its data comes before the host prepares, here at 44.1 kHz.
+    auto again = std::make_unique<capsule::Capsule>();
+    again->loadData (data);
+    const auto settings = settingsWith ({ { "balance", 100.0f }, { "freeze", 1.0f } });
+    again->prepare (44100.0, settings);
+    std::vector<float> heard, left (441), right (441);
+    for (int block = 0; block < 300; ++block)
+    {
+        std::fill (left.begin(), left.end(), 0.0f);
+        std::fill (right.begin(), right.end(), 0.0f);
+        again->process (left.data(), right.data(), 441, settings);
+        heard.insert (heard.end(), left.begin(), left.end());
+    }
+    CHECK (loudness (heard, 22050) > 0.2);
+    CHECK (purity (heard, 220.0 * 48000.0 / 44100.0, 22050) > 0.95);   // 220 Hz at 44.1 kHz, measured as at 48
+
+    // Not frozen, nothing is kept; and a project saved frozen with no audio lets go of Freeze.
+    Rig live { settingsWith() };
+    live.play (1.0, note);
+    std::vector<std::uint8_t> none;
+    live.capsule->saveData (none);
+    CHECK (none.empty());
+    live.capsule->loadData ({});
+    live.settings = settingsWith ({ { "freeze", 1.0f } });
+    live.play (0.01, silence);
+    std::map<std::string, float> moved;
+    live.capsule->takeMoves ([&] (const auto& p, float value) { moved[p.id] = value; });
+    CHECK (moved.count ("freeze") == 1);
+}
+
+TEST_CASE ("Hold Music: each Reset moves its own window's knobs, and Reset Mod its attenuverters to 0", "[capsule]")
 {
     Rig rig { settingsWith() };
-    rig.play (0.1, silence);
-    rig.settings.reset = { true, true, false, false, false, false };
+    rig.settings = settingsWith ({ { "w2_reset", 1.0f }, { "w3_mod_reset", 1.0f } });
     rig.play (0.01, silence);
-    std::vector<std::pair<std::string, float>> moved;
-    rig.capsule->takeMoves ([&] (const params::FloatParameter& knob, float value) { moved.emplace_back (knob.id, value); });
-    REQUIRE (moved.size() == 7);
-    CHECK (moved[0] == std::pair<std::string, float> { "position", capsule::param::position.defaultValue });
-    CHECK (moved[4] == std::pair<std::string, float> { "position_mod", 0.0f });
-
-    moved.clear();
-    rig.play (0.01, silence);
-    rig.capsule->takeMoves ([&] (const params::FloatParameter& knob, float value) { moved.emplace_back (knob.id, value); });
-    CHECK (moved.empty());
+    std::map<std::string, float> moved;
+    rig.capsule->takeMoves ([&] (const auto& p, float value) { moved[p.id] = value; });
+    CHECK (moved.count ("position_2") == 1);
+    CHECK (moved["position_2"] == capsule::param::position2.defaultValue);
+    CHECK (moved.count ("pan_3_mod") == 1);
+    CHECK (moved["pan_3_mod"] == 0.0f);
+    CHECK (moved.count ("position_1") == 0);
 }
 
-TEST_CASE ("Hold Music: an attenuverter moves its control with the Rossler, and none moves at 0", "[capsule]")
+TEST_CASE ("Hold Music: with everything pushed and moving, nothing blows up", "[capsule]")
 {
-    auto s = settingsWith ({ { "drift_rate", 2.0f }, { "tilt_mod", 100.0f } });
-    capsule::Capsule hold;
-    hold.prepare (48000.0, s);
-    std::vector<float> left (64), right (64);
-    auto lowest = 1.0f, highest = 0.0f, still = 0.0f;
-    for (int block = 0; block < 1500; ++block)   // 2 s at 2 turns a second
+    std::map<std::string, float> pushed { { "balance", 100.0f }, { "speed", 2.0f } };
+    for (const auto* knob : capsule::param::floats)
+        if (std::string (knob->id).ends_with ("_mod"))
+            pushed[knob->id] = 100.0f;
+    for (const auto* w : { "1", "2", "3" })
     {
-        hold.process (left.data(), right.data(), 64, s);
-        hold.live ([&] (const char* name, std::span<const float> values) {
-            if (std::string (name) != "moved")
-                return;
-            lowest = std::min (lowest, values[capsule::atTilt]);
-            highest = std::max (highest, values[capsule::atTilt]);
-            still = std::max (still, std::abs (values[capsule::atThreshold] - 0.0f));
-        });
+        pushed[std::string ("level_") + w] = 100.0f;
+        pushed[std::string ("grain_") + w] = 0.01f;
+        pushed[std::string ("pitch_") + w] = 24.0f;
+        pushed[std::string ("engine_") + w] = 1.0f;
     }
-    CHECK (highest - lowest > 0.3f);
-    CHECK (still < 1.0e-6f);   // Threshold's attenuverter is at 0, and Threshold is at the bottom of its travel
-}
-
-TEST_CASE ("Hold Music: Mute silences what comes in", "[capsule]")
-{
-    Rig rig { settingsWith ({ { "input_mute", 1.0f } }) };
-    const auto heard = rig.play (1.0, tone);
-    CHECK (loudness (heard, 4800) < 1.0e-4);
-}
-
-TEST_CASE ("Hold Music: Trigger on Hit waits for a hit, and Sync keeps Size to the beat", "[capsule]")
-{
-    // 90 BPM: a beat is 2/3 s. Size 2.5 s with Sync is 4 beats, 2.667 s.
-    Rig rig { settingsWith ({ { "trigger", 2.0f }, { "size_sync", 1.0f }, { "size", 2.5f }, { "position", 0.0f } }) };
-    rig.play (3.0, silence);
-    rig.settings.freeze = true;
-    const auto waiting = rig.play (1.0, silence);
-    CHECK (loudness (waiting) < 1.0e-6);   // no hit, so still live: and live is silence
-    // A hit: a tone starts.
-    rig.play (0.5, tone);
-    std::vector<float> length;
-    rig.capsule->live ([&] (const char* name, std::span<const float> values) {
-        if (std::string (name) == "view")
-            length.assign (values.begin(), values.end());
-    });
-    REQUIRE (length.size() == 4);
-    CHECK (length[0] > 0.5f);   // frozen
-    CHECK (std::abs (static_cast<double> (length[2]) * 30.0 - 4.0 * 60.0 / 90.0) < 0.01);
+    Rig rig { settingsWith (pushed) };
+    rig.play (2.0, tone);
+    pushed["freeze"] = 1.0f;
+    rig.settings = settingsWith (pushed);
+    CHECK (allSane (rig.play (4.0, tone)));
+    pushed["engine_1"] = pushed["engine_2"] = pushed["engine_3"] = 0.0f;
+    rig.settings = settingsWith (pushed);
+    CHECK (allSane (rig.play (2.0, tone)));
 }

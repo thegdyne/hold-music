@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+Rebuilt from the Hold Music sketch v25 (`source/capsules/hold-music/handoff/prototype.html`): Sloth No More's freeze,
+on its own, with three windows. Library and framework from open-starter `starter-capsule-data`.
+
+- **A 10 minute buffer, always recording, in stereo.** Live, it passes the input through untouched.
+- **Freeze** keeps what was just played. **Clear** empties the buffer and lets go of Freeze.
+- **Three windows** on the frozen buffer, each with Position, Size, Pitch, Speed, Grain, Pan and Level, On, Play and Rev,
+  and an engine: **Clean** (Speed changes the time and keeps the pitch, hits stay sharp and on time) or **Grain**.
+  Window 1 plays the whole buffer; 2 and 3 start small and silent.
+- A window loops exactly its length, with a 10 ms join.
+- **Play** stops every window and starts them again together. **Hold End** moves the start and keeps the end.
+- **FINE** for every knob, and for the edges on the screen: the whole buffer and a close-up of the edge being moved.
+  Edges can be dragged.
+- **The standard modulation, moved by a Rossler:** an attenuverter on every window knob and fader, all at 0. Rate is
+  the Rossler's speed. **Balance** goes from the input to the windows.
+- **Frozen, the buffer is saved with the project** and comes back frozen where it was left, at any sample rate.
+- Reset and Reset Mod for each window, Reset for the mix.
+- No latency. Zones, Clock and Trigger are gone.
+
 ## 0.1.0
 
 First build, from the Hold Music sketch (v9, `source/capsules/hold-music/handoff/prototype.html`), on the library from
