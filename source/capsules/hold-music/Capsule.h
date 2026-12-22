@@ -1,11 +1,10 @@
 #pragma once
 
-#include "../../library/rumination-lab/sound/Buffer.h"
+#include "../../library/rumination-lab/sound/Deck.h"
 #include "../../library/rumination-lab/sound/Glide.h"
 #include "../../library/rumination-lab/sound/Input.h"
 #include "../../library/rumination-lab/sound/Modulation.h"
 #include "../../library/rumination-lab/sound/Rossler.h"
-#include "../../library/rumination-lab/sound/Window.h"
 #include "../../params/Resets.h"
 #include "Parameters.h"
 #include <algorithm>
@@ -21,82 +20,96 @@
 #include <type_traits>
 #include <vector>
 
-// Hold Music: a buffer to put in front of anything. The standard input stage, then one buffer always recording up to
-// 10 minutes (rumination::Buffer, stereo), and three windows into it played in grains (rumination::Window), so each
-// window's Speed is apart from its Pitch. Each window has a level and a pan, then Balance with the input (both at full
-// in the middle) and a ceiling. Every window knob and Level has an attenuverter, moved by one Rossler at Rate
-// (Modulation.h). Frozen, the buffer is saved with the project and comes back frozen (saveData, loadData). The page is
-// ui/index.html, and the sketch it came from handoff/prototype.html (v25).
+// Hold Music: a buffer to put in front of anything. The standard input stage, then the library's slice deck
+// (rumination::Deck): one buffer always recording up to 10 minutes, worked like a tape deck, one window into it played
+// in grains (Speed apart from Pitch) and cut into slices, each with its own settings and Vary, the window's and the
+// slices' sends into a Space, Balance with the input and a ceiling. Free time only (the deck's clock is parked). The
+// window's knobs and Level, the Space's and Balance have an attenuverter, moved by one Rossler at Rate. Frozen, the
+// buffer is saved with the project and comes back frozen (saveData, loadData). The behaviour is the library README's
+// "The slice deck"; the page is ui/index.html, the sketch it came from handoff/prototype.html (v42).
+//
+// The capsule does the transport, the count keys and the Grain presets itself, so they work from a controller with the
+// window closed: Rec, Play and Rev one at a time, Stop stopping them, Rec let go playing, Eject recording again; a count
+// key cutting the window (or, pressed again, not) with every slice plain. Picking slices and setting their knobs is the
+// page's: it writes each slice's settings (lock_<k>_<what>), which the capsule reads.
 namespace capsule
 {
-// The window's opening size, 0.8 of the page's panel (1560 x 1180): the page scales itself to fit.
-inline constexpr int editorWidth = 1248;
-inline constexpr int editorHeight = 944;
+// The window's opening size: half the page's panel (1580 by 1669), which scales itself to fit (Lab.fit).
+inline constexpr int editorWidth = 790;
+inline constexpr int editorHeight = 835;
 
 inline constexpr double bufferSeconds = 600.0;
+inline constexpr int slots = rumination::Deck::slots;
 
-// The Reset buttons: the knobs each one moves, as in the page. Knobs go back to where they start, attenuverters to 0.
-// Switches stay as they are.
+// The Reset buttons: the knobs each one moves, as on the page. Knobs go back to where they start, attenuverters to 0.
 namespace reset
 {
-inline constexpr std::array<const params::FloatParameter*, 7> window1 { &param::position1, &param::size1, &param::pitch1, &param::speed1,
-                                                                        &param::grain1, &param::pan1, &param::level1 };
-inline constexpr std::array<const params::FloatParameter*, 7> window2 { &param::position2, &param::size2, &param::pitch2, &param::speed2,
-                                                                        &param::grain2, &param::pan2, &param::level2 };
-inline constexpr std::array<const params::FloatParameter*, 7> window3 { &param::position3, &param::size3, &param::pitch3, &param::speed3,
-                                                                        &param::grain3, &param::pan3, &param::level3 };
-inline constexpr std::array<const params::FloatParameter*, 7> window1Mod { &param::position1Mod, &param::size1Mod, &param::pitch1Mod,
-                                                                           &param::speed1Mod, &param::grain1Mod, &param::pan1Mod, &param::level1Mod };
-inline constexpr std::array<const params::FloatParameter*, 7> window2Mod { &param::position2Mod, &param::size2Mod, &param::pitch2Mod,
-                                                                           &param::speed2Mod, &param::grain2Mod, &param::pan2Mod, &param::level2Mod };
-inline constexpr std::array<const params::FloatParameter*, 7> window3Mod { &param::position3Mod, &param::size3Mod, &param::pitch3Mod,
-                                                                           &param::speed3Mod, &param::grain3Mod, &param::pan3Mod, &param::level3Mod };
+inline constexpr std::array<const params::FloatParameter*, 8> window { &param::position1, &param::size1, &param::pitch1, &param::speed1,
+                                                                       &param::grain1, &param::pan1, &param::send1, &param::level1 };
+inline constexpr std::array<const params::FloatParameter*, 8> windowMod { &param::position1Mod, &param::size1Mod, &param::pitch1Mod,
+                                                                          &param::speed1Mod, &param::grain1Mod, &param::pan1Mod,
+                                                                          &param::send1Mod, &param::level1Mod };
+inline constexpr std::array<const params::FloatParameter*, 4> space { &param::spaceSize, &param::spaceDecay, &param::spaceTone,
+                                                                      &param::spaceReturn };
+inline constexpr std::array<const params::FloatParameter*, 4> spaceMod { &param::spaceSizeMod, &param::spaceDecayMod,
+                                                                         &param::spaceToneMod, &param::spaceReturnMod };
 inline constexpr std::array<const params::FloatParameter*, 1> mix { &param::balance };
+inline constexpr std::array<const params::FloatParameter*, 1> mixMod { &param::balanceMod };
 }
 inline constexpr std::array resetButtons {
-    params::Reset { &param::w1Reset, reset::window1, false }, params::Reset { &param::w1ModReset, reset::window1Mod, true },
-    params::Reset { &param::w2Reset, reset::window2, false }, params::Reset { &param::w2ModReset, reset::window2Mod, true },
-    params::Reset { &param::w3Reset, reset::window3, false }, params::Reset { &param::w3ModReset, reset::window3Mod, true },
-    params::Reset { &param::mixReset, reset::mix, false }
+    params::Reset { &param::w1Reset, reset::window, false },   params::Reset { &param::w1ModReset, reset::windowMod, true },
+    params::Reset { &param::spaceReset, reset::space, false }, params::Reset { &param::spaceModReset, reset::spaceMod, true },
+    params::Reset { &param::mixReset, reset::mix, false },     params::Reset { &param::mixModReset, reset::mixMod, true }
 };
 inline constexpr params::Resets<resetButtons.size()> resetTable { resetButtons };
 
-// The modulated controls, in the page's phase order (its control list's order): each window's Position, Size, Pitch,
-// Speed, Grain, Pan and Level.
+// The modulated controls, in the page's phase order (its control list's order).
 inline constexpr std::array modulated {
     rumination::Target { &param::position1, &param::position1Mod }, rumination::Target { &param::size1, &param::size1Mod },
-    rumination::Target { &param::pitch1, &param::pitch1Mod }, rumination::Target { &param::speed1, &param::speed1Mod },
-    rumination::Target { &param::grain1, &param::grain1Mod }, rumination::Target { &param::pan1, &param::pan1Mod },
-    rumination::Target { &param::level1, &param::level1Mod },
-    rumination::Target { &param::position2, &param::position2Mod }, rumination::Target { &param::size2, &param::size2Mod },
-    rumination::Target { &param::pitch2, &param::pitch2Mod }, rumination::Target { &param::speed2, &param::speed2Mod },
-    rumination::Target { &param::grain2, &param::grain2Mod }, rumination::Target { &param::pan2, &param::pan2Mod },
-    rumination::Target { &param::level2, &param::level2Mod },
-    rumination::Target { &param::position3, &param::position3Mod }, rumination::Target { &param::size3, &param::size3Mod },
-    rumination::Target { &param::pitch3, &param::pitch3Mod }, rumination::Target { &param::speed3, &param::speed3Mod },
-    rumination::Target { &param::grain3, &param::grain3Mod }, rumination::Target { &param::pan3, &param::pan3Mod },
-    rumination::Target { &param::level3, &param::level3Mod }
+    rumination::Target { &param::pitch1, &param::pitch1Mod },       rumination::Target { &param::speed1, &param::speed1Mod },
+    rumination::Target { &param::grain1, &param::grain1Mod },       rumination::Target { &param::pan1, &param::pan1Mod },
+    rumination::Target { &param::send1, &param::send1Mod },         rumination::Target { &param::level1, &param::level1Mod },
+    rumination::Target { &param::spaceSize, &param::spaceSizeMod }, rumination::Target { &param::spaceDecay, &param::spaceDecayMod },
+    rumination::Target { &param::spaceTone, &param::spaceToneMod }, rumination::Target { &param::spaceReturn, &param::spaceReturnMod },
+    rumination::Target { &param::balance, &param::balanceMod }
 };
-// Where window w's controls are in that list: first + w * perWindow.
-enum Moved : std::size_t { atPosition, atSize, atPitch, atSpeed, atGrain, atPan, atLevel, perWindow };
+enum Moved : std::size_t { atPosition, atSize, atPitch, atSpeed, atGrain, atPan, atSend, atLevel, atSpaceSize, atSpaceDecay, atSpaceTone,
+                           atSpaceReturn, atBalance };
 using Targets = rumination::Targets<modulated.size()>;
-inline constexpr std::size_t windows = 3;
 
-struct WindowSettings
-{
-    bool on = true, play = true, rev = false;
-    int engine = 0;
-};
+// Each slice's own settings, as the page writes them: chance, pitch, level, rev, retrig, nudge, send, then the Vary of
+// pitch, level, retrig, nudge, send and rev.
+inline constexpr std::size_t perSlice = 13;
+inline constexpr std::array<std::array<const params::FloatParameter*, perSlice>, slots> locks { {
+#define HOLD_MUSIC_SLICE(k)                                                                                                     \
+    { &param::lock##k##Chance, &param::lock##k##Pitch, &param::lock##k##Level, &param::lock##k##Rev, &param::lock##k##Retrig,  \
+      &param::lock##k##Nudge, &param::lock##k##Send, &param::lock##k##Vpitch, &param::lock##k##Vlevel, &param::lock##k##Vretrig, \
+      &param::lock##k##Vnudge, &param::lock##k##Vsend, &param::lock##k##Vrev }
+    HOLD_MUSIC_SLICE (0), HOLD_MUSIC_SLICE (1), HOLD_MUSIC_SLICE (2), HOLD_MUSIC_SLICE (3), HOLD_MUSIC_SLICE (4), HOLD_MUSIC_SLICE (5),
+    HOLD_MUSIC_SLICE (6), HOLD_MUSIC_SLICE (7), HOLD_MUSIC_SLICE (8), HOLD_MUSIC_SLICE (9), HOLD_MUSIC_SLICE (10), HOLD_MUSIC_SLICE (11),
+    HOLD_MUSIC_SLICE (12), HOLD_MUSIC_SLICE (13), HOLD_MUSIC_SLICE (14), HOLD_MUSIC_SLICE (15)
+#undef HOLD_MUSIC_SLICE
+} };
+
+inline constexpr std::array<int, 5> sliceCounts { 0, 2, 4, 8, 16 };
+inline constexpr std::array<const params::BoolParameter*, 4> countKeys { &param::count2, &param::count4, &param::count8, &param::count16 };
+inline constexpr std::array<const params::BoolParameter*, 3> grainKeys { &param::grainTight, &param::grainNormal, &param::grainSmooth };
+inline constexpr std::array<float, 3> grainPresets { 0.02f, 0.0427f, 0.15f };
 
 struct Settings
 {
     double inputDb = 0.0;
     bool inputMuted = false;
-    bool freeze = false, clear = false, play = true;
-    std::array<WindowSettings, windows> window {};
+    bool rec = true, stop = false, play = false, rev = false, rtz = false, eject = false;
+    std::array<bool, countKeys.size()> count {};
+    std::array<bool, grainKeys.size()> grain {};
+    int slices = 0;   // index into sliceCounts
+    std::uint32_t off = 0;
+    std::array<rumination::Window::Slice, slots> locks {};
     Targets targets { modulated };   // the modulated controls as set, and their attenuverters
-    double rate = 0.15, balance = 0.5;
-    int focus = 0, edge = 0;
+    double rate = 0.15;
+    int spaceType = 2;                // 0 Room .. 6 Space
+    int edge = 0;
     params::Resets<resetButtons.size()>::Pressed reset {};
 };
 
@@ -106,11 +119,14 @@ public:
     // A frozen buffer sounds on with nothing coming in. An hour, not infinity: release builds use fast maths, where
     // infinity isn't safe to pass on.
     static constexpr double tailSeconds = 3600.0;
-    // Freeze, Play, On, Rev and Engine are kept: a project saved frozen opens frozen and playing, with its audio
-    // (saveData). Clear, Hold End, FINE, the page's close-up choices and the Resets aren't.
-    static constexpr auto notSaved = params::withResets (std::array { param::clear.id, param::holdEnd.id, param::fine.id, param::focus.id,
-                                                                     param::edge.id },
-                                                         resetButtons);
+    // Rec, Play, Rev and every knob are kept: a project saved frozen opens frozen and playing, with its audio
+    // (saveData). The presses (Stop, RTZ, Eject, the count and Grain keys, Mute, All and the slice buttons), Hold End,
+    // FINE, the close-up's Edge and the Resets aren't.
+    static constexpr auto notSaved = params::withResets (
+        std::array { param::stop.id, param::rtz.id, param::eject.id, param::count2.id, param::count4.id, param::count8.id, param::count16.id,
+                     param::mute.id, param::all.id, param::sliceClear.id, param::sliceInvert.id, param::lockReset.id, param::lockResetAll.id,
+                     param::grainTight.id, param::grainNormal.id, param::grainSmooth.id, param::holdEnd.id, param::fine.id, param::edge.id },
+        resetButtons);
     static constexpr const params::BoolParameter* midiFine = &param::fine;
 
     template <typename Get>
@@ -118,20 +134,32 @@ public:
     {
         const auto isOn = [&] (const auto& button) { return get (button) >= 0.5f; };
         const auto index = [&] (const auto& choice) { return std::clamp (static_cast<int> (std::lround (get (choice))), 0, choice.count - 1); };
+        const auto value = [&] (const params::FloatParameter* p) { return static_cast<double> (get (*p)); };
 
         Settings s;
         s.inputDb = static_cast<double> (get (param::inputLevel));
         s.inputMuted = isOn (param::inputMute);
-        s.freeze = isOn (param::freeze);
-        s.clear = isOn (param::clear);
+        s.rec = isOn (param::rec);
+        s.stop = isOn (param::stop);
         s.play = isOn (param::play);
-        s.window[0] = { isOn (param::on1), isOn (param::play1), isOn (param::rev1), index (param::engine1) };
-        s.window[1] = { isOn (param::on2), isOn (param::play2), isOn (param::rev2), index (param::engine2) };
-        s.window[2] = { isOn (param::on3), isOn (param::play3), isOn (param::rev3), index (param::engine3) };
+        s.rev = isOn (param::rev);
+        s.rtz = isOn (param::rtz);
+        s.eject = isOn (param::eject);
+        for (std::size_t i = 0; i < countKeys.size(); ++i)
+            s.count[i] = isOn (*countKeys[i]);
+        for (std::size_t i = 0; i < grainKeys.size(); ++i)
+            s.grain[i] = isOn (*grainKeys[i]);
+        s.slices = index (param::slices1);
+        s.off = static_cast<std::uint32_t> (std::clamp (std::lround (get (param::off1)), 0L, 65535L));
+        for (std::size_t k = 0; k < static_cast<std::size_t> (slots); ++k)
+        {
+            const auto& l = locks[k];
+            s.locks[k] = { value (l[0]), value (l[1]), value (l[2]), value (l[3]) >= 0.5, static_cast<int> (std::lround (value (l[4]))),
+                           value (l[5]), value (l[6]), value (l[7]), value (l[8]), value (l[9]), value (l[10]), value (l[11]), value (l[12]) };
+        }
         s.targets.read (get);
-        s.rate = static_cast<double> (get (param::rate));
-        s.balance = static_cast<double> (get (param::balance)) / 100.0;
-        s.focus = index (param::focus);
+        s.rate = static_cast<double> (get (param::speed));
+        s.spaceType = index (param::spaceType);
         s.edge = index (param::edge);
         s.reset = resetTable.read (get);
         return s;
@@ -141,82 +169,54 @@ public:
     {
         // Prepared again at another rate while frozen: what is frozen is kept, converted (Buffer::restore).
         rumination::Buffer::Saved keep;
-        const auto keeping = prepared && std::abs (newRate - rate) > 0.5 && buffer->saved (keep);
+        const auto keeping = prepared && std::abs (newRate - rate) > 0.5 && deck->tape().saved (keep);
         rate = newRate;
         input.prepare (rate, settings.inputDb, settings.inputMuted);
-        buffer->prepare (rate, bufferSeconds, 2);
+        deck->prepare (rate, rumination::tickSamples, bufferSeconds);
         if (keeping)
-            buffer->restore (keep);
+            deck->tape().restore (keep);
         if (! pending.samples.empty())
         {
-            buffer->restore (pending);
+            deck->tape().restore (pending);
             pending = {};
         }
-        for (std::size_t w = 0; w < windows; ++w)
-            heads[w].prepare (rate, static_cast<std::uint32_t> (w + 1));
         drift = {};
         targets = settings.targets;
         targets.move (rumination::planeOf (drift));
-        glide = rumination::glideOver (0.02, rate);
-        liveGain = std::min (1.0, 2.0 * (1.0 - settings.balance));
-        loopGain = std::min (1.0, 2.0 * settings.balance);
-        gains = {};
-        pans = {};
         resets.start (settings.reset);
-        clearWas = settings.clear;
-        untilControl = 0;
+        was = settings;
         untilPicture = 0;
         prepared = true;
     }
 
-    // In place, stereo. The Resets and Clear are read once a block, so a MIDI tap shorter than the host's buffer can be
-    // missed. A press of a button is always longer.
+    // In place, stereo, a tick (32 samples) at a time: the modulation and the deck's settings each tick, so the host's
+    // buffer size doesn't change the sound.
     void process (float* left, float* right, int samples, const Settings& settings) noexcept
     {
         resets.take (settings.reset);
+        presses (settings);
         input.set (settings.inputDb, settings.inputMuted);
         targets = settings.targets;
-        if (settings.clear && ! clearWas)
-        {
-            buffer->clear();
-            letGoOfFreeze = true;
-        }
-        clearWas = settings.clear;
-        if (dropFreeze)
-        {
-            letGoOfFreeze = true;
-            dropFreeze = false;
-        }
-        buffer->set (settings.freeze);
-        const auto liveTo = std::min (1.0, 2.0 * (1.0 - settings.balance)), loopTo = std::min (1.0, 2.0 * settings.balance);
 
         auto peakLeft = 0.0f, peakRight = 0.0f;
-        for (int i = 0; i < samples; ++i)
+        for (int done = 0; done < samples;)
         {
-            if (--untilControl <= 0)
+            const auto n = std::min (rumination::tickSamples, samples - done);
+            control (settings, n);
+            std::array<float, rumination::tickSamples> inL {}, inR {};
+            for (int i = 0; i < n; ++i)
             {
-                untilControl = rumination::tickSamples;
-                control (settings);
+                const auto heard = input.tick ({ left[done + i], right[done + i] });
+                inL[static_cast<std::size_t> (i)] = heard.left;
+                inR[static_cast<std::size_t> (i)] = heard.right;
             }
-            const auto heard = input.tick ({ left[i], right[i] });
-            buffer->record (heard);
-            liveGain += (liveTo - liveGain) * glide;
-            loopGain += (loopTo - loopGain) * glide;
-            auto sumLeft = 0.0, sumRight = 0.0;
-            for (std::size_t w = 0; w < windows; ++w)
+            deck->process (inL.data(), inR.data(), left + done, right + done, n);
+            for (int i = 0; i < n; ++i)
             {
-                gains[w] += (gainTo[w] - gains[w]) * glide;
-                pans[w] += (panTo[w] - pans[w]) * glide;
-                const auto out = heads[w].tick (*buffer);
-                // Pan: equal power, both sides at full in the middle, never louder than full to one side.
-                const auto angle = (pans[w] + 1.0) * 0.7853981633974483;
-                sumLeft += static_cast<double> (out.left) * gains[w] * std::min (1.0, 1.4142135623730951 * std::cos (angle));
-                sumRight += static_cast<double> (out.right) * gains[w] * std::min (1.0, 1.4142135623730951 * std::sin (angle));
+                peakLeft = std::max (peakLeft, std::abs (left[done + i]));
+                peakRight = std::max (peakRight, std::abs (right[done + i]));
             }
-            left[i] = static_cast<float> (ceiling (static_cast<double> (heard.left) * liveGain + sumLeft * loopGain));
-            right[i] = static_cast<float> (ceiling (static_cast<double> (heard.right) * liveGain + sumRight * loopGain));
-            peakLeft = std::max (peakLeft, std::abs (left[i]));
-            peakRight = std::max (peakRight, std::abs (right[i]));
+            done += n;
         }
         raise (shownPeaks[0], peakLeft);
         raise (shownPeaks[1], peakRight);
@@ -232,20 +232,31 @@ public:
         }
     }
 
-    // The knobs a Reset moves, and Freeze let go of after Clear (or when a project came back frozen with nothing).
+    // The knobs a Reset moves, and the transport, count and Grain keys' moves.
     template <typename Out>
     void takeMoves (Out&& out) noexcept
     {
         resets.moves (out);
-        if (letGoOfFreeze)
+        const auto take = [] (std::atomic<int>& slot) { return slot.exchange (-1, std::memory_order_acq_rel); };
+        if (const auto v = take (setRec); v >= 0)
+            out (param::rec, static_cast<float> (v));
+        if (const auto v = take (setPlay); v >= 0)
+            out (param::play, static_cast<float> (v));
+        if (const auto v = take (setRev); v >= 0)
+            out (param::rev, static_cast<float> (v));
+        if (const auto v = take (setSlices); v >= 0)
         {
-            letGoOfFreeze = false;
-            out (param::freeze, 0.0f);
+            out (param::slices1, static_cast<float> (v));
+            out (param::off1, 0.0f);
+            for (const auto& slice : locks)
+                for (const auto* p : slice)
+                    out (*p, p->defaultValue);
         }
+        if (const auto v = take (setGrain); v >= 0)
+            out (param::grain1, grainPresets[static_cast<std::size_t> (v)]);
     }
 
-    // For the page, from the message thread. Places are seconds ago (from the newest place in the buffer), so they
-    // come to the page to a tenth of a millisecond.
+    // For the page, from the message thread. Places are parts of the whole buffer (0 the oldest), as in the sketch.
     template <typename Out>
     void live (Out&& out)
     {
@@ -260,9 +271,9 @@ public:
             out (name, std::span<const float> { now });
         };
         send ("moved", shownMoved);       // where modulation has taken each modulated control, 0 to 1, in phase order
-        send ("view", shownView);         // frozen, recorded s, whole from and to (s ago), close-up from and to (s ago),
-                                          // focus, edge, Rossler x and y, saved MB, stopped
-        send ("windows", shownWindows);   // per window: begin (s ago), length (s), head (s ago), heard, speed, engine
+        send ("reading", shownReading);   // begin, size, head, heard, frozen, recorded (s), speed as played, ejects
+        send ("picture", shownPicture);   // whole from and to, close-up from and to
+        send ("drift", shownDrift);       // the Rossler's x and y
         send ("wave", shownWave);
         send ("zoom", shownZoom);
     }
@@ -272,7 +283,7 @@ public:
     void saveData (std::vector<std::uint8_t>& out) const
     {
         rumination::Buffer::Saved saved;
-        if (! buffer->saved (saved))
+        if (! deck->tape().saved (saved))
             return;
         const auto frames = static_cast<std::uint64_t> (saved.samples.size() / static_cast<std::size_t> (saved.channels));
         out.resize (headerBytes + saved.samples.size() * sizeof (std::int16_t));
@@ -286,7 +297,7 @@ public:
     }
 
     // A project's frozen audio, back: put in the buffer frozen, now or when the host prepares (the rate may not be
-    // known yet). A project saved frozen with no audio lets go of Freeze rather than looping silence.
+    // known yet). A project saved frozen with no audio records again rather than looping silence.
     void loadData (std::span<const std::uint8_t> in)
     {
         rumination::Buffer::Saved saved;
@@ -307,11 +318,11 @@ public:
         }
         if (saved.samples.empty())
         {
-            dropFreeze = true;
+            setRec.store (1, std::memory_order_release);
             return;
         }
         if (prepared)
-            buffer->restore (saved);
+            deck->tape().restore (saved);
         else
             pending = std::move (saved);
     }
@@ -322,93 +333,119 @@ private:
 
     static constexpr const char* dataTag = "HMB1";
     static constexpr std::size_t headerBytes = 24;
-    static constexpr std::size_t columns = 800, perShown = 6;
+    static constexpr std::size_t columns = 800;
 
-    // Leaves anything under 0.9 alone, and never reaches 1.
-    static double ceiling (double value) noexcept
+    // The presses, once a block, on the way down: the tape-deck transport (Rec, Play and Rev one at a time, Stop stopping
+    // them, Rec let go of playing, Eject recording again), the count keys, the Grain presets. The page only shows them.
+    void presses (const Settings& s) noexcept
     {
-        if (! rumination::isSane (value))
-            return 0.0;
-        const auto size = std::abs (value);
-        return size <= 0.9 ? value : std::copysign (0.9 + 0.099 * std::tanh ((size - 0.9) / 0.099), value);
+        const auto pressed = [] (bool now, bool before) { return now && ! before; };
+        const auto recLetGo = was.rec && ! s.rec;
+        if (pressed (s.stop, was.stop))
+            moveTransport (s, 0, 0, 0);
+        else if (pressed (s.rec, was.rec))
+            moveTransport (s, 1, 0, 0);
+        else if (pressed (s.play, was.play))
+            moveTransport (s, 0, 1, 0);
+        else if (pressed (s.rev, was.rev))
+            moveTransport (s, 0, 0, 1);
+        else if (recLetGo && ! recTurnedOff)
+            moveTransport (s, 0, 1, 0);
+        if (recLetGo)
+            recTurnedOff = false;
+        if (pressed (s.eject, was.eject))
+            moveTransport (s, 1, 0, 0);
+        for (std::size_t i = 0; i < countKeys.size(); ++i)
+            if (pressed (s.count[i], was.count[i]))
+                setSlices.store (s.slices == static_cast<int> (i) + 1 ? 0 : static_cast<int> (i) + 1, std::memory_order_release);
+        for (std::size_t i = 0; i < grainKeys.size(); ++i)
+            if (pressed (s.grain[i], was.grain[i]))
+                setGrain.store (static_cast<int> (i), std::memory_order_release);
+        was = s;
     }
 
-    // Every tickSamples: the modulation, counted from the start so the host's buffer size doesn't change it, and the
-    // windows' settings.
-    void control (const Settings& s) noexcept
+    // Rec turned off here isn't Rec let go of: it doesn't start Play when it arrives.
+    void moveTransport (const Settings& s, int recording, int playing, int reversed) noexcept
     {
-        drift.advance (static_cast<double> (rumination::tickSamples) / rate, s.rate);
+        if (recording == 0 && s.rec)
+            recTurnedOff = true;
+        setRec.store (recording, std::memory_order_release);
+        setPlay.store (playing, std::memory_order_release);
+        setRev.store (reversed, std::memory_order_release);
+    }
+
+    // Every tick: the modulation, counted from the start so the host's buffer size doesn't change it, and the deck's
+    // settings.
+    void control (const Settings& s, int n) noexcept
+    {
+        drift.advance (static_cast<double> (n) / rate, s.rate);
         targets.move (rumination::planeOf (drift));
-        for (std::size_t w = 0; w < windows; ++w)
-        {
-            const auto at = [&] (Moved which) { return targets.value (w * perWindow + which); };
-            const auto& ws = s.window[w];
-            rumination::Window::Settings settings;
-            settings.position = at (atPosition) / 100.0;
-            settings.size = at (atSize) / 100.0;
-            settings.semitones = std::round (at (atPitch));
-            settings.speed = at (atSpeed) * (ws.rev ? -1.0 : 1.0);
-            settings.grain = at (atGrain);
-            settings.playing = s.play && ws.play;
-            settings.engine = ws.engine;
-            heads[w].set (settings, *buffer);
-            gainTo[w] = ws.on ? std::clamp (at (atLevel) / 100.0, 0.0, 1.0) : 0.0;
-            panTo[w] = std::clamp (at (atPan), -1.0, 1.0);
-            const auto heard = ws.on && settings.playing && gainTo[w] > 0.00001;
-            const auto whole = static_cast<double> (bufferSeconds);
-            put (shownWindows[w * perShown + 0], (1.0 - heads[w].shownBegin (*buffer)) * whole);
-            put (shownWindows[w * perShown + 1], heads[w].shownLength (*buffer) * whole);
-            put (shownWindows[w * perShown + 2], (1.0 - heads[w].shownHead (*buffer)) * whole);
-            put (shownWindows[w * perShown + 3], heard ? 1.0 : 0.0);
-            put (shownWindows[w * perShown + 4], settings.speed);
-            put (shownWindows[w * perShown + 5], static_cast<double> (ws.engine));
-        }
+        const auto at = [&] (Moved which) { return targets.value (which); };
+        rumination::Deck::Settings d;
+        d.record = s.rec;
+        d.play = s.play;
+        d.reverse = s.rev;
+        d.rtz = s.rtz;
+        d.eject = s.eject;
+        d.clock.free = true;   // v1: free time only
+        d.position = at (atPosition) / 100.0;
+        d.size = at (atSize) / 100.0;
+        d.pitch = at (atPitch);
+        d.speed = at (atSpeed);
+        d.grain = at (atGrain);
+        d.pan = std::clamp (at (atPan), -1.0, 1.0);
+        d.send = std::clamp (at (atSend) / 100.0, 0.0, 1.0);
+        d.level = std::clamp (at (atLevel) / 100.0, 0.0, 1.0);
+        d.slices = sliceCounts[static_cast<std::size_t> (std::clamp (s.slices, 0, 4))];
+        d.off = s.off;
+        d.locks = s.locks;
+        d.spaceType = s.spaceType + 1;
+        d.spaceSize = at (atSpaceSize);
+        d.spaceDecay = at (atSpaceDecay);
+        d.spaceTone = std::clamp (at (atSpaceTone) / 100.0, 0.0, 1.0);
+        d.spaceReturn = std::clamp (at (atSpaceReturn) / 100.0, 0.0, 1.0);
+        d.balance = std::clamp (at (atBalance) / 100.0, 0.0, 1.0);
+        deck->set (d);
+
+        const auto& r = deck->read();
+        const std::array<double, 8> reading { r.begin, r.size, r.head, r.heard ? 1.0 : 0.0, r.frozen ? 1.0 : 0.0, r.recorded, r.speed,
+                                              static_cast<double> (r.ejects) };
+        for (std::size_t i = 0; i < reading.size(); ++i)
+            put (shownReading[i], reading[i]);
         for (std::size_t k = 0; k < modulated.size(); ++k)
             put (shownMoved[k], targets.normalised (k));
-        put (shownView[0], buffer->isOn() ? 1.0 : 0.0);
-        put (shownView[1], buffer->recordedSeconds());
-        put (shownView[6], static_cast<double> (s.focus));
-        put (shownView[7], static_cast<double> (s.edge));
-        put (shownView[8], drift.outX());
-        put (shownView[9], drift.outY());
-        put (shownView[10], buffer->isOn() ? buffer->recordedSeconds() * rate * 4.0 / 1e6 * 0.55 : 0.0);   // about, compressed
-        put (shownView[11], buffer->isOn() && ! s.play ? 1.0 : 0.0);
+        put (shownDrift[0], drift.outX());
+        put (shownDrift[1], drift.outY());
     }
 
-    // The whole recording, or a close-up of the focused window: a quarter of its length either side, or with FINE held
-    // (Edge) up to a second either side of its start or end.
+    // The whole recording (all that has sound in it), or a close-up of the window: a quarter of its length either side,
+    // or while Position or Size moves (Edge) up to a second either side of the edge it moves. As the sketch.
     void picture (const Settings& s, bool whole) noexcept
     {
-        const auto length = static_cast<double> (buffer->length());
-        const auto recorded = std::max (1.0, buffer->recordedSeconds());
+        const auto& tape = deck->tape();
+        std::array<float, columns> peaks {};
         if (whole)
         {
-            const auto from = std::max (0.0, 1.0 - recorded / bufferSeconds);
-            std::array<float, columns> peaks {};
-            buffer->peaks (peaks, from, 1.0);
+            const auto from = std::max (0.0, 1.0 - std::max (1.0, tape.recordedSeconds()) / bufferSeconds);
+            tape.peaks (peaks, from, 1.0);
             for (std::size_t i = 0; i < columns; ++i)
                 put (shownWave[i], static_cast<double> (peaks[i]));
-            put (shownView[2], (1.0 - from) * bufferSeconds);
-            put (shownView[3], 0.0);
+            put (shownPicture[0], from);
+            put (shownPicture[1], 1.0);
             return;
         }
-        const auto& head = heads[static_cast<std::size_t> (std::clamp (s.focus, 0, 2))];
-        const auto begin = head.shownBegin (*buffer), size = head.shownLength (*buffer);
-        auto from = begin - 0.25 * size, to = begin + 1.25 * size;
-        if (s.edge > 0)
-        {
-            const auto at = s.edge == 1 ? begin : begin + size, reach = std::clamp (0.5 * size, 0.1 * rate / length, rate / length);
-            from = at - reach;
-            to = at + reach;
-        }
+        const auto& r = deck->read();
+        const auto reach = std::min (1.0 / bufferSeconds, std::max (0.1 / bufferSeconds, 0.5 * r.size));
+        const auto at = s.edge == 1 ? r.begin : r.begin + r.size;
+        auto from = s.edge == 0 ? r.begin - 0.25 * r.size : at - reach;
+        auto to = s.edge == 0 ? r.begin + 1.25 * r.size : at + reach;
         from = std::clamp (from, 0.0, 1.0);
         to = std::clamp (to, from, 1.0);
-        std::array<float, columns> peaks {};
-        buffer->peaks (peaks, from, to);
+        tape.peaks (peaks, from, to);
         for (std::size_t i = 0; i < columns; ++i)
             put (shownZoom[i], static_cast<double> (peaks[i]));
-        put (shownView[4], (1.0 - from) * bufferSeconds);
-        put (shownView[5], (1.0 - to) * bufferSeconds);
+        put (shownPicture[2], from);
+        put (shownPicture[3], to);
     }
 
     static void put (std::atomic<float>& shown, double value) noexcept { shown.store (static_cast<float> (value), std::memory_order_relaxed); }
@@ -418,24 +455,24 @@ private:
         while (value > now && ! peak.compare_exchange_weak (now, value, std::memory_order_relaxed)) {}
     }
 
-    double rate = 48000.0, glide = 0.001, liveGain = 1.0, loopGain = 1.0;
+    double rate = 48000.0;
     rumination::Input input;
-    // Large (two copies of 10 minutes), so on the heap.
-    std::unique_ptr<rumination::Buffer> buffer = std::make_unique<rumination::Buffer>();
+    // Large (the buffer is two copies of 10 minutes), so on the heap.
+    std::unique_ptr<rumination::Deck> deck = std::make_unique<rumination::Deck>();
     rumination::Buffer::Saved pending;
-    std::array<rumination::Window, windows> heads {};
-    std::array<double, windows> gainTo {}, gains {}, panTo {}, pans {};
     rumination::Rossler drift;
     Targets targets { modulated };
     params::Resets<resetButtons.size()> resets { resetButtons };
-    bool prepared = false, clearWas = false, wholeNext = true;
-    std::atomic<bool> letGoOfFreeze { false }, dropFreeze { false };
-    int untilControl = 0, untilPicture = 0;
+    Settings was;
+    bool prepared = false, wholeNext = true, recTurnedOff = false;
+    std::atomic<int> setRec { -1 }, setPlay { -1 }, setRev { -1 }, setSlices { -1 }, setGrain { -1 };
+    int untilPicture = 0;
 
     Values<2> shownPeaks {};
     Values<modulated.size()> shownMoved {};
-    Values<12> shownView {};
-    Values<windows * perShown> shownWindows {};
+    Values<8> shownReading {};
+    Values<4> shownPicture { 0.0f, 1.0f, 0.0f, 1.0f };
+    Values<2> shownDrift {};
     Values<columns> shownWave {}, shownZoom {};
 };
 }
