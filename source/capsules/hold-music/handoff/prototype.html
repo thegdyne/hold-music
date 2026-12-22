@@ -138,12 +138,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@45f212473a6789b1b90b03c5e279d6b8b68e58ff/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@45f212473a6789b1b90b03c5e279d6b8b68e58ff/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@45f212473a6789b1b90b03c5e279d6b8b68e58ff/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@45f212473a6789b1b90b03c5e279d6b8b68e58ff/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@45f212473a6789b1b90b03c5e279d6b8b68e58ff/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@45f212473a6789b1b90b03c5e279d6b8b68e58ff/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@dcb1539edc29cec716ea6cd791f2c83464f312a6/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@dcb1539edc29cec716ea6cd791f2c83464f312a6/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@dcb1539edc29cec716ea6cd791f2c83464f312a6/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@dcb1539edc29cec716ea6cd791f2c83464f312a6/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@dcb1539edc29cec716ea6cd791f2c83464f312a6/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@dcb1539edc29cec716ea6cd791f2c83464f312a6/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -152,7 +152,7 @@
   <div class="panel-header">
     <div id="input"></div>
     <div class="nameplate">Hold Music</div>
-    <div style="gap:28px;"><div class="subbrand">Rumination Lab</div><div id="fineButton"></div><div id="output"></div></div>
+    <div style="gap:28px;"><div class="subbrand">Rumination Lab</div><div id="holdEndButton"></div><div id="fineButton"></div><div id="output"></div></div>
   </div>
 
   <div class="display" style="height: 300px;"><canvas id="screen" width="2400" height="576"></canvas></div>
@@ -209,6 +209,9 @@ const speed = { name: "Speed", min: -2, max: 2, def: 1, unit: "x",
   help: "How fast this window plays through, without changing its pitch. 1 as recorded, 0 holds one spot, below 0 backwards" };
 const grain = { name: "Grain", min: 0.01, max: 0.5, def: 0.1, unit: "s", skew: 0.5,
   help: "How long each grain is. Short is buzzy and robotic, long smears and echoes. At Speed 1 and Pitch 0 you hear neither" };
+const play = { name: "Play", kind: "toggle", def: 1,
+  help: "This window's transport. Stopped, it fades out and holds still. Played, it starts again from its start" };
+const rev = { name: "Rev", kind: "toggle", def: 0, help: "Plays this window backwards, at the pitch it was recorded" };
 const on = { name: "On", kind: "toggle", def: 1, help: "Turns this window on and off" };
 const level = { name: "Level", min: 0, max: 1, unit: "%", help: "How loud this window is" };
 
@@ -223,6 +226,8 @@ const c = Lab.controls(Lab.withMods([
   { id: "speed_1",     ...speed,               cc: 44 },
   { id: "grain_1",     ...grain,               cc: 47 },
   { id: "on_1",        ...on,                  cc: 83 },
+  { id: "play_1",      ...play,                cc: 111 },
+  { id: "rev_1",       ...rev,                 cc: 94 },
   { id: "level_1",     ...level,    def: 1,    cc: 51 },
 
   // Windows 2 and 3: small bits, brought in on their Level faders
@@ -232,6 +237,8 @@ const c = Lab.controls(Lab.withMods([
   { id: "speed_2",     ...speed,               cc: 45 },
   { id: "grain_2",     ...grain,               cc: 48 },
   { id: "on_2",        ...on,                  cc: 84 },
+  { id: "play_2",      ...play,                cc: 114 },
+  { id: "rev_2",       ...rev,                 cc: 95 },
   { id: "level_2",     ...level,    def: 0,    cc: 52 },
   { id: "position_3",  ...position, def: 0.75, cc: 27 },
   { id: "size_3",      ...size,     def: 0.04, cc: 28 },
@@ -239,11 +246,17 @@ const c = Lab.controls(Lab.withMods([
   { id: "speed_3",     ...speed,               cc: 46 },
   { id: "grain_3",     ...grain },
   { id: "on_3",        ...on,                  cc: 85 },
+  { id: "play_3",      ...play,                cc: 117 },
+  { id: "rev_3",       ...rev,                 cc: 96 },
   { id: "level_3",     ...level,    def: 0,    cc: 53 },
 
   // Buffer
   { id: "freeze",      name: "Freeze",    kind: "toggle", def: 0, cc: 81, help: "Holds what is in the buffer, and the windows play it. Press again to go back to live" },
   { id: "clear",       name: "Clear",     kind: "trigger", cc: 82, help: "Empties the buffer and lets go of Freeze. Start again from nothing" },
+  { id: "play",        name: "Play",      kind: "toggle", def: 1, cc: 86,
+    help: "Starts and stops every window together. Played again, they all start from their starts, in step" },
+  { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
+    help: "On (or Ctrl or Alt held), moving Position moves the start and the end stays where it is" },
 
   // Modulation
   { id: "speed",       name: "Rate",      min: 0.01, max: 2,   def: 0.15, unit: "",   cc: 43, skew: 0.4,
@@ -300,6 +313,8 @@ for (const w of [1, 2, 3]) {
   put(`w${w}Time`, Lab.knob(c["speed_" + w], { colour }));
   put(`w${w}Time`, Lab.knob(c["grain_" + w], { colour }));
   put(`w${w}Buttons`, Lab.button(c["on_" + w]));
+  put(`w${w}Buttons`, Lab.button(c["play_" + w]));
+  put(`w${w}Buttons`, Lab.button(c["rev_" + w]));
   put(`w${w}Level`, Lab.fader(c["level_" + w]));
   put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "level"].map(id => `${id}_${w}`) },
     { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
@@ -307,6 +322,7 @@ for (const w of [1, 2, 3]) {
   for (const id of ["position", "size", "pitch", "speed", "grain", "level"])
     for (const which of [`${id}_${w}`, `${id}_${w}_mod`]) c[which].valueChangedEvent.addListener(() => {
       c.focus.setScaledValue(w);
+      if (which === `position_${w}`) keepEnd(w);
       // With FINE held, Position zooms right in on the window's start, Size on its end.
       if (c.fine.isOn() && (which === `position_${w}` || which === `size_${w}`)) {
         clearTimeout(edgeBack);
@@ -317,9 +333,31 @@ for (const w of [1, 2, 3]) {
 
 put("bufButtons", Lab.button(c.freeze));
 put("bufButtons", Lab.button(c.clear));
+put("bufButtons", Lab.button(c.play));
+put("holdEndButton", Lab.button(c.hold_end));
 put("modRow", Lab.knob(c.speed, { colour: "var(--cyan)" }));
 put("mixRow", Lab.fader(c.balance));
 put("mixLabel", Lab.resets(c, [{ id: "mix_reset", knobs: ["balance"] }]));
+
+// Hold End (the button, or Ctrl or Alt held): Position moves the start towards an end that stays put, so a loop's end
+// can be found first and its start brought up to it. Each window's end is taken when holding starts.
+const keys = { ctrl: false, alt: false };
+let heldEnds = null;
+const holding = () => c.hold_end.isOn() || keys.ctrl || keys.alt;
+const holdChanged = () => { if (!holding()) heldEnds = null; else if (!heldEnds && last) heldEnds = last.windows.map(w => w.begin + w.size); };
+function keepEnd(w) {
+  if (!holding() || !last) return;
+  if (!heldEnds) holdChanged();
+  const first = last.first, end = heldEnds[w - 1], least = 0.04 / 600;
+  const wanted = first + c["position_" + w].getScaledValue() * (1 - first), begin = Math.min(wanted, end - least);
+  if (wanted > begin + 1e-9) return c["position_" + w].setScaledValue((begin - first) / Math.max(1e-9, 1 - first));   // stops at the end
+  c["size_" + w].setScaledValue(Math.max(0, Math.min(1, (end - begin - least) / Math.max(1e-9, 1 - begin - least))));
+}
+for (const type of ["keydown", "keyup"]) window.addEventListener(type, e => { keys.ctrl = e.ctrlKey; keys.alt = e.altKey; holdChanged(); });
+window.addEventListener("blur", () => { keys.ctrl = keys.alt = false; holdChanged(); });
+c.hold_end.valueChangedEvent.addListener(holdChanged);
+// Ctrl-click on a Mac would open a menu over the knob; with Hold End it is a drag instead.
+document.addEventListener("contextmenu", e => { if (e.ctrlKey) e.preventDefault(); });
 
 // Letting go of FINE goes back to the whole window, a second later.
 c.fine.valueChangedEvent.addListener(() => {
@@ -335,7 +373,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v22";
+const SKETCH = "v23";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -544,12 +582,14 @@ function process(s, c, input, output, n) {
   s.buffer.run(input, { on: c.freeze >= 0.5, clear });
   const runs = s.windows.map((w, k) => {
     const i = k + 1;
+    // Its transport: the whole pedal's Play and its own. Rev turns its Speed round.
+    const running = c.play >= 0.5 && c["play_" + i] >= 0.5;
     const f = w.window.run({ position: v["position_" + i], size: v["size_" + i], semitones: Math.round(v["pitch_" + i]),
-      speed: v["speed_" + i], grain: v["grain_" + i] });
+      speed: v["speed_" + i] * (c["rev_" + i] >= 0.5 ? -1 : 1), grain: v["grain_" + i], playing: running });
     const playing = c["on_" + i] >= 0.5;
     w.to = playing ? v["level_" + i] : 0;
     [w.begin, w.size, w.head] = [f.begin, f.size, f.head];
-    w.heard = playing && v["level_" + i] > 0.001;
+    w.heard = playing && running && v["level_" + i] > 0.001;
     return f;
   });
 
@@ -586,6 +626,9 @@ function process(s, c, input, output, n) {
     s.cleared--;
     tel.headline = "CLEARED";
     tel.hint = "The buffer is empty. Play something, then press Freeze.";
+  } else if (tel.on && c.play < 0.5) {
+    tel.headline = "FROZEN: STOPPED";
+    tel.hint = "Press Play to start every window again from its start, in step.";
   } else if (tel.on) {
     const heard = s.windows.filter(w => w.heard).length;
     tel.headline = "FROZEN: " + heard + (heard === 1 ? " WINDOW" : " WINDOWS") + " PLAYING";
@@ -601,7 +644,7 @@ function process(s, c, input, output, n) {
   tel.focus = focus;
   tel.edge = edge;
   tel.first = 1 - p.recorded / 600;
-  tel.speeds = [1, 2, 3].map(i => v["speed_" + i]);
+  tel.speeds = [1, 2, 3].map(i => v["speed_" + i] * (c["rev_" + i] >= 0.5 ? -1 : 1));
   tel.windows = s.windows.map(w => ({ begin: w.begin, size: w.size, head: w.head, heard: w.heard }));
   [tel.x, tel.y] = [m.x, m.y];
   s.lab.show("tel", tel);
@@ -610,7 +653,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v22 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v23 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, with three windows played in grains: one buffer, always recording up to
     10 minutes, to put in front of anything. Window 1 is the bed (all of it); Windows 2 and 3 are small bits of it,
@@ -626,6 +669,9 @@ function process(s, c, input, output, n) {
 
   How it is played, and the controls that matter most:
     - Freeze holds the buffer and the windows play it; again, back to live. Clear forgets it and lets go of Freeze.
+    - Transport: Play (the whole pedal) and each window's Play. Stopped, a window fades out and holds; played, it
+      starts from its start, so the pedal's Play starts them all in step. Each window's Rev plays it backwards.
+    - Hold End (button, or Ctrl or Alt held): Position moves the start and the end stays where it is.
     - Each window: Position (its start, oldest recorded on the left), Size (the part of what lies from Position to the
       newest sound), Pitch, Speed (-2 to 2), Grain (10 to 500 ms), On, Level. It opens with Window 1 on all of it at full,
       Windows 2 and 3 small and at 0, every Speed at 1, and every attenuverter at 0.
