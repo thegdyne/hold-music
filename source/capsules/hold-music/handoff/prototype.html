@@ -332,17 +332,17 @@ for (const w of [1]) {
 
 // The transport. Stop, Play and Rev are one at a time, and Stop is lit while neither plays. Eject starts recording again.
 const stopped = () => !c.play.isOn() && !c.rev.isOn();
-const stopKey = Lab.key(c.stop, { symbol: "stop", lit: stopped, width: 104 });
+const stopKey = Lab.key(c.stop, { symbol: "stop", lit: stopped, width: 128 });
 c.stop.valueChangedEvent.addListener(() => { if (c.stop.isOn()) { c.play.setNormalisedValue(0); c.rev.setNormalisedValue(0); } });
 c.play.valueChangedEvent.addListener(() => { if (c.play.isOn()) c.rev.setNormalisedValue(0); stopKey.show(); });
 c.rev.valueChangedEvent.addListener(() => { if (c.rev.isOn()) c.play.setNormalisedValue(0); stopKey.show(); });
 c.eject.valueChangedEvent.addListener(() => { if (c.eject.isOn()) c.rec.setNormalisedValue(1); });
-put("transport", Lab.key(c.rec, { symbol: "rec", width: 104 }));
+put("transport", Lab.key(c.rec, { symbol: "rec", width: 128 }));
 put("transport", stopKey);
-put("transport", Lab.key(c.play, { symbol: "play", width: 104 }));
-put("transport", Lab.key(c.rev, { symbol: "rev", width: 104 }));
-put("transport", Lab.key(c.rtz, { symbol: "rtz", width: 104 }));
-put("transport", Lab.key(c.eject, { symbol: "eject", width: 104 }));
+put("transport", Lab.key(c.play, { symbol: "play", width: 128 }));
+put("transport", Lab.key(c.rev, { symbol: "rev", width: 128 }));
+put("transport", Lab.key(c.rtz, { symbol: "rtz", width: 128 }));
+put("transport", Lab.key(c.eject, { symbol: "eject", width: 128 }));
 put("slicesLabel", Lab.resets(c, [{ id: "slices_reset", knobs: ["slices_1", "off_1"] }]));
 put("grainsLabel", Lab.button(c.grains_1));
 put("holdEndButton", Lab.button(c.hold_end));
