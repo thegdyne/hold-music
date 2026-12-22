@@ -314,12 +314,12 @@ const c = Lab.controls(Lab.withMods([
     help: "Hold End: off, turning Position slides the whole window along the buffer, keeping its length. On, turning Position trims only the window's start and its end stays put. Holding Ctrl or Alt while you turn Position does the same" },
 
   // Grains: on or off, then how they sound
-  { id: "space_type",   name: "Type",   labels: ["Room", "Chamber", "Hall", "Plate", "Spring", "Shimmer", "Space"], def: 3, cc: 97,
+  { id: "space_type",   name: "Type",   labels: ["Room", "Chamber", "Hall", "Plate", "Spring", "Shimmer", "Space"], def: 2, cc: 97,
     help: "Which space the FX Sends go to" },
-  { id: "space_size",   name: "Size",   min: 0.5, max: 2, def: 1, unit: "x", cc: 55, help: "How big the space is, against its type's own" },
-  { id: "space_decay",  name: "Decay",  min: 0.5, max: 2, def: 1, unit: "x", cc: 56, help: "How long it rings, against its type's own" },
+  { id: "space_size",   name: "Size",   min: 0.5, max: 2, def: 1.15, unit: "x", cc: 55, help: "How big the space is, against its type's own" },
+  { id: "space_decay",  name: "Decay",  min: 0.5, max: 2, def: 1.6, unit: "x", cc: 56, help: "How long it rings, against its type's own" },
   { id: "space_tone",   name: "Tone",   min: 0, max: 1, def: 0.5, unit: "%", cc: 57, help: "Dark to bright. In the middle, the type's own" },
-  { id: "space_return", name: "Return", min: 0, max: 1, def: 0.7, unit: "%", cc: 58, help: "How loud the space comes back. The window's and each slice's FX Send say how much goes in" },
+  { id: "space_return", name: "Return", min: 0, max: 1, def: 1, unit: "%", cc: 58, help: "How loud the space comes back. The window's and each slice's FX Send say how much goes in" },
   { id: "space_reset",  name: "Reset",  kind: "trigger", help: "Puts Size, Decay, Tone and Return back" },
   { id: "space_mod_reset", name: "Reset Mod", kind: "trigger", help: "Turns the Space's small modulation knobs to 0" },
   { id: "grain_tight",  name: "Tight",  kind: "trigger", cc: 31, help: "Grain 20 ms: drums and anything sharp" },
@@ -520,7 +520,7 @@ const countKeys = [2, 4, 8, 16].map((n, i) => {
 c.slices_1.valueChangedEvent.addListener(() => {
   c.off_1.setScaledValue(0);
   chosen = 0;
-  c.selected.setScaledValue(sliceCount() > 0 ? 0 : -1);
+  c.selected.setScaledValue(sliceCount() > 0 ? -2 : -1);
   locks.forEach((s, k) => { Object.assign(s, plain()); sendLock(k); });
   countKeys.forEach(key => key.show());
   showSlices();
@@ -730,7 +730,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v38.7";
+const SKETCH = "v38.8";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
