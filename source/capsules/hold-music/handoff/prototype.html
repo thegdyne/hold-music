@@ -657,6 +657,10 @@ const tempoKnob = put("transport", Lab.knob(c.tempo, { colour: "var(--cyan)" }))
 tempoKnob.el.style.cssText += "align-self: center; margin: 0 36px;";
 put("transport", Lab.key(c.sync, { symbol: "sync", width: 128 }));
 c.tempo.text = () => Math.round(c.tempo.getScaledValue()) + " bpm";
+// Tempo only counts with Sync on: greyed while it is off, still turnable, so it can be set first.
+const tempoLive = () => { tempoKnob.el.style.opacity = c.sync.isOn() ? "" : "0.35"; };
+c.sync.valueChangedEvent.addListener(tempoLive);
+tempoLive();
 
 // The keyboard, as the panel's hardware: arrows pick slices; Shift (fine) or Alt (coarse) with them nudges the selected
 // slice; M mutes it; 0 puts its Nudge back; Space plays or stops; R records.
@@ -730,7 +734,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v38.9";
+const SKETCH = "v38.10";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
