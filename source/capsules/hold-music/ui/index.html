@@ -88,7 +88,7 @@
   <div class="panel-header">
     <div id="input"></div>
     <div class="nameplate">Hold Music</div>
-    <div style="gap:12px;"><div id="holdEndButton"></div><div id="fineButton"></div><div id="ccButton"></div><div id="output"></div></div>
+    <div style="gap:12px;"><div id="holdEndButton"></div><div id="zoomButton"></div><div id="fineButton"></div><div id="ccButton"></div><div id="output"></div></div>
   </div>
 
   <div class="display" style="height: 500px;"><canvas id="screen" width="2400" height="960"></canvas></div>
@@ -173,6 +173,8 @@ const c = Lab.controls(Lab.withMods([
   // The slice deck: transport, slices, each slice's own settings, the clock (the library, deck.js)
   ...Lab.deck.controls(),
 
+  { id: "zoom",        name: "Zoom",      kind: "toggle", def: 0, cc: 98,
+    help: "Zoom: lit, the close-up goes right in on the window's start while you move Position, and on its end while you move Size, for a last close tweak. Off, it shows the whole window with its slices, so you can line them up against the hits. FINE (or Shift) makes the moves finer either way" },
   { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
     help: "Hold End: off, turning Position slides the whole window along the buffer, keeping its length. On, turning Position trims only the window's start and its end stays put. Holding Alt (Option) while you turn Position does the same" },
 
@@ -216,7 +218,7 @@ Lab.look({ knob: "knob_deck", knob_small: "knob_deck_small", fader_cap: "fader_c
 const colours = [["var(--amber)", "244, 184, 72"], ["var(--cyan)", "120, 205, 215"], ["var(--coral)", "232, 118, 92"]];
 
 // What the screen last showed: Size says how long its window is in seconds.
-let last = null, edgeBack = 0;
+let last = null;
 const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v < 60 ? v.toFixed(v < 10 ? 2 : 1) + " s"
   : Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
 const BUFFER = 600;   // seconds: Lab's buffer, as long as it goes
@@ -278,15 +280,12 @@ for (const w of [1]) {
   put(`w${w}Level`, Lab.fader(c["level_" + w]));
   put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "send", "level"].map(id => `${id}_${w}`) },
     { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "send", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
-  // FINE held: Position zooms the close-up in on the window's start, Size on its end.
-  for (const id of ["position", "size", "pitch", "speed", "grain", "pan", "send", "level"])
-    for (const which of [`${id}_${w}`, `${id}_${w}_mod`]) c[which].valueChangedEvent.addListener(() => {
-      if (which === `position_${w}`) keepEnd(w);
-      // With FINE held, Position zooms right in on the window's start, Size on its end.
-      if (c.fine.isOn() && (which === `position_${w}` || which === `size_${w}`)) {
-        clearTimeout(edgeBack);
-        c.edge.setScaledValue(id === "position" ? 1 : 2);
-      } else if (!c.fine.isOn()) c.edge.setScaledValue(0);
+  // ZOOM lit: the close-up goes right in on the edge last moved, Position the window's start, Size its end. Off, it
+  // shows the whole window with its slices, FINE or not.
+  for (const id of ["position", "size"])
+    c[`${id}_${w}`].valueChangedEvent.addListener(() => {
+      if (id === "position") keepEnd(w);
+      if (c.zoom.isOn()) c.edge.setScaledValue(id === "position" ? 1 : 2);
     });
 }
 
@@ -297,6 +296,7 @@ const { locks, count: sliceCount, offBits, selected, pick, addOrTake } = deckSli
 const isChosen = k => selected() >= 0 && deckSlices.editing().includes(k);
 const sliceControls = deckSlices.sliceControls;
 put("holdEndButton", Lab.button(c.hold_end));
+put("zoomButton", Lab.button(c.zoom));
 put("spaceType", Lab.choice(c.space_type));
 for (const id of ["space_size", "space_decay", "space_tone"]) put("spaceRow", Lab.knob(c[id], { colour: "var(--cyan)" }));
 put("spaceReturn", Lab.fader(c.space_return));
@@ -338,10 +338,10 @@ c.hold_end.valueChangedEvent.addListener(holdChanged);
 // Ctrl-click on a Mac would open a menu over the knob; with Hold End it is a drag instead.
 document.addEventListener("contextmenu", e => { if (e.ctrlKey) e.preventDefault(); });
 
-// Letting go of FINE goes back to the whole window, a second later.
-c.fine.valueChangedEvent.addListener(() => {
-  clearTimeout(edgeBack);
-  if (!c.fine.isOn()) edgeBack = setTimeout(() => c.edge.setScaledValue(0), 1000);
+// ZOOM on starts on the window's start; off goes back to the whole window.
+c.zoom.valueChangedEvent.addListener(() => {
+  if (!c.zoom.isOn()) c.edge.setScaledValue(0);
+  else if (Math.round(c.edge.getScaledValue()) === 0) c.edge.setScaledValue(1);
 });
 
 

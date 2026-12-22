@@ -132,7 +132,7 @@ public:
     static constexpr auto notSaved = params::withResets (
         std::array { param::stop.id, param::rtz.id, param::eject.id, param::count2.id, param::count4.id, param::count8.id, param::count16.id,
                      param::mute.id, param::all.id, param::sliceClear.id, param::sliceInvert.id, param::lockReset.id, param::lockResetAll.id,
-                     param::grainTight.id, param::grainNormal.id, param::grainSmooth.id, param::holdEnd.id, param::fine.id, param::edge.id },
+                     param::grainTight.id, param::grainNormal.id, param::grainSmooth.id, param::holdEnd.id, param::fine.id, param::zoom.id, param::edge.id },
         resetButtons);
     static constexpr const params::BoolParameter* midiFine = &param::fine;
 
