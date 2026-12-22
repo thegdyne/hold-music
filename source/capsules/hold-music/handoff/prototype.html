@@ -138,17 +138,17 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@05bb6e34a8c33a13e872e0abac665874501b4b05/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@05bb6e34a8c33a13e872e0abac665874501b4b05/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@05bb6e34a8c33a13e872e0abac665874501b4b05/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@05bb6e34a8c33a13e872e0abac665874501b4b05/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@05bb6e34a8c33a13e872e0abac665874501b4b05/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@05bb6e34a8c33a13e872e0abac665874501b4b05/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@2d8b817c227198b9da034fda81c7c0ffac86fb27/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@2d8b817c227198b9da034fda81c7c0ffac86fb27/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@2d8b817c227198b9da034fda81c7c0ffac86fb27/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@2d8b817c227198b9da034fda81c7c0ffac86fb27/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@2d8b817c227198b9da034fda81c7c0ffac86fb27/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@2d8b817c227198b9da034fda81c7c0ffac86fb27/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
 <!-- ===== PANEL ===== -->
-<div class="panel" id="panel" style="width: 1560px;">
+<div class="panel" id="panel" style="width: 1320px;">
   <div class="panel-header">
     <div id="input"></div>
     <div class="nameplate">Hold Music</div>
@@ -158,35 +158,32 @@
   <div class="display" style="height: 300px;"><canvas id="screen" width="2400" height="576"></canvas></div>
 
   <div class="panel-row">
-    <div class="well" style="flex: 1;">
-      <div class="section-label" id="w1Label"><span>Window 1</span></div>
-      <div style="display: flex; align-items: center;">
-        <div style="flex: 1;"><div class="controls" id="w1Row"></div><div class="controls" id="w1Time"></div><div class="controls" id="w1Buttons"></div></div>
-        <div class="controls faders" id="w1Level" style="height: 300px;"></div>
-      </div>
-    </div>
-    <div class="well" style="flex: 1;">
-      <div class="section-label" id="w2Label"><span>Window 2</span></div>
-      <div style="display: flex; align-items: center;">
-        <div style="flex: 1;"><div class="controls" id="w2Row"></div><div class="controls" id="w2Time"></div><div class="controls" id="w2Buttons"></div></div>
-        <div class="controls faders" id="w2Level" style="height: 300px;"></div>
-      </div>
-    </div>
-    <div class="well" style="flex: 1;">
-      <div class="section-label" id="w3Label"><span>Window 3</span></div>
-      <div style="display: flex; align-items: center;">
-        <div style="flex: 1;"><div class="controls" id="w3Row"></div><div class="controls" id="w3Time"></div><div class="controls" id="w3Buttons"></div></div>
-        <div class="controls faders" id="w3Level" style="height: 300px;"></div>
-      </div>
+    <div class="plate" style="flex: 1;">
+      <div class="section-label"><span>Transport</span></div>
+      <div class="transport" id="transport" style="padding: 6px 0 2px;"></div>
     </div>
   </div>
 
   <div class="panel-row">
-    <div class="plate" style="flex: 1;">
-      <div class="section-label"><span>Buffer</span></div>
-      <div class="controls big" id="bufButtons"></div>
+    <div class="well" style="flex: 1;">
+      <div class="section-label" id="w1Label"><span>Window</span></div>
+      <div style="display: flex; align-items: center;">
+        <div style="flex: 1;"><div class="controls" id="w1Row"></div></div>
+        <div class="controls faders" id="w1Level" style="height: 220px;"></div>
+      </div>
     </div>
-    <div class="plate" style="flex: 1;">
+    <div class="plate" style="flex: 0 0 200px;">
+      <div class="section-label" id="slicesLabel"><span>Slices</span></div>
+      <div class="controls" id="slicesRow" style="flex: 1;"></div>
+    </div>
+  </div>
+
+  <div class="panel-row">
+    <div class="plate" style="flex: 1.4;">
+      <div class="section-label" id="grainsLabel"><span>Grains</span></div>
+      <div class="controls faders" id="grainsRow" style="height: 200px;"></div>
+    </div>
+    <div class="plate" style="flex: 0.6;">
       <div class="section-label"><span>Modulation</span></div>
       <div class="controls" id="modRow"></div>
     </div>
@@ -199,74 +196,67 @@
 
 <!-- ===== CONTROLS ===== -->
 <script>
-// One buffer, always recording up to 10 minutes, and three windows into it, played in grains so Speed and Pitch are
-// apart. Every window knob and Level has an attenuverter (withMods), all moved by one Rossler at Rate, each a different
-// phase of it.
+// One buffer, recording up to 10 minutes, and a window into it, played in grains so Speed and Pitch are apart, cut
+// into slices. Worked from a tape deck's transport. Every window knob and Level has an attenuverter (withMods), all
+// moved by one Rossler at Rate, each a different phase of it.
 const position = { name: "Position", min: 0, max: 1, unit: "%", help: "Where this window starts in the buffer. Fully left is the oldest sound" };
 const size = { name: "Size", min: 0, max: 1, unit: "%", skew: 0.3, help: "How much of the buffer from Position to the newest sound this window plays. Fully right is all of it" };
 const pitch = { name: "Pitch", min: -24, max: 24, def: 0, unit: "st", help: "Plays this window higher or lower, in semitones" };
 const speed = { name: "Speed", min: -2, max: 2, def: 1, unit: "x",
   help: "How fast this window plays through, without changing its pitch. 1 as recorded, 0 holds one spot, below 0 backwards" };
 const grain = { name: "Grain", min: 0.01, max: 0.5, def: 0.1, unit: "s", skew: 0.5,
-  help: "With the Grain engine, how long each grain is. Short is buzzy and robotic, long smears and echoes. Clean doesn't use it" };
+  help: "With Grains on, how long each grain is. Every grain is lined up on the sound, so at any length it stays clean until the Grains faders bring in the texture" };
 const pan = { name: "Pan", min: -1, max: 1, def: 0, unit: "",
   help: "Where this window sits, left to right. In the middle both sides at full; to one side the other side goes" };
-const engine = { name: "Engine", labels: ["Clean", "Grain"], def: 0,
-  help: "Clean: sounds like the sound itself, only slower or faster, every hit once and sharp. Grain: grains of Grain's length, for texture" };
-const play = { name: "Play", kind: "toggle", def: 1,
-  help: "This window's transport. Stopped, it fades out and holds still. Played, it starts again from its start" };
-const rev = { name: "Rev", kind: "toggle", def: 0, help: "Plays this window backwards, at the pitch it was recorded" };
-const on = { name: "On", kind: "toggle", def: 1, help: "Turns this window on and off" };
+const grains = { name: "On", kind: "toggle", def: 0,
+  help: "Off: the sound itself, only slower or faster, every hit once and sharp. On: played in grains of Grain's length, shaped by Cloud, Shimmer and Width" };
+const slices = { name: "Slices", labels: ["None", "2", "4", "8", "16"], def: 0,
+  help: "Cuts the window into equal slices. Click a slice in the close-up to turn it off or on, drag to do several, double-click for all on. An off slice is never heard" };
+const off = { name: "Off slices", min: 0, max: 65535, def: 0, help: "Which slices are off, one bit each. Set by clicking the close-up" };
 const level = { name: "Level", min: 0, max: 1, unit: "%", help: "How loud this window is" };
 
 const c = Lab.controls(Lab.withMods([
   { id: "input_level", name: "Input",     min: -24,  max: 12,  def: 0,    unit: "dB", cc: 41, help: "How loud the input is going into the buffer" },
   { id: "input_mute",  name: "Mute",      kind: "toggle", def: 0, cc: 91, help: "Silences the input. The windows carry on" },
 
-  // Window 1: the bed, the whole buffer
+  // The window: all of the buffer to start
   { id: "position_1",  ...position, def: 0,    cc: 21 },
   { id: "size_1",      ...size,     def: 1,    cc: 22 },
   { id: "pitch_1",     ...pitch,               cc: 23 },
   { id: "speed_1",     ...speed,               cc: 44 },
   { id: "grain_1",     ...grain,               cc: 47 },
-  { id: "pan_1",       ...pan },
-  { id: "on_1",        ...on,                  cc: 83 },
-  { id: "play_1",      ...play,                cc: 111 },
-  { id: "engine_1",    ...engine,              cc: 97 },
-  { id: "rev_1",       ...rev,                 cc: 94 },
+  { id: "pan_1",       ...pan,                 cc: 24 },
   { id: "level_1",     ...level,    def: 1,    cc: 51 },
 
-  // Windows 2 and 3: small bits, brought in on their Level faders
-  { id: "position_2",  ...position, def: 0.5,  cc: 24 },
-  { id: "size_2",      ...size,     def: 0.04, cc: 25 },
-  { id: "pitch_2",     ...pitch,               cc: 26 },
-  { id: "speed_2",     ...speed,               cc: 45 },
-  { id: "grain_2",     ...grain,               cc: 48 },
-  { id: "pan_2",       ...pan },
-  { id: "on_2",        ...on,                  cc: 84 },
-  { id: "play_2",      ...play,                cc: 114 },
-  { id: "engine_2",    ...engine,              cc: 98 },
-  { id: "rev_2",       ...rev,                 cc: 95 },
-  { id: "level_2",     ...level,    def: 0,    cc: 52 },
-  { id: "position_3",  ...position, def: 0.75, cc: 27 },
-  { id: "size_3",      ...size,     def: 0.04, cc: 28 },
-  { id: "pitch_3",     ...pitch,               cc: 42 },
-  { id: "speed_3",     ...speed,               cc: 46 },
-  { id: "grain_3",     ...grain },
-  { id: "pan_3",       ...pan },
-  { id: "on_3",        ...on,                  cc: 85 },
-  { id: "play_3",      ...play,                cc: 117 },
-  { id: "engine_3",    ...engine,              cc: 93 },
-  { id: "rev_3",       ...rev,                 cc: 96 },
-  { id: "level_3",     ...level,    def: 0,    cc: 53 },
-
-  // Buffer
-  { id: "freeze",      name: "Freeze",    kind: "toggle", def: 0, cc: 81, help: "Holds what is in the buffer, and the windows play it. Press again to go back to live" },
-  { id: "clear",       name: "Clear",     kind: "trigger", cc: 82, help: "Empties the buffer and lets go of Freeze. Start again from nothing" },
+  // Transport: Rec on its own; Stop, Play and Rev one at a time (Stop is lit while neither plays)
+  { id: "rec",         name: "Rec",       kind: "toggle", def: 1, cc: 81,
+    help: "Records what comes in, always keeping the last 10 minutes. Press to stop recording: the window then plays what was recorded" },
+  { id: "stop",        name: "Stop",      kind: "trigger", cc: 83, help: "Stops the window. It fades out and holds where it is" },
   { id: "play",        name: "Play",      kind: "toggle", def: 1, cc: 86,
-    help: "Starts and stops every window together. Played again, they all start from their starts, in step" },
+    help: "Plays the window forwards, from its start, once recording has stopped" },
+  { id: "rev",         name: "Rev",       kind: "toggle", def: 0, cc: 94,
+    help: "Plays the window backwards, from its end, at the pitch it was recorded" },
+  { id: "rtz",         name: "RTZ",       kind: "trigger", cc: 84, help: "Return to zero: back to the start of the window (its end, playing backwards)" },
+  { id: "eject",       name: "Eject",     kind: "trigger", cc: 82, help: "Empties the buffer and starts recording again, from nothing" },
+
+  // Slices
+  { id: "slices_1",    ...slices,              cc: 25 },
+  { id: "off_1",       ...off },
+  { id: "slices_reset", name: "Reset",    kind: "trigger", help: "No slices, all of the window heard" },
+
   { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
     help: "On (or Ctrl or Alt held), moving Position moves the start and the end stays where it is" },
+
+  // Grains: on or off, then how they sound
+  { id: "grains_1",    ...grains,              cc: 97 },
+  { id: "cloud",       name: "Cloud",     min: 0,    max: 1,   def: 0,    unit: "%",  cc: 55,
+    help: "More grains, sprayed further apart: from a slight smear to a wash. At 0 the grains are lined up and clean" },
+  { id: "shimmer",     name: "Shimmer",   min: 0,    max: 1,   def: 0,    unit: "%",  cc: 56,
+    help: "Moves each grain's pitch a little, a chorus; past halfway some grains go up an octave, a shimmer" },
+  { id: "width",       name: "Width",     min: 0,    max: 1,   def: 0,    unit: "%",  cc: 57,
+    help: "Throws each grain somewhere across the stereo field, around the window's Pan" },
+  { id: "grains_reset",     name: "Reset",     kind: "trigger", help: "Puts Cloud, Shimmer and Width back to 0" },
+  { id: "grains_mod_reset", name: "Reset Mod", kind: "trigger", help: "Turns the Grains section's small modulation knobs to 0" },
 
   // Modulation
   { id: "speed",       name: "Rate",      min: 0.01, max: 2,   def: 0.15, unit: "",   cc: 43, skew: 0.4,
@@ -276,21 +266,15 @@ const c = Lab.controls(Lab.withMods([
   { id: "balance",     name: "Balance",   min: 0,    max: 1,   def: 0.5,  unit: "%",  cc: 54,
     help: "Down: only the input. Up: only the windows. In the middle, both at full" },
 
-  // Which window the close-up shows: the last one touched. Not on the panel.
-  { id: "focus",       name: "Focus",     min: 1,    max: 3,   def: 1 },
   // What the close-up looks at: the whole window, or with FINE held right in on its start (Position) or end (Size).
   { id: "edge",        name: "Edge",      labels: ["Window", "Start", "End"], def: 0 },
 
   // Resets, in panel order
-  { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101, help: "Puts Window 1's knobs and Level back where they start" },
-  { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102, help: "Turns Window 1's small modulation knobs to 0, so nothing in it moves" },
-  { id: "w2_reset",     name: "Reset",     kind: "trigger", cc: 103, help: "Puts Window 2's knobs and Level back where they start" },
-  { id: "w2_mod_reset", name: "Reset Mod", kind: "trigger", cc: 104, help: "Turns Window 2's small modulation knobs to 0, so nothing in it moves" },
-  { id: "w3_reset",     name: "Reset",     kind: "trigger", cc: 105, help: "Puts Window 3's knobs and Level back where they start" },
-  { id: "w3_mod_reset", name: "Reset Mod", kind: "trigger", cc: 106, help: "Turns Window 3's small modulation knobs to 0, so nothing in it moves" },
+  { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101, help: "Puts the window's knobs and Level back where they start" },
+  { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102, help: "Turns the window's small modulation knobs to 0, so nothing in it moves" },
   { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 107, help: "Puts Balance back in the middle" },
   { id: "fine",         name: "Fine",      kind: "toggle",  cc: 99 }
-], { except: ["speed", "balance", "focus", "edge"] }));
+], { except: ["speed", "balance", "edge", "off_1", "slices_1"] }));
 </script>
 
 <!-- ===== WIRING ===== -->
@@ -304,7 +288,7 @@ let last = null, edgeBack = 0;
 const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v < 60 ? v.toFixed(v < 10 ? 2 : 1) + " s"
   : Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
 const BUFFER = 600;   // seconds: Lab's buffer, as long as it goes
-for (const w of [1, 2, 3]) {
+for (const w of [1]) {
   c["pitch_" + w].text = () => { const n = Math.round(c["pitch_" + w].getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
   c["size_" + w].text = () => last ? seconds(last.windows[w - 1].size * BUFFER) : Math.round(c["size_" + w].getNormalisedValue() * 100) + "%";
   c["speed_" + w].text = () => c["speed_" + w].getScaledValue().toFixed(2) + "x";
@@ -316,25 +300,27 @@ put("input", Lab.input(c));
 const out = put("output", Lab.output());
 put("fineButton", Lab.fineButton(c.fine));
 
-for (const w of [1, 2, 3]) {
+for (const w of [1]) {
   const colour = colours[w - 1][0];
   put(`w${w}Row`, Lab.knob(c["position_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["size_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["pitch_" + w], { colour }));
-  put(`w${w}Time`, Lab.knob(c["speed_" + w], { colour }));
-  put(`w${w}Time`, Lab.knob(c["grain_" + w], { colour }));
-  put(`w${w}Time`, Lab.knob(c["pan_" + w], { colour }));
-  put(`w${w}Buttons`, Lab.button(c["on_" + w]));
-  put(`w${w}Buttons`, Lab.button(c["play_" + w]));
-  put(`w${w}Buttons`, Lab.button(c["rev_" + w]));
-  put(`w${w}Buttons`, Lab.button(c["engine_" + w]));
+  put(`w${w}Row`, Lab.knob(c["speed_" + w], { colour }));
+  put(`w${w}Row`, Lab.knob(c["grain_" + w], { colour }));
+  put(`w${w}Row`, Lab.knob(c["pan_" + w], { colour }));
+  // A new number of slices starts with them all on.
+  put("slicesRow", Lab.knob(c["slices_" + w], { colour }));
+  let count = c["slices_" + w].getScaledValue();
+  c["slices_" + w].valueChangedEvent.addListener(() => {
+    if (c["slices_" + w].getScaledValue() !== count) c["off_" + w].setScaledValue(0);
+    count = c["slices_" + w].getScaledValue();
+  });
   put(`w${w}Level`, Lab.fader(c["level_" + w]));
   put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "level"].map(id => `${id}_${w}`) },
     { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
-  // The close-up follows the window last touched.
+  // FINE held: Position zooms the close-up in on the window's start, Size on its end.
   for (const id of ["position", "size", "pitch", "speed", "grain", "pan", "level"])
     for (const which of [`${id}_${w}`, `${id}_${w}_mod`]) c[which].valueChangedEvent.addListener(() => {
-      c.focus.setScaledValue(w);
       if (which === `position_${w}`) keepEnd(w);
       // With FINE held, Position zooms right in on the window's start, Size on its end.
       if (c.fine.isOn() && (which === `position_${w}` || which === `size_${w}`)) {
@@ -344,10 +330,25 @@ for (const w of [1, 2, 3]) {
     });
 }
 
-put("bufButtons", Lab.button(c.freeze));
-put("bufButtons", Lab.button(c.clear));
-put("bufButtons", Lab.button(c.play));
+// The transport. Stop, Play and Rev are one at a time, and Stop is lit while neither plays. Eject starts recording again.
+const stopped = () => !c.play.isOn() && !c.rev.isOn();
+const stopKey = Lab.key(c.stop, { symbol: "stop", lit: stopped, width: 104 });
+c.stop.valueChangedEvent.addListener(() => { if (c.stop.isOn()) { c.play.setNormalisedValue(0); c.rev.setNormalisedValue(0); } });
+c.play.valueChangedEvent.addListener(() => { if (c.play.isOn()) c.rev.setNormalisedValue(0); stopKey.show(); });
+c.rev.valueChangedEvent.addListener(() => { if (c.rev.isOn()) c.play.setNormalisedValue(0); stopKey.show(); });
+c.eject.valueChangedEvent.addListener(() => { if (c.eject.isOn()) c.rec.setNormalisedValue(1); });
+put("transport", Lab.key(c.rec, { symbol: "rec", width: 104 }));
+put("transport", stopKey);
+put("transport", Lab.key(c.play, { symbol: "play", width: 104 }));
+put("transport", Lab.key(c.rev, { symbol: "rev", width: 104 }));
+put("transport", Lab.key(c.rtz, { symbol: "rtz", width: 104 }));
+put("transport", Lab.key(c.eject, { symbol: "eject", width: 104 }));
+put("slicesLabel", Lab.resets(c, [{ id: "slices_reset", knobs: ["slices_1", "off_1"] }]));
+put("grainsLabel", Lab.button(c.grains_1));
 put("holdEndButton", Lab.button(c.hold_end));
+for (const id of ["cloud", "shimmer", "width"]) put("grainsRow", Lab.fader(c[id]));
+put("grainsLabel", Lab.resets(c, [{ id: "grains_reset", knobs: ["cloud", "shimmer", "width"] },
+  { id: "grains_mod_reset", knobs: ["cloud_mod", "shimmer_mod", "width_mod"], toZero: true }]));
 put("modRow", Lab.knob(c.speed, { colour: "var(--cyan)" }));
 put("mixRow", Lab.fader(c.balance));
 put("mixLabel", Lab.resets(c, [{ id: "mix_reset", knobs: ["balance"] }]));
@@ -378,15 +379,13 @@ c.fine.valueChangedEvent.addListener(() => {
   if (!c.fine.isOn()) edgeBack = setTimeout(() => c.edge.setScaledValue(0), 1000);
 });
 
-// Clear lets go of Freeze too: it starts again from nothing.
-c.clear.valueChangedEvent.addListener(() => { if (c.clear.isOn()) c.freeze.setNormalisedValue(0); });
 
 const canvas = document.getElementById("screen"), ctx = canvas.getContext("2d");
 const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v25";
+const SKETCH = "v28";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -396,8 +395,27 @@ const trail = [];
 const closeArea = { x: 40, y: 280, w: 2400 - 80 - 360 - 40, h: 230 }, wholeArea = { x: 40, y: 140, w: closeArea.w, h: 70 };
 const BUFFER_LEAST = 0.04 / 600;   // a window's shortest, as a part of the buffer
 
+// Slices: how many a window has (0 for none), and whether one is off.
+const SLICES = [0, 2, 4, 8, 16];
+const sliceCount = w => SLICES[Math.round(c["slices_" + w].getScaledValue())] || 0;
+const offBits = w => Math.round(c["off_" + w].getScaledValue());
+const sliceAt = (p, w) => {
+  if (!last || p.y < closeArea.y || p.y > closeArea.y + closeArea.h) return -1;
+  const n = sliceCount(w), win = last.windows[w - 1];
+  if (n < 2) return -1;
+  const at = last.zoomFrom + (p.x - closeArea.x) / closeArea.w * (last.zoomTo - last.zoomFrom), into = (at - win.begin) / win.size;
+  return into < 0 || into >= 1 ? -1 : Math.min(n - 1, Math.floor(into * n));
+};
+// Clicking a slice turns it off or on; dragging across more sets them the same way.
+let painting = null;
+const paint = k => {
+  if (!painting || k < 0) return;
+  const bits = offBits(painting.window), now = painting.off ? bits | (1 << k) : bits & ~(1 << k);
+  if (now !== bits) c["off_" + painting.window].setScaledValue(now);
+};
+
 // Drag a window's start or end in the close-up: the start keeps the end where it is. Shift (or FINE) moves it 12
-// times less. Clicking a window's box in the strip above shows it in the close-up.
+// times less. Clicking a slice turns it off or on.
 let hover = 0, dragging = null;
 const canvasPoint = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; };
 const edgeAt = p => {
@@ -409,9 +427,10 @@ const edgeAt = p => {
 };
 canvas.addEventListener("pointermove", e => {
   const p = canvasPoint(e);
+  if (painting) return paint(sliceAt(p, painting.window));
   if (!dragging) {
     hover = edgeAt(p);
-    canvas.style.cursor = hover ? "ew-resize" : "default";
+    canvas.style.cursor = hover ? "ew-resize" : last && sliceAt(p, last.focus + 1) >= 0 ? "pointer" : "default";
     return;
   }
   const fine = e.shiftKey || c.fine.isOn() ? 12 : 1;
@@ -431,12 +450,19 @@ canvas.addEventListener("pointerdown", e => {
     canvas.setPointerCapture(e.pointerId);
     return;
   }
+  const k = sliceAt(p, last.focus + 1);
+  if (k >= 0) {
+    painting = { window: last.focus + 1, off: !((offBits(last.focus + 1) >> k) & 1) };
+    paint(k);
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
   if (p.y < wholeArea.y || p.y > wholeArea.y + wholeArea.h) return;
   const ws = Math.max(1e-6, last.wholeTo - last.wholeFrom), at = last.wholeFrom + (p.x - wholeArea.x) / wholeArea.w * ws;
-  const hit = [2, 1, 0].find(j => at >= last.windows[j].begin && at <= last.windows[j].begin + last.windows[j].size);
-  if (hit !== undefined) c.focus.setScaledValue(hit + 1);
+  void at;
 });
-const letGo = () => { dragging = null; };
+const letGo = () => { dragging = null; painting = null; };
+canvas.addEventListener("dblclick", e => { if (last && sliceAt(canvasPoint(e), 1) >= 0) c.off_1.setScaledValue(0); });
 canvas.addEventListener("pointerup", letGo);
 canvas.addEventListener("pointercancel", letGo);
 
@@ -489,6 +515,25 @@ function draw(t) {
     ctx.fillStyle = inside ? "rgba(242, 235, 217, 0.9)" : "rgba(242, 235, 217, 0.25)";
     ctx.fillRect(at, close.y + (close.h - tall) / 2, Math.max(1, bar - 1), tall);
   }
+  // Its slices: a line between each, and the off ones dark with a cross.
+  const n = sliceCount(k + 1), bits = offBits(k + 1);
+  for (let s = 0; s < n; s++) {
+    const x0 = startX + (endX - startX) * s / n, x1 = startX + (endX - startX) * (s + 1) / n;
+    if ((bits >> s) & 1) {
+      ctx.fillStyle = "rgba(18, 18, 14, 0.78)";
+      ctx.fillRect(x0, close.y, x1 - x0, close.h);
+      ctx.strokeStyle = `rgba(${colours[k][1]}, 0.35)`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x0 + 6, close.y + 6); ctx.lineTo(x1 - 6, close.y + close.h - 6);
+      ctx.moveTo(x1 - 6, close.y + 6); ctx.lineTo(x0 + 6, close.y + close.h - 6);
+      ctx.stroke();
+    }
+    if (s > 0) {
+      ctx.fillStyle = `rgba(${colours[k][1]}, 0.55)`;
+      ctx.fillRect(x0 - 1, close.y, 2, close.h);
+    }
+  }
   t.windows.forEach((other, j) => {
     if (j === k) return;
     ctx.fillStyle = `rgba(${colours[j][1]}, ${other.heard ? 0.7 : 0.35})`;
@@ -514,7 +559,7 @@ function draw(t) {
   ctx.restore();
   ctx.fillStyle = `rgb(${colours[k][1]})`;
   const looking = ["", "   START (POSITION)", "   END (SIZE)"][t.edge];
-  ctx.fillText(`CLOSE-UP: WINDOW ${k + 1}${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s   SPEED ${t.speeds[k].toFixed(2)}x   ${["CLEAN", "GRAIN"][t.engines[k]]}`, left, 240);
+  ctx.fillText(`CLOSE-UP${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s   SPEED ${t.speeds[k].toFixed(2)}x   ${t.grains[k] ? "GRAINS" : "CLEAN"}${n ? `   ${n} SLICES, ${[...Array(n).keys()].filter(s => (bits >> s) & 1).length} OFF` : ""}`, left, 240);
   // Exactly where the edges are, under them, and the length between.
   const exact = part => { const v = (1 - part) * BUFFER; return v < 60 ? v.toFixed(3) + " s" : seconds(v); };
   ctx.font = mono(600, 20);
@@ -549,9 +594,9 @@ function draw(t) {
   ctx.textAlign = "left";
 }
 const still = { begin: 0, size: 1, head: 0, heard: false };
-draw({ on: false, headline: "RECORDING", hint: "Play something, then press Freeze.", wave: new Float32Array(800),
-  zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1, wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1, 1, 1], engines: [0, 0, 0], focus: 0, edge: 0,
-  windows: [still, still, still] });
+draw({ on: false, headline: "RECORDING", hint: "It keeps the last 10 minutes. Press Rec to stop recording.", wave: new Float32Array(800),
+  zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1, wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1], grains: [false], focus: 0, edge: 0,
+  windows: [still] });
 
 Lab.fit(document.getElementById("panel"), 40, 100);
 
@@ -573,34 +618,40 @@ function setup(lab, rate) {
   const makeWindow = () => ({ window: buffer.window(), gain: 0, to: 0, panTo: 0, pan: 0, begin: 0, size: 1, head: 0, heard: false });
   return {
     lab, buffer,
-    windows: [makeWindow(), makeWindow(), makeWindow()],
+    windows: [makeWindow()],
     mod: lab.modulation("rossler"),
     glide: step(0.02),
-    live: 1, loop: 1, clearWas: false, cleared: 0, block: 0, picture: null,
+    live: 1, loop: 1, clearWas: false, rtzWas: false, restarts: 0, cleared: 0, block: 0, picture: null,
     tel: { on: false, headline: "", hint: "", wave: new Float32Array(800), zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1,
-      wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1, 1, 1], focus: 0, x: 0, y: 0, windows: [] }
+      wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1], focus: 0, x: 0, y: 0, windows: [] }
   };
 }
 
+// The slices turned off, by number, from a window's bits.
+const offOf = bits => { const out = [], b = Math.round(bits); for (let k = 0; k < 16; k++) if ((b >> k) & 1) out.push(k); return out; };
+
 function process(s, c, input, output, n) {
   const { tel } = s;
-  const clear = c.clear >= 0.5 && !s.clearWas;
-  s.clearWas = c.clear >= 0.5;
+  const clear = c.eject >= 0.5 && !s.clearWas;
+  s.clearWas = c.eject >= 0.5;
+  if (c.rtz >= 0.5 && !s.rtzWas) s.restarts++;
+  s.rtzWas = c.rtz >= 0.5;
   if (clear) s.cleared = 40;   // blocks the screen says so, about a tenth of a second
 
   // Every control with an attenuverter, where the Rossler has taken it.
   const m = s.mod.run(c, c.speed), v = m.value;
 
   // The buffer records this block; then each window plays it, while it is frozen.
-  s.buffer.run(input, { on: c.freeze >= 0.5, clear });
+  s.buffer.run(input, { on: c.rec < 0.5, clear });
   const runs = s.windows.map((w, k) => {
     const i = k + 1;
-    // Its transport: the whole pedal's Play and its own. Rev turns its Speed round.
-    const running = c.play >= 0.5 && c["play_" + i] >= 0.5;
+    // The transport: Play forwards, Rev backwards, Stop neither.
+    const running = c.play >= 0.5 || c.rev >= 0.5;
     const f = w.window.run({ position: v["position_" + i], size: v["size_" + i], semitones: Math.round(v["pitch_" + i]),
-      speed: v["speed_" + i] * (c["rev_" + i] >= 0.5 ? -1 : 1), grain: v["grain_" + i], playing: running,
-      engine: Math.round(c["engine_" + i]) });
-    const playing = c["on_" + i] >= 0.5;
+      speed: v["speed_" + i] * (c.rev >= 0.5 ? -1 : 1), grain: v["grain_" + i], playing: running, restarts: s.restarts,
+      grains: c["grains_" + i] >= 0.5, cloud: v.cloud, shimmer: v.shimmer, width: v.width,
+      slices: [0, 2, 4, 8, 16][Math.round(c["slices_" + i])] || 0, off: offOf(c["off_" + i]) });
+    const playing = true;
     w.to = playing ? v["level_" + i] : 0;
     w.panTo = Math.max(-1, Math.min(1, v["pan_" + i]));
     [w.begin, w.size, w.head] = [f.begin, f.size, f.head];
@@ -621,7 +672,7 @@ function process(s, c, input, output, n) {
     for (const side of ["left", "right"]) {
       // Pan: equal power, both sides at full in the middle, never louder than full to one side.
       let windows = 0;
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < s.windows.length; k++) {
         const angle = (s.windows[k].pan + 1) * Math.PI / 4;
         const toSide = Math.min(1, Math.SQRT2 * (side === "left" ? Math.cos(angle) : Math.sin(angle)));
         windows += runs[k][side][i] * s.windows[k].gain * toSide;
@@ -634,7 +685,7 @@ function process(s, c, input, output, n) {
 
   // The pictures, about 30 times a second: what is recorded, and a close-up of the focused window, a quarter of its
   // length either side. While Position or Size moves, right in on the edge it moves: up to a second either side of it.
-  const focus = Math.min(2, Math.max(0, Math.round(c.focus) - 1)), fw = s.windows[focus], edge = Math.round(c.edge);
+  const focus = 0, fw = s.windows[focus], edge = Math.round(c.edge);
   if (s.block++ % 12 === 0 || !s.picture) {
     const recorded = s.picture ? s.picture.recorded : 0, wholeFrom = Math.max(0, 1 - Math.max(1, recorded) / 600);
     const reach = Math.min(1 / 600, Math.max(0.1 / 600, 0.5 * fw.size)), at = edge === 1 ? fw.begin : fw.begin + fw.size;
@@ -647,19 +698,19 @@ function process(s, c, input, output, n) {
   tel.on = p.on;
   if (s.cleared > 0) {
     s.cleared--;
-    tel.headline = "CLEARED";
-    tel.hint = "The buffer is empty. Play something, then press Freeze.";
-  } else if (tel.on && c.play < 0.5) {
-    tel.headline = "FROZEN: STOPPED";
-    tel.hint = "Press Play to start every window again from its start, in step.";
+    tel.headline = "EJECTED";
+    tel.hint = "The buffer is empty and recording again. Play something, then press Rec to stop recording.";
+  } else if (tel.on && c.play < 0.5 && c.rev < 0.5) {
+    tel.headline = "STOPPED";
+    tel.hint = "Play goes forwards from the start of the window, Rev backwards from its end. Rec records again.";
   } else if (tel.on) {
     const heard = s.windows.filter(w => w.heard).length;
-    tel.headline = "FROZEN: " + heard + (heard === 1 ? " WINDOW" : " WINDOWS") + " PLAYING";
-    tel.hint = heard < 3 ? "Bring in Windows 2 and 3 on their Level faders. Speed slows or reverses a window without changing its pitch."
-      : "Turn the small knobs to let the modulation move them. Freeze again to go back to live, Clear to start again.";
+    tel.headline = heard ? (c.rev >= 0.5 ? "PLAYING BACKWARDS" : "PLAYING") : "PLAYING: LEVEL DOWN";
+    tel.hint = !heard ? "Bring up Level to hear the window." : c.slices_1 < 0.5 ? "Speed slows or reverses it without changing its pitch. Slices cuts it into parts you can turn off."
+      : "Click a slice in the close-up to turn it off or on; drag to do several. Grains on, then Cloud, Shimmer and Width, for texture.";
   } else {
     tel.headline = "RECORDING";
-    tel.hint = "Play something, then press Freeze. It keeps up to 10 minutes. Window 1 plays all of it; 2 and 3 are small bits.";
+    tel.hint = "It keeps the last 10 minutes. Press Rec to stop recording, and the window plays what was recorded.";
   }
   tel.wave.set(p.wave);
   tel.zoom.set(p.zoom);
@@ -667,8 +718,8 @@ function process(s, c, input, output, n) {
   tel.focus = focus;
   tel.edge = edge;
   tel.first = 1 - p.recorded / 600;
-  tel.speeds = [1, 2, 3].map(i => v["speed_" + i] * (c["rev_" + i] >= 0.5 ? -1 : 1));
-  tel.engines = [1, 2, 3].map(i => Math.round(c["engine_" + i]));
+  tel.speeds = [1].map(i => v["speed_" + i] * (c.rev >= 0.5 ? -1 : 1));
+  tel.grains = [1].map(i => c["grains_" + i] >= 0.5);
   tel.windows = s.windows.map(w => ({ begin: w.begin, size: w.size, head: w.head, heard: w.heard }));
   [tel.x, tel.y] = [m.x, m.y];
   s.lab.show("tel", tel);
@@ -677,41 +728,46 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v25 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v28 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
-    Sloth No More's freeze section on its own, with three windows played in grains: one buffer, always recording up to
-    10 minutes, to put in front of anything. Window 1 is the bed (all of it); Windows 2 and 3 are small bits of it,
-    brought in on their Level faders and moved around by the modulation. Each window can be slowed, held or reversed
-    without its pitch changing (Speed), and pitched without its speed changing (Pitch).
+    Sloth No More's freeze section on its own, worked like a tape deck: one buffer, recording up to 10 minutes, to
+    put in front of anything, and one window into it played in grains, which can be cut into slices. The window can
+    be slowed, held or reversed without its pitch changing (Speed), and pitched without its speed changing (Pitch).
+    One window, so the slices can later have controls of their own without the panel becoming too much.
 
   Signal path, in order:
     1. The standard input stage: Input level and Mute.
-    2. rumination::Buffer, prepare (rate, 600.0, 2): always recording, also while frozen. Three rumination::Window
-       read it, each giving only its own sound.
-    3. Balance (ForeHead's: both at full in the middle), then a ceiling that leaves anything under 0.9 alone and never
-       reaches 1.
+    2. rumination::Buffer, prepare (rate, 600.0, 2): recording while Rec is lit (Freeze is Rec off). One
+       rumination::Window reads it.
+    3. Level and Pan, then Balance (ForeHead's: both at full in the middle), then a ceiling that leaves anything under
+       0.9 alone and never reaches 1.
 
-  How it is played, and the controls that matter most:
-    - Freeze holds the buffer and the windows play it; again, back to live. Clear forgets it and lets go of Freeze.
-    - Transport: Play (the whole pedal) and each window's Play. Stopped, a window fades out and holds; played, it
-      starts from its start, so the pedal's Play starts them all in step. Each window's Rev plays it backwards.
+  How it is played:
+    - The transport, the rendered keys (Lab.key, parts key_*):
+        Rec (toggle, lit red): recording. Off, the buffer holds and the window plays it. It opens recording.
+        Stop, Play, Rev: one at a time. Play forwards from the window's start, Rev backwards from its end, Stop fades
+          out and holds. Stop is lit while neither plays. Play is on when it opens, so stopping Rec plays at once.
+        RTZ: back to the window's start (its end, backwards), cutting what plays in 2 ms (Window restarts).
+        Eject: empties the buffer and turns Rec back on.
     - Hold End (button, or Ctrl or Alt held): Position moves the start and the end stays where it is.
-    - Each window: Position (its start, oldest recorded on the left), Size (the part of what lies from Position to the
-      newest sound), Pitch, Speed (-2 to 2), Engine (Clean or Grain), Grain (10 to 500 ms, Grain engine), Pan (equal power, both sides full in the middle,
-      with an attenuverter), On, Level. The three Pans have no cc: the controller's encoders ran out. It opens with Window 1 on all of it at full,
-      Windows 2 and 3 small and at 0, every Speed at 1, and every attenuverter at 0.
-    - The screen: what is recorded, with a box for each window, and a close-up of the window last touched, drawn from
-      the sound itself so the hits can be seen. With FINE held, moving Position zooms right in on the window's start,
-      Size on its end (up to a second either side), back to the whole window a second after FINE is let go. In the
-      close-up the window's start and end are thin lines with tabs: drag them (Shift for fine), and the start keeps
-      the end where it is. Clicking a window's box in the strip above shows it in the close-up.
-    - The standard modulation, moved by a Rossler at Rate: attenuverters on every window knob and Level, each a
-      different phase. The screen shows the Rossler.
+    - Window: Position (its start, oldest recorded on the left), Size (the part of what lies from Position to the
+      newest sound), Pitch, Speed (-2 to 2), Grain (10 to 500 ms, with Grains on), Pan (equal power), Level. It opens
+      on all of the buffer at full, Speed 1, every attenuverter at 0.
+    - Slices: a knob, None, 2, 4, 8 or 16 equal slices. Click a slice in the close-up to turn it off or on, drag to
+      paint more the same way, double-click for all on. An off slice is never heard: each grain fades in 3 ms as it
+      reads into it (Window slices and off). A new number of slices turns them all on; Reset is no slices.
+    - Grains: On (off: the sound itself), then Cloud, Shimmer, Width (faders with attenuverters, all 0; at 0 Grains on
+      is as clean as off).
+    - The screen: what is recorded with the window's box; a close-up of the window drawn from the sound itself, its
+      start and end lines to drag (Shift for fine), its slices; with FINE held, Position zooms in on the start and
+      Size on the end. The Rossler.
+    - The standard modulation, moved by a Rossler at Rate: attenuverters on every window knob and Level.
 
   What the plugin must do that this sketch can't:
     - No latency.
-    - Not saved with a project: Freeze, Clear, the Resets, Focus, Edge, and what is in the buffer.
-    - Grain 3 has no cc: the controller's encoders ran out.
+    - Saved with the project: the held buffer (Rec off) and the off slices (as data, not host parameters: off_1 here is
+      a hidden control only because a sketch has nothing else). Not saved: Stop, RTZ, Eject, the Resets, Edge.
+    - The Grains and Slices Resets and Grains On's twin have no cc where the buttons ran out; see CONTROLS.
 -->
 </body>
 </html>
