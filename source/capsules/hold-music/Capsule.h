@@ -256,7 +256,8 @@ public:
             out (param::grain1, grainPresets[static_cast<std::size_t> (v)]);
     }
 
-    // For the page, from the message thread. Places are parts of the whole buffer (0 the oldest), as in the sketch.
+    // For the page, from the message thread. Places are seconds into the whole buffer (0 the oldest): the plugin sends
+    // the page 4 decimals, which as parts of 10 minutes would be steps of 60 ms. The page divides by 600.
     template <typename Out>
     void live (Out&& out)
     {
@@ -271,8 +272,8 @@ public:
             out (name, std::span<const float> { now });
         };
         send ("moved", shownMoved);       // where modulation has taken each modulated control, 0 to 1, in phase order
-        send ("reading", shownReading);   // begin, size, head, heard, frozen, recorded (s), speed as played, ejects
-        send ("picture", shownPicture);   // whole from and to, close-up from and to
+        send ("reading", shownReading);   // begin, size, head (s), heard, frozen, recorded (s), speed as played, ejects
+        send ("picture", shownPicture);   // whole from and to, close-up from and to (s)
         send ("drift", shownDrift);       // the Rossler's x and y
         send ("wave", shownWave);
         send ("zoom", shownZoom);
@@ -408,7 +409,8 @@ private:
         deck->set (d);
 
         const auto& r = deck->read();
-        const std::array<double, 8> reading { r.begin, r.size, r.head, r.heard ? 1.0 : 0.0, r.frozen ? 1.0 : 0.0, r.recorded, r.speed,
+        const std::array<double, 8> reading { r.begin * bufferSeconds, r.size * bufferSeconds, r.head * bufferSeconds,
+                                              r.heard ? 1.0 : 0.0, r.frozen ? 1.0 : 0.0, r.recorded, r.speed,
                                               static_cast<double> (r.ejects) };
         for (std::size_t i = 0; i < reading.size(); ++i)
             put (shownReading[i], reading[i]);
@@ -430,8 +432,8 @@ private:
             tape.peaks (peaks, from, 1.0);
             for (std::size_t i = 0; i < columns; ++i)
                 put (shownWave[i], static_cast<double> (peaks[i]));
-            put (shownPicture[0], from);
-            put (shownPicture[1], 1.0);
+            put (shownPicture[0], from * bufferSeconds);
+            put (shownPicture[1], bufferSeconds);
             return;
         }
         const auto& r = deck->read();
@@ -444,8 +446,8 @@ private:
         tape.peaks (peaks, from, to);
         for (std::size_t i = 0; i < columns; ++i)
             put (shownZoom[i], static_cast<double> (peaks[i]));
-        put (shownPicture[2], from);
-        put (shownPicture[3], to);
+        put (shownPicture[2], from * bufferSeconds);
+        put (shownPicture[3], to * bufferSeconds);
     }
 
     static void put (std::atomic<float>& shown, double value) noexcept { shown.store (static_cast<float> (value), std::memory_order_relaxed); }
@@ -471,7 +473,7 @@ private:
     Values<2> shownPeaks {};
     Values<modulated.size()> shownMoved {};
     Values<8> shownReading {};
-    Values<4> shownPicture { 0.0f, 1.0f, 0.0f, 1.0f };
+    Values<4> shownPicture { 0.0f, 600.0f, 0.0f, 600.0f };
     Values<2> shownDrift {};
     Values<columns> shownWave {}, shownZoom {};
 };

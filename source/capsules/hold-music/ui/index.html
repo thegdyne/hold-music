@@ -581,7 +581,9 @@ if (plugin) {
     if (changed.includes("in")) c.input_level.showPeak?.(live.in);
     if (changed.includes("moved")) Lab.showMoved(c, live.moved);
     if (!changed.includes("reading") || !live.picture || !live.wave || !live.zoom || !live.drift) return;
-    const [begin, size, head, heard, frozen, recorded, speed, ejected] = live.reading, p = live.picture;
+    // Places come in seconds into the buffer (finer than parts of it would arrive); the screen works in parts.
+    const [beginS, sizeS, headS, heard, frozen, recorded, speed, ejected] = live.reading, p = live.picture.map(s => s / BUFFER);
+    const [begin, size, head] = [beginS / BUFFER, sizeS / BUFFER, headS / BUFFER];
     // The screen says EJECTED for about a tenth of a second after an Eject.
     if (ejects !== null && ejected !== ejects) ejectedUntil = performance.now() + 110;
     ejects = ejected;
