@@ -466,30 +466,32 @@ private:
         put (shownPicture[3], to * bufferSeconds);
     }
 
-    // Debug, only when debugLog is true: while a file named hold-music-debug.csv is on the Desktop, each time the page is sent its values (about
-    // 30 times a second, with the window open) a line is added to it: what the knobs are set to, what the deck is
-    // told, and where it says the window is, at full precision. Message thread only. Delete the file to stop.
+    // Debug, only when debugLog is true: while a file named hold-music-debug.csv is on the Desktop, each time the page
+    // is sent its values (about 30 times a second, with the window open) a line is added to it: what the knobs are set
+    // to, what the deck is told, and where it says the window is, at full precision. Message thread only. Delete the
+    // file to stop.
     void writeDebug()
     {
-        if constexpr (! debugLog)
-            return;
-        const auto* home = std::getenv ("HOME");
-        if (home == nullptr)
-            return;
-        const auto path = std::string (home) + "/Desktop/hold-music-debug.csv";
-        auto* file = std::fopen (path.c_str(), "r+");
-        if (file == nullptr)
-            return;
-        std::fseek (file, 0, SEEK_END);
-        if (std::ftell (file) == 0)
-            std::fputs ("tick,position_knob_pct,size_knob_pct,deck_position,deck_size,speed,grain_s,rec,play,rev,edge,slices,off_bits,"
-                        "window_begin_s,window_length_s,recorded_s\n",
-                        file);
-        std::fprintf (file, "%llu", static_cast<unsigned long long> (debugTick++));
-        for (const auto& v : debugValues)
-            std::fprintf (file, ",%.9g", v.load (std::memory_order_relaxed));
-        std::fputc ('\n', file);
-        std::fclose (file);
+        if constexpr (debugLog)
+        {
+            const auto* home = std::getenv ("HOME");
+            if (home == nullptr)
+                return;
+            const auto path = std::string (home) + "/Desktop/hold-music-debug.csv";
+            auto* file = std::fopen (path.c_str(), "r+");
+            if (file == nullptr)
+                return;
+            std::fseek (file, 0, SEEK_END);
+            if (std::ftell (file) == 0)
+                std::fputs ("tick,position_knob_pct,size_knob_pct,deck_position,deck_size,speed,grain_s,rec,play,rev,edge,slices,off_bits,"
+                            "window_begin_s,window_length_s,recorded_s\n",
+                            file);
+            std::fprintf (file, "%llu", static_cast<unsigned long long> (debugTick++));
+            for (const auto& v : debugValues)
+                std::fprintf (file, ",%.9g", v.load (std::memory_order_relaxed));
+            std::fputc ('\n', file);
+            std::fclose (file);
+        }
     }
 
     static void put (std::atomic<float>& shown, double value) noexcept { shown.store (static_cast<float> (value), std::memory_order_relaxed); }
