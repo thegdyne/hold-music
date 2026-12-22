@@ -323,3 +323,28 @@ TEST_CASE ("Hold Music: with everything pushed and moving, nothing blows up", "[
     rig.values["rev"] = 1.0f;
     CHECK (allSane (rig.play (2.0, tone)));
 }
+
+TEST_CASE ("Hold Music: prepared again at the same rate (a new buffer size), it carries on playing", "[capsule]")
+{
+    auto rig = frozenNote();
+    rig.play (0.5, silence);
+    rig.capsule->prepare (rig.rate, settingsFrom (rig.values));
+    const auto heard = rig.play (0.5, silence, 256);
+    CHECK (loudness (heard) > 0.2);
+    CHECK (purity (heard, 220.0, 0) > 0.95);
+}
+
+TEST_CASE ("Hold Music: stopped, the window follows Position and Size at once", "[capsule]")
+{
+    auto rig = frozenNote();
+    rig.press ("stop");
+    rig.play (0.5, silence);   // faded out
+    rig.values["position_1"] = 50.0f;
+    rig.play (0.01, silence);
+    std::map<std::string, std::vector<float>> shown;
+    rig.capsule->live ([&] (const char* name, std::span<const float> list) { shown[name] = { list.begin(), list.end() }; });
+    const auto& reading = shown["reading"];
+    REQUIRE (reading.size() == 8);
+    const auto recorded = static_cast<double> (reading[5]), first = 600.0 - recorded;
+    CHECK (std::abs (static_cast<double> (reading[0]) - (first + 0.5 * recorded)) < 0.01);
+}

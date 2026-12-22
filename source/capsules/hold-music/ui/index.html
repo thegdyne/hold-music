@@ -174,7 +174,7 @@ const c = Lab.controls(Lab.withMods([
   ...Lab.deck.controls(),
 
   { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
-    help: "Hold End: off, turning Position slides the whole window along the buffer, keeping its length. On, turning Position trims only the window's start and its end stays put. Holding Ctrl or Alt while you turn Position does the same" },
+    help: "Hold End: off, turning Position slides the whole window along the buffer, keeping its length. On, turning Position trims only the window's start and its end stays put. Holding Alt (Option) while you turn Position does the same" },
 
   // Grains: on or off, then how they sound
   { id: "space_type",   name: "Type",   labels: ["Room", "Chamber", "Hall", "Plate", "Spring", "Shimmer", "Space"], def: 2, cc: 117,
@@ -312,8 +312,20 @@ const keys = { ctrl: false, alt: false };
 let heldEnds = null;
 const holding = () => c.hold_end.isOn() || keys.ctrl || keys.alt;
 const holdChanged = () => { if (!holding()) heldEnds = null; else if (!heldEnds && last) heldEnds = last.windows.map(w => w.begin + w.size); };
+let keeping = false;
 function keepEnd(w) {
   if (!holding() || !last) return;
+  keeping = true;
+  try { keepEndNow(w); } finally { keeping = false; }
+}
+// Size moved by itself while holding: the end it holds is the new one.
+c.size_1.valueChangedEvent.addListener(() => {
+  if (keeping || !holding() || !heldEnds || !last) return;
+  const first = last.first;
+  const begin = first + c.position_1.getScaledValue() * (1 - first), least = 0.04 / 600;
+  heldEnds[0] = begin + least + c.size_1.getScaledValue() * Math.max(0, 1 - begin - least);
+});
+function keepEndNow(w) {
   if (!heldEnds) holdChanged();
   const first = last.first, end = heldEnds[w - 1], least = 0.04 / 600;
   const wanted = first + c["position_" + w].getScaledValue() * (1 - first), begin = Math.min(wanted, end - least);
@@ -374,7 +386,7 @@ const edgeAt = p => {
   const w = last.windows[last.focus], span = Math.max(1e-6, last.zoomTo - last.zoomFrom);
   const X = part => closeArea.x + (part - last.zoomFrom) / span * closeArea.w;
   const toStart = Math.abs(p.x - X(w.begin)), toEnd = Math.abs(p.x - X(w.begin + w.size));
-  return Math.min(toStart, toEnd) > 16 ? 0 : toStart <= toEnd ? 1 : 2;
+  return Math.min(toStart, toEnd) > 44 ? 0 : toStart <= toEnd ? 1 : 2;   // about 14 screen pixels either side in the plugin
 };
 canvas.addEventListener("pointermove", e => {
   const p = canvasPoint(e);
@@ -384,11 +396,13 @@ canvas.addEventListener("pointermove", e => {
     canvas.style.cursor = hover ? "ew-resize" : last && sliceAt(p) >= 0 ? "pointer" : "default";
     return;
   }
+  // Each movement counts for whether Shift (or FINE) is down then, so pressing or letting go of it mid-drag never jumps.
   const fine = e.shiftKey || c.fine.isOn() ? 12 : 1;
   const moved = (p.x - dragging.x) / closeArea.w * dragging.span / fine, first = last.first, n = dragging.window;
-  let begin = dragging.begin, end = dragging.end;
-  if (dragging.which === 1) begin = Math.min(Math.max(first, begin + moved), end - BUFFER_LEAST);
-  else end = Math.min(Math.max(begin + BUFFER_LEAST, end + moved), 1);
+  dragging.x = p.x;
+  let { begin, end } = dragging;
+  if (dragging.which === 1) begin = dragging.begin = Math.min(Math.max(first, begin + moved), end - BUFFER_LEAST);
+  else end = dragging.end = Math.min(Math.max(begin + BUFFER_LEAST, end + moved), 1);
   c["position_" + n].setScaledValue(Math.max(0, Math.min(1, (begin - first) / Math.max(1e-9, 1 - first))));
   c["size_" + n].setScaledValue(Math.max(0, Math.min(1, (end - begin - BUFFER_LEAST) / Math.max(1e-9, 1 - begin - BUFFER_LEAST))));
 });
@@ -575,12 +589,23 @@ Lab.fit(document.getElementById("panel"), ...(plugin ? [0, 0] : [40, 100]));
 // there is no plugin: the panel works, with no sound.
 if (plugin) {
   for (const [id, control] of Object.entries(c)) if (plugin.parameters.includes(id)) plugin.link(id, control);
-  let ejects = null, ejectedUntil = 0;
+  let ejects = null, ejectedUntil = 0, redrawing = false;
+  // What the page changes by itself (picking or muting slices, their settings, the close-up's edge) shows at once,
+  // even while the plugin has nothing new to send.
+  const redraw = () => {
+    if (redrawing || !last) return;
+    redrawing = true;
+    requestAnimationFrame(() => { redrawing = false; last.edge = Math.round(c.edge.getScaledValue()); draw(last); });
+  };
+  for (const id of ["selected", "off_1", "slices_1", "edge", ...Object.keys(c).filter(id => id.startsWith("lock_"))])
+    c[id].valueChangedEvent.addListener(redraw);
+  canvas.addEventListener("pointermove", redraw);
   plugin.onLive((live, changed) => {
     if (changed.includes("out")) out.hit(live.out);
     if (changed.includes("in")) c.input_level.showPeak?.(live.in);
     if (changed.includes("moved")) Lab.showMoved(c, live.moved);
-    if (!changed.includes("reading") || !live.picture || !live.wave || !live.zoom || !live.drift) return;
+    if (!["reading", "picture", "wave", "zoom", "drift"].some(name => changed.includes(name))) return;
+    if (!live.reading || !live.picture || !live.wave || !live.zoom || !live.drift) return;
     // Places come in seconds into the buffer (finer than parts of it would arrive); the screen works in parts.
     const [beginS, sizeS, headS, heard, frozen, recorded, speed, ejected] = live.reading, p = live.picture.map(s => s / BUFFER);
     const [begin, size, head] = [beginS / BUFFER, sizeS / BUFFER, headS / BUFFER];

@@ -174,12 +174,19 @@ public:
 
     void prepare (double newRate, const Settings& settings)
     {
-        // Prepared again at another rate while frozen: what is frozen is kept, converted (Buffer::restore).
+        // Prepared again at the same rate (the host's buffer size changed, or it restarted the audio): the deck carries
+        // on as it was, playing, with the Space's tail and the modulation where they were. At another rate, what is
+        // frozen is kept, converted (Buffer::restore), and the rest starts again.
+        const auto sameRate = prepared && std::abs (newRate - rate) <= 0.5;
         rumination::Buffer::Saved keep;
-        const auto keeping = prepared && std::abs (newRate - rate) > 0.5 && deck->tape().saved (keep);
+        const auto keeping = prepared && ! sameRate && deck->tape().saved (keep);
         rate = newRate;
         input.prepare (rate, settings.inputDb, settings.inputMuted);
-        deck->prepare (rate, rumination::tickSamples, bufferSeconds);
+        if (! sameRate)
+        {
+            deck->prepare (rate, rumination::tickSamples, bufferSeconds);
+            drift = {};
+        }
         if (keeping)
             deck->tape().restore (keep);
         if (! pending.samples.empty())
@@ -187,7 +194,6 @@ public:
             deck->tape().restore (pending);
             pending = {};
         }
-        drift = {};
         targets = settings.targets;
         targets.move (rumination::planeOf (drift));
         resets.start (settings.reset);
