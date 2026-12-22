@@ -209,6 +209,8 @@ const speed = { name: "Speed", min: -2, max: 2, def: 1, unit: "x",
   help: "How fast this window plays through, without changing its pitch. 1 as recorded, 0 holds one spot, below 0 backwards" };
 const grain = { name: "Grain", min: 0.01, max: 0.5, def: 0.1, unit: "s", skew: 0.5,
   help: "How long each grain is. Short is buzzy and robotic, long smears and echoes. At Speed 1 and Pitch 0 you hear neither" };
+const pan = { name: "Pan", min: -1, max: 1, def: 0, unit: "",
+  help: "Where this window sits, left to right. In the middle both sides at full; to one side the other side goes" };
 const play = { name: "Play", kind: "toggle", def: 1,
   help: "This window's transport. Stopped, it fades out and holds still. Played, it starts again from its start" };
 const rev = { name: "Rev", kind: "toggle", def: 0, help: "Plays this window backwards, at the pitch it was recorded" };
@@ -225,6 +227,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "pitch_1",     ...pitch,               cc: 23 },
   { id: "speed_1",     ...speed,               cc: 44 },
   { id: "grain_1",     ...grain,               cc: 47 },
+  { id: "pan_1",       ...pan },
   { id: "on_1",        ...on,                  cc: 83 },
   { id: "play_1",      ...play,                cc: 111 },
   { id: "rev_1",       ...rev,                 cc: 94 },
@@ -236,6 +239,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "pitch_2",     ...pitch,               cc: 26 },
   { id: "speed_2",     ...speed,               cc: 45 },
   { id: "grain_2",     ...grain,               cc: 48 },
+  { id: "pan_2",       ...pan },
   { id: "on_2",        ...on,                  cc: 84 },
   { id: "play_2",      ...play,                cc: 114 },
   { id: "rev_2",       ...rev,                 cc: 95 },
@@ -245,6 +249,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "pitch_3",     ...pitch,               cc: 42 },
   { id: "speed_3",     ...speed,               cc: 46 },
   { id: "grain_3",     ...grain },
+  { id: "pan_3",       ...pan },
   { id: "on_3",        ...on,                  cc: 85 },
   { id: "play_3",      ...play,                cc: 117 },
   { id: "rev_3",       ...rev,                 cc: 96 },
@@ -299,6 +304,7 @@ for (const w of [1, 2, 3]) {
   c["size_" + w].text = () => last ? seconds(last.windows[w - 1].size * BUFFER) : Math.round(c["size_" + w].getNormalisedValue() * 100) + "%";
   c["speed_" + w].text = () => c["speed_" + w].getScaledValue().toFixed(2) + "x";
   c["grain_" + w].text = () => Math.round(c["grain_" + w].getScaledValue() * 1000) + " ms";
+  c["pan_" + w].text = () => { const p = Math.round(c["pan_" + w].getScaledValue() * 100); return p === 0 ? "C" : (p < 0 ? "L " : "R ") + Math.abs(p); };
 }
 
 put("input", Lab.input(c));
@@ -312,14 +318,15 @@ for (const w of [1, 2, 3]) {
   put(`w${w}Row`, Lab.knob(c["pitch_" + w], { colour }));
   put(`w${w}Time`, Lab.knob(c["speed_" + w], { colour }));
   put(`w${w}Time`, Lab.knob(c["grain_" + w], { colour }));
+  put(`w${w}Time`, Lab.knob(c["pan_" + w], { colour }));
   put(`w${w}Buttons`, Lab.button(c["on_" + w]));
   put(`w${w}Buttons`, Lab.button(c["play_" + w]));
   put(`w${w}Buttons`, Lab.button(c["rev_" + w]));
   put(`w${w}Level`, Lab.fader(c["level_" + w]));
-  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "level"].map(id => `${id}_${w}`) },
-    { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
+  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "level"].map(id => `${id}_${w}`) },
+    { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
   // The close-up follows the window last touched.
-  for (const id of ["position", "size", "pitch", "speed", "grain", "level"])
+  for (const id of ["position", "size", "pitch", "speed", "grain", "pan", "level"])
     for (const which of [`${id}_${w}`, `${id}_${w}_mod`]) c[which].valueChangedEvent.addListener(() => {
       c.focus.setScaledValue(w);
       if (which === `position_${w}`) keepEnd(w);
@@ -373,7 +380,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v23";
+const SKETCH = "v24";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -557,7 +564,7 @@ Lab.sketch(c, (shown, peak) => {
 function setup(lab, rate) {
   const step = seconds => 1 - Math.exp(-1 / (seconds * rate));
   const buffer = lab.buffer({ seconds: 600, stereo: true });
-  const makeWindow = () => ({ window: buffer.window(), gain: 0, to: 0, begin: 0, size: 1, head: 0, heard: false });
+  const makeWindow = () => ({ window: buffer.window(), gain: 0, to: 0, panTo: 0, pan: 0, begin: 0, size: 1, head: 0, heard: false });
   return {
     lab, buffer,
     windows: [makeWindow(), makeWindow(), makeWindow()],
@@ -588,6 +595,7 @@ function process(s, c, input, output, n) {
       speed: v["speed_" + i] * (c["rev_" + i] >= 0.5 ? -1 : 1), grain: v["grain_" + i], playing: running });
     const playing = c["on_" + i] >= 0.5;
     w.to = playing ? v["level_" + i] : 0;
+    w.panTo = Math.max(-1, Math.min(1, v["pan_" + i]));
     [w.begin, w.size, w.head] = [f.begin, f.size, f.head];
     w.heard = playing && running && v["level_" + i] > 0.001;
     return f;
@@ -599,10 +607,18 @@ function process(s, c, input, output, n) {
   for (let i = 0; i < n; i++) {
     s.live += (liveTo - s.live) * s.glide;
     s.loop += (loopTo - s.loop) * s.glide;
-    for (const w of s.windows) w.gain += (w.to - w.gain) * s.glide;
+    for (const w of s.windows) {
+      w.gain += (w.to - w.gain) * s.glide;
+      w.pan += (w.panTo - w.pan) * s.glide;
+    }
     for (const side of ["left", "right"]) {
+      // Pan: equal power, both sides at full in the middle, never louder than full to one side.
       let windows = 0;
-      for (let k = 0; k < 3; k++) windows += runs[k][side][i] * s.windows[k].gain;
+      for (let k = 0; k < 3; k++) {
+        const angle = (s.windows[k].pan + 1) * Math.PI / 4;
+        const toSide = Math.min(1, Math.SQRT2 * (side === "left" ? Math.cos(angle) : Math.sin(angle)));
+        windows += runs[k][side][i] * s.windows[k].gain * toSide;
+      }
       const sum = input[side][i] * s.live + windows * s.loop;
       const a = Math.abs(sum);
       output[side][i] = !Number.isFinite(sum) ? 0 : a <= 0.9 ? sum : Math.sign(sum) * (0.9 + 0.099 * Math.tanh((a - 0.9) / 0.099));
@@ -653,7 +669,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v23 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v24 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, with three windows played in grains: one buffer, always recording up to
     10 minutes, to put in front of anything. Window 1 is the bed (all of it); Windows 2 and 3 are small bits of it,
@@ -673,7 +689,8 @@ function process(s, c, input, output, n) {
       starts from its start, so the pedal's Play starts them all in step. Each window's Rev plays it backwards.
     - Hold End (button, or Ctrl or Alt held): Position moves the start and the end stays where it is.
     - Each window: Position (its start, oldest recorded on the left), Size (the part of what lies from Position to the
-      newest sound), Pitch, Speed (-2 to 2), Grain (10 to 500 ms), On, Level. It opens with Window 1 on all of it at full,
+      newest sound), Pitch, Speed (-2 to 2), Grain (10 to 500 ms), Pan (equal power, both sides full in the middle,
+      with an attenuverter), On, Level. The three Pans have no cc: the controller's encoders ran out. It opens with Window 1 on all of it at full,
       Windows 2 and 3 small and at 0, every Speed at 1, and every attenuverter at 0.
     - The screen: what is recorded, with a box for each window, and a close-up of the window last touched, drawn from
       the sound itself so the hits can be seen. With FINE held, moving Position zooms right in on the window's start,
