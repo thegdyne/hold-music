@@ -351,7 +351,8 @@ TEST_CASE ("Hold Music: stopped, the window follows Position and Size at once", 
 
 TEST_CASE ("Hold Music: Position slides the window and keeps its length, up to the newest sound", "[capsule]")
 {
-    auto rig = frozenNote ({ { "size_1", 20.0f } });
+    auto rig = frozenNote();
+    rig.values["size_1"] = 20.0f;
     const auto window = [&rig] {
         rig.play (0.3, silence);
         std::map<std::string, std::vector<float>> shown;
@@ -367,4 +368,66 @@ TEST_CASE ("Hold Music: Position slides the window and keeps its length, up to t
     const auto [begin2, length2] = window();
     CHECK (length2 < length0);
     CHECK (std::abs (begin2 + length2 - 600.0) < 0.01);
+}
+
+namespace
+{
+// Where the window is, from what the page is sent: begin and length, in seconds into the buffer.
+std::pair<double, double> windowOf (Rig& rig)
+{
+    std::map<std::string, std::vector<float>> shown;
+    rig.capsule->live ([&] (const char* name, std::span<const float> list) { shown[name] = { list.begin(), list.end() }; });
+    return { static_cast<double> (shown["reading"][0]), static_cast<double> (shown["reading"][1]) };
+}
+
+// Hits: a short burst of a note every half second from `from` seconds on, silence before.
+Input hitsFrom (double from)
+{
+    return [from] (double t) {
+        if (t < from)
+            return 0.0;
+        const auto into = std::fmod (t - from, 0.5);
+        return into < 0.1 ? 0.5 * std::sin (2.0 * std::numbers::pi * 220.0 * t) * (1.0 - into / 0.1) : 0.0;
+    };
+}
+}
+
+TEST_CASE ("Hold Music: Rec marks the loop: from the first hit after Rec to Rec let go of, the buffer never stopping", "[capsule]")
+{
+    // Opened recording: silence, then hits from 1.5 s; Rec let go of at 4 s. The loop is 1.5 s to 4 s, not all of it.
+    Rig rig { { { "balance", 100.0f } } };
+    rig.play (4.0, hitsFrom (1.5));
+    rig.values["rec"] = 0.0f;
+    rig.play (0.3, hitsFrom (1.5));
+    CHECK (rig.at ("play") == 1.0f);
+    CHECK (rig.moved.count ("position_1") == 1);
+    const auto [begin, length] = windowOf (rig);
+    const auto newest = 600.0;   // what was recorded ends at the buffer's end
+    CHECK (std::abs ((newest - begin) - 2.5) < 0.01);
+    CHECK (std::abs (length - 2.5) < 0.01);
+
+    // Rec again a little after a hit (within 30 ms): the next loop starts on that hit.
+    rig.play (0.02, hitsFrom (1.5));   // 4.32 s: a hit came at 4.0 s; the next at 4.5 s
+    rig.play (0.2, hitsFrom (1.5));    // 4.52 s
+    rig.values["rec"] = 1.0f;          // pressed 20 ms after the hit at 4.5 s
+    rig.play (1.0, hitsFrom (1.5));    // to 5.52 s
+    rig.values["rec"] = 0.0f;
+    rig.play (0.3, hitsFrom (1.5));
+    const auto [begin2, length2] = windowOf (rig);
+    CHECK (std::abs (length2 - 1.0) < 0.01);   // 4.5 s (the hit 20 ms before the press) to 5.5 s (the hit 20 ms before the release)
+    CHECK (begin2 > begin);
+}
+
+TEST_CASE ("Hold Music: Rec pressed in silence waits for the first hit to start the loop", "[capsule]")
+{
+    Rig rig { { { "balance", 100.0f }, { "rec", 0.0f }, { "play", 1.0f } } };
+    rig.play (1.0, silence);
+    rig.values["rec"] = 1.0f;          // pressed at 1 s; hits from 2 s
+    rig.play (2.0, hitsFrom (2.0));
+    rig.values["rec"] = 0.0f;          // let go of at 3 s
+    rig.play (0.3, hitsFrom (2.0));
+    const auto [begin, length] = windowOf (rig);
+    CHECK (std::abs (length - 1.0) < 0.01);
+    const auto heard = rig.play (1.0, silence);
+    CHECK (loudness (heard) > 0.05);
 }

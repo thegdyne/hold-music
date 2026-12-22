@@ -31,6 +31,9 @@
 // buffer is saved with the project and comes back frozen (saveData, loadData). The behaviour is the library README's
 // "The slice deck"; the page is ui/index.html, the sketch it came from handoff/prototype.html (v42).
 //
+// The buffer never stops recording. Rec marks the loop: from the first hit after it is pressed to when it is let go of
+// (Deck.h), and the capsule moves Position and Size there.
+//
 // The capsule does the transport, the count keys and the Grain presets itself, so they work from a controller with the
 // window closed: Rec, Play and Rev one at a time, Stop stopping them, Rec let go playing, Eject recording again; a count
 // key cutting the window (or, pressed again, not) with every slice plain. Picking slices and setting their knobs is the
@@ -186,6 +189,7 @@ public:
         {
             deck->prepare (rate, rumination::tickSamples, bufferSeconds);
             drift = {};
+            lastMarked = 0;
         }
         if (keeping)
             deck->tape().restore (keep);
@@ -267,6 +271,12 @@ public:
         }
         if (const auto v = take (setGrain); v >= 0)
             out (param::grain1, grainPresets[static_cast<std::size_t> (v)]);
+        // A loop Rec marked: Position and Size go to it.
+        if (const auto size = markedSize.exchange (-1.0, std::memory_order_acq_rel); size >= 0.0)
+        {
+            out (param::position1, static_cast<float> (markedPosition.load (std::memory_order_relaxed)));
+            out (param::size1, static_cast<float> (size));
+        }
     }
 
     // For the page, from the message thread. Places are seconds into the whole buffer (0 the oldest): the plugin sends
@@ -428,6 +438,12 @@ private:
             debugValues[i].store (debugNow[i], std::memory_order_relaxed);
 
         const auto& r = deck->read();
+        if (r.marked != lastMarked)
+        {
+            lastMarked = r.marked;
+            markedPosition.store (r.markedPosition * 100.0, std::memory_order_relaxed);
+            markedSize.store (r.markedSize * 100.0, std::memory_order_release);
+        }
         const std::array<double, 8> reading { r.begin * bufferSeconds, r.size * bufferSeconds, r.head * bufferSeconds,
                                               r.heard ? 1.0 : 0.0, r.frozen ? 1.0 : 0.0, r.recorded, r.speed,
                                               static_cast<double> (r.ejects) };
@@ -517,6 +533,8 @@ private:
     params::Resets<resetButtons.size()> resets { resetButtons };
     Settings was;
     bool prepared = false, wholeNext = true, recTurnedOff = false;
+    std::atomic<double> markedPosition { 0.0 }, markedSize { -1.0 };
+    std::uint32_t lastMarked = 0;
     std::atomic<int> setRec { -1 }, setPlay { -1 }, setRev { -1 }, setSlices { -1 }, setGrain { -1 };
     int untilPicture = 0;
 

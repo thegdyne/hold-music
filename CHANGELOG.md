@@ -15,6 +15,10 @@ The slice deck.
 - **Space**: the library reverb (Room to Space) with Size, Decay, Tone and Return, fed by the FX Sends.
 - **Mix**: Balance, then a ceiling.
 - **Modulation**: one Rossler at Rate, an attenuverter on every window knob, the Space's and Balance.
+- **Rec marks the loop**: the buffer never stops recording. The loop runs from the first hit after Rec is pressed (or
+  one just before it) to Rec let go of, snapped to hits; Position and Size are set to it, and can be moved after.
+- Position slides the window and keeps its length; Size is its length. ZOOM (key Z) zooms the close-up on the edge being
+  moved; FINE and Shift make moves finer.
 - Free time only: the deck's clock is parked for v1.1.
 - **Saved with the project**: every control, each slice's settings, and, frozen, the buffer itself.
 - The transport, the count keys and the Grain keys work from a controller with the window closed. Picking slices and
