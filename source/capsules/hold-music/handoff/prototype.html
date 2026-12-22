@@ -138,14 +138,19 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7297fec0665a692bae3c55ffe64eccbe3f9477d8/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7297fec0665a692bae3c55ffe64eccbe3f9477d8/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7297fec0665a692bae3c55ffe64eccbe3f9477d8/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7297fec0665a692bae3c55ffe64eccbe3f9477d8/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7297fec0665a692bae3c55ffe64eccbe3f9477d8/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7297fec0665a692bae3c55ffe64eccbe3f9477d8/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b456f7ceb4cef5b0b42a01fe837c1e9e45cf215f/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b456f7ceb4cef5b0b42a01fe837c1e9e45cf215f/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b456f7ceb4cef5b0b42a01fe837c1e9e45cf215f/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b456f7ceb4cef5b0b42a01fe837c1e9e45cf215f/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b456f7ceb4cef5b0b42a01fe837c1e9e45cf215f/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b456f7ceb4cef5b0b42a01fe837c1e9e45cf215f/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
+
+<style>
+.bare-key .key-label { display: none; }
+.dim-key { opacity: 0.28; pointer-events: none; }
+</style>
 
 <!-- ===== PANEL ===== -->
 <div class="panel" id="panel" style="width: 1580px;">
@@ -165,23 +170,37 @@
   </div>
 
   <div class="panel-row">
+    <div class="plate" style="flex: 1;">
+      <div class="section-label" id="slicesLabel"><span>Slices</span></div>
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-top: 4px;">
+        <div class="transport" id="countKeys"></div>
+        <div class="transport" id="sliceKeys"></div>
+        <div class="transport" id="sliceModes"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-row">
     <div class="well" style="flex: 1;">
       <div class="section-label" id="w1Label"><span>Window</span></div>
       <div style="display: flex; align-items: center;">
         <div style="flex: 1;"><div class="controls" id="w1Row"></div></div>
-        <div class="controls faders" id="w1Level" style="height: 220px;"></div>
+        <div class="controls faders" id="w1Level" style="height: 300px;"></div>
       </div>
     </div>
-    <div class="plate" style="flex: 0 0 200px;">
-      <div class="section-label" id="slicesLabel"><span>Slices</span></div>
-      <div class="controls" id="slicesRow" style="flex: 1;"></div>
+  </div>
+
+  <div class="panel-row">
+    <div class="plate" style="flex: 1;">
+      <div class="section-label" id="lockLabel"><span id="lockTitle">Slice: All</span></div>
+      <div class="controls" id="lockRow" style="padding-top: 6px;"></div>
     </div>
   </div>
 
   <div class="panel-row">
     <div class="plate" style="flex: 1.4;">
-      <div class="section-label" id="grainsLabel"><span>Grains</span></div>
-      <div class="controls faders" id="grainsRow" style="height: 200px;"></div>
+      <div class="section-label" id="grainsLabel"><span style="display: flex; align-items: center; gap: 14px;">Grains <span id="grainsOn" class="bare-key"></span></span></div>
+      <div class="controls faders" id="grainsRow" style="height: 280px;"></div>
     </div>
     <div class="plate" style="flex: 0.6;">
       <div class="section-label"><span>Modulation</span></div>
@@ -189,7 +208,7 @@
     </div>
     <div class="plate" style="flex: 0 0 220px;">
       <div class="section-label" id="mixLabel"><span>Mix</span></div>
-      <div class="controls faders" id="mixRow" style="height: 200px;"></div>
+      <div class="controls faders" id="mixRow" style="height: 280px;"></div>
     </div>
   </div>
 </div>
@@ -239,10 +258,29 @@ const c = Lab.controls(Lab.withMods([
   { id: "rtz",         name: "RTZ",       kind: "trigger", cc: 84, help: "Return to zero: back to the start of the window (its end, playing backwards)" },
   { id: "eject",       name: "Eject",     kind: "trigger", cc: 82, help: "Empties the buffer and starts recording again, from nothing" },
 
-  // Slices
-  { id: "slices_1",    ...slices,              cc: 25 },
+  // Slices: how many (the count keys), which is selected (the slice keys, or All), and which are muted (Mute, then
+  // slice keys). slices_1 and off_1 are what the count keys and Mute set; they aren't on the panel.
+  { id: "slices_1",    ...slices },
   { id: "off_1",       ...off },
-  { id: "slices_reset", name: "Reset",    kind: "trigger", help: "No slices, all of the window heard" },
+  { id: "count_2",     name: "2",  kind: "trigger", cc: 111, help: "Cuts the window into 2 slices. Pressed again, no slices" },
+  { id: "count_4",     name: "4",  kind: "trigger", cc: 112, help: "Cuts the window into 4 slices. Pressed again, no slices" },
+  { id: "count_8",     name: "8",  kind: "trigger", cc: 113, help: "Cuts the window into 8 slices. Pressed again, no slices" },
+  { id: "count_16",    name: "16", kind: "trigger", cc: 114, help: "Cuts the window into 16 slices. Pressed again, no slices" },
+  { id: "mute",        name: "Mute", kind: "toggle", def: 0, cc: 115,
+    help: "While it is lit (or held, from a controller), a slice key mutes or unmutes that slice instead of selecting it" },
+  { id: "all",         name: "All",  kind: "trigger", cc: 116, help: "Selects every slice: the Slice knobs then change them all" },
+  { id: "selected",    name: "Selected", min: -1, max: 15, def: -1 },
+
+  // The selected slice's own settings (its parameter locks), or every slice's with All
+  { id: "lock_chance", name: "Chance", min: 0, max: 1, def: 1, unit: "%", cc: 26,
+    help: "How likely this slice is to play, each time round. 100% always" },
+  { id: "lock_pitch",  name: "Pitch",  min: -24, max: 24, def: 0, unit: "st", cc: 27, help: "This slice higher or lower, on top of the window's Pitch" },
+  { id: "lock_level",  name: "Level",  min: 0, max: 1, def: 1, unit: "%", cc: 28, help: "How loud this slice is" },
+  { id: "lock_retrig", name: "Retrig", labels: ["1", "2", "3", "4", "8"], def: 0, cc: 42,
+    help: "Repeats the start of this slice: 2 plays its first half twice, 4 its first quarter four times" },
+  { id: "lock_rev",    name: "Rev",    kind: "toggle", def: 0, cc: 117, help: "Plays this slice backwards, inside the loop" },
+  { id: "lock_reset",  name: "Reset",     kind: "trigger", cc: 118, help: "Puts the selected slice back to plain (with All, every slice)" },
+  { id: "lock_reset_all", name: "Reset All", kind: "trigger", cc: 92, help: "Puts every slice back to plain, and unmutes them" },
 
   { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
     help: "On (or Ctrl or Alt held), moving Position moves the start and the end stays where it is" },
@@ -269,19 +307,28 @@ const c = Lab.controls(Lab.withMods([
   // What the close-up looks at: the whole window, or with FINE held right in on its start (Position) or end (Size).
   { id: "edge",        name: "Edge",      labels: ["Window", "Start", "End"], def: 0 },
 
+  // Each slice's locks, for the sound (hidden; set from `locks` in WIRING)
+  ...Array.from({ length: 16 }, (_, k) => [
+    { id: `lock_${k}_chance`, name: "Chance", min: 0, max: 1, def: 1, kind: "hidden" },
+    { id: `lock_${k}_pitch`, name: "Pitch", min: -24, max: 24, def: 0, kind: "hidden" },
+    { id: `lock_${k}_level`, name: "Level", min: 0, max: 1, def: 1, kind: "hidden" },
+    { id: `lock_${k}_rev`, name: "Rev", min: 0, max: 1, def: 0, kind: "hidden" },
+    { id: `lock_${k}_retrig`, name: "Retrig", min: 1, max: 8, def: 1, kind: "hidden" }]).flat(),
+
   // Resets, in panel order
   { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101, help: "Puts the window's knobs and Level back where they start" },
   { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102, help: "Turns the window's small modulation knobs to 0, so nothing in it moves" },
   { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 107, help: "Puts Balance back in the middle" },
   { id: "fine",         name: "Fine",      kind: "toggle",  cc: 99 }
-], { except: ["speed", "balance", "edge", "off_1", "slices_1"] }));
+], { except: ["speed", "balance", "edge", "off_1", "slices_1", "selected", "lock_chance", "lock_pitch", "lock_level"] }));
 </script>
 
 <!-- ===== WIRING ===== -->
 <script>
 const put = (id, part) => { document.getElementById(id).appendChild(part.el); return part; };
 // The deck set of knobs and fader caps, to go with the transport keys (the brass ones until they are rendered).
-Lab.look({ knob: "knob_deck", knob_small: "knob_deck_small", fader_cap: "fader_cap_deck", knobSize: 64, ticks: "#a49d90", track: "#6f6a60", amountSize: 36, amountLabel: "MOD", readable: true });
+Lab.look({ knob: "knob_deck", knob_small: "knob_deck_small", fader_cap: "fader_cap_deck", knobSize: 64, ticks: "#a49d90", track: "#6f6a60", amountSize: 36, amountLabel: "MOD", readable: true,
+  fader: { track: 30, cap: [46, 34] } });
 // Each window has its colour, on its knobs and its box on the screen.
 const colours = [["var(--amber)", "244, 184, 72"], ["var(--cyan)", "120, 205, 215"], ["var(--coral)", "232, 118, 92"]];
 
@@ -310,13 +357,7 @@ for (const w of [1]) {
   put(`w${w}Row`, Lab.knob(c["speed_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["grain_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["pan_" + w], { colour }));
-  // A new number of slices starts with them all on.
-  put("slicesRow", Lab.knob(c["slices_" + w], { colour }));
-  let count = c["slices_" + w].getScaledValue();
-  c["slices_" + w].valueChangedEvent.addListener(() => {
-    if (c["slices_" + w].getScaledValue() !== count) c["off_" + w].setScaledValue(0);
-    count = c["slices_" + w].getScaledValue();
-  });
+
   put(`w${w}Level`, Lab.fader(c["level_" + w]));
   put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "level"].map(id => `${id}_${w}`) },
     { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
@@ -358,8 +399,104 @@ put("transport", Lab.key(c.play, { symbol: "play", width: 128 }));
 put("transport", Lab.key(c.rev, { symbol: "rev", width: 128 }));
 put("transport", Lab.key(c.rtz, { symbol: "rtz", width: 128 }));
 put("transport", Lab.key(c.eject, { symbol: "eject", width: 128 }));
-put("slicesLabel", Lab.resets(c, [{ id: "slices_reset", knobs: ["slices_1", "off_1"] }]));
-put("grainsLabel", window.RUMINATION_STRIPS.key_power ? Lab.key(c.grains_1, { symbol: "power", width: 72 }) : Lab.button(c.grains_1));
+put("grainsOn", Lab.key(c.grains_1, { symbol: "power", width: 58 }));
+
+// ---- Slices, as an Octatrack's: count keys, sixteen slice keys, Mute and All, and the selected slice's locks ----
+// Each slice's locks live here, in `locks`, and go to the sound as hidden controls (lock_<k>_<what>); the plugin keeps
+// them with the project as data.
+const SLICES = [0, 2, 4, 8, 16], RETRIGS = [1, 2, 3, 4, 8];
+const sliceCount = () => SLICES[Math.round(c.slices_1.getScaledValue())] || 0;
+const offBits = () => Math.round(c.off_1.getScaledValue());
+const selected = () => Math.round(c.selected.getScaledValue());
+const plain = () => ({ chance: 1, semitones: 0, level: 1, reverse: false, retrig: 1 });
+const locks = Array.from({ length: 16 }, plain);
+const sendLock = k => {
+  const s = locks[k];
+  c[`lock_${k}_chance`].setScaledValue(s.chance); c[`lock_${k}_pitch`].setScaledValue(s.semitones);
+  c[`lock_${k}_level`].setScaledValue(s.level); c[`lock_${k}_rev`].setScaledValue(s.reverse ? 1 : 0);
+  c[`lock_${k}_retrig`].setScaledValue(s.retrig);
+};
+// The count keys: the one in use lit. A new count starts with every slice plain, unmuted and All selected.
+const countKeys = [2, 4, 8, 16].map((n, i) => {
+  const key = Lab.key(c["count_" + n], { symbol: "n" + n, width: 56, frame: () => (sliceCount() === n ? 1 : 0) });
+  c["count_" + n].valueChangedEvent.addListener(() => {
+    if (!c["count_" + n].isOn()) return;
+    c.slices_1.setScaledValue(sliceCount() === n ? 0 : i + 1);
+  });
+  return put("countKeys", key);
+});
+c.slices_1.valueChangedEvent.addListener(() => {
+  c.off_1.setScaledValue(0);
+  c.selected.setScaledValue(-1);
+  locks.forEach((s, k) => { Object.assign(s, plain()); sendLock(k); });
+  countKeys.forEach(key => key.show());
+  showSlices();
+});
+// The slice keys: selected lit amber, muted with a red lamp. Past the count, dim.
+const sliceControls = Array.from({ length: 16 }, (_, k) => Lab.control({ id: "slice_" + k, name: String(k + 1), kind: "trigger",
+  help: "Selects this slice, so the Slice knobs change it. With Mute lit, mutes or unmutes it" }));
+const sliceKeys = sliceControls.map((state, k) => {
+  const key = Lab.key(state, { symbol: "n" + (k + 1), width: 50, label: "",
+    frame: () => (selected() === k ? 1 : 0) + ((offBits() >> k) & 1 ? 2 : 0) });
+  state.valueChangedEvent.addListener(() => { if (state.isOn()) pressSlice(k); });
+  return put("sliceKeys", key);
+});
+function pressSlice(k) {
+  if (k >= sliceCount()) return;
+  if (c.mute.isOn()) c.off_1.setScaledValue(offBits() ^ (1 << k));
+  else c.selected.setScaledValue(selected() === k ? -1 : k);
+}
+const allKey = Lab.key(c.all, { symbol: "all", width: 64, lit: () => selected() < 0 && sliceCount() > 0 });
+c.all.valueChangedEvent.addListener(() => { if (c.all.isOn()) c.selected.setScaledValue(-1); });
+put("sliceModes", Lab.key(c.mute, { symbol: "mute", width: 64 }));
+put("sliceModes", allKey);
+function showSlices() {
+  const n = sliceCount();
+  sliceKeys.forEach((key, k) => { key.show(); key.el.classList.toggle("dim-key", k >= n); });
+  allKey.show();
+}
+c.off_1.valueChangedEvent.addListener(showSlices);
+
+// The Slice knobs: the selected slice's locks, or, with All, every slice's at once.
+const lockKnob = id => put("lockRow", Lab.knob(c[id], { colour: "var(--amber)" }));
+["lock_chance", "lock_pitch", "lock_level", "lock_retrig"].forEach(lockKnob);
+put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 64 }));
+put("lockLabel", Lab.resets(c, [{ id: "lock_reset", knobs: [] }, { id: "lock_reset_all", knobs: [] }]));
+c.lock_pitch.text = () => { const n = Math.round(c.lock_pitch.getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
+let loading = false;
+const fromKnobs = () => ({ chance: c.lock_chance.getScaledValue(), semitones: Math.round(c.lock_pitch.getScaledValue()),
+  level: c.lock_level.getScaledValue(), reverse: c.lock_rev.isOn(), retrig: RETRIGS[Math.round(c.lock_retrig.getScaledValue())] });
+const toKnobs = s => {
+  loading = true;
+  c.lock_chance.setScaledValue(s.chance); c.lock_pitch.setScaledValue(s.semitones); c.lock_level.setScaledValue(s.level);
+  c.lock_rev.setNormalisedValue(s.reverse ? 1 : 0); c.lock_retrig.setScaledValue(RETRIGS.indexOf(s.retrig));
+  loading = false;
+};
+for (const [id, what] of [["lock_chance", "chance"], ["lock_pitch", "semitones"], ["lock_level", "level"], ["lock_rev", "reverse"], ["lock_retrig", "retrig"]])
+  c[id].valueChangedEvent.addListener(() => {
+    if (loading) return;
+    const value = fromKnobs()[what], k = selected();
+    for (const j of k < 0 ? [...Array(16).keys()] : [k]) { locks[j][what] = value; sendLock(j); }
+  });
+c.selected.valueChangedEvent.addListener(() => {
+  const k = selected();
+  document.getElementById("lockTitle").textContent = k < 0 ? "Slice: All" : "Slice " + (k + 1);
+  if (k >= 0) toKnobs(locks[k]);
+  showSlices();
+});
+c.lock_reset.valueChangedEvent.addListener(() => {
+  if (!c.lock_reset.isOn()) return;
+  const k = selected();
+  for (const j of k < 0 ? [...Array(16).keys()] : [k]) { Object.assign(locks[j], plain()); sendLock(j); }
+  toKnobs(plain());
+});
+c.lock_reset_all.valueChangedEvent.addListener(() => {
+  if (!c.lock_reset_all.isOn()) return;
+  locks.forEach((s, j) => { Object.assign(s, plain()); sendLock(j); });
+  c.off_1.setScaledValue(0);
+  toKnobs(plain());
+});
+showSlices();
 put("holdEndButton", Lab.button(c.hold_end));
 for (const id of ["cloud", "shimmer", "width"]) put("grainsRow", Lab.fader(c[id]));
 put("grainsLabel", Lab.resets(c, [{ id: "grains_reset", knobs: ["cloud", "shimmer", "width"] },
@@ -400,7 +537,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v32";
+const SKETCH = "v33";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -410,23 +547,21 @@ const trail = [];
 const closeArea = { x: 40, y: 280, w: 2400 - 80 - 360 - 40, h: 230 }, wholeArea = { x: 40, y: 140, w: closeArea.w, h: 70 };
 const BUFFER_LEAST = 0.04 / 600;   // a window's shortest, as a part of the buffer
 
-// Slices: how many a window has (0 for none), and whether one is off.
-const SLICES = [0, 2, 4, 8, 16];
-const sliceCount = w => SLICES[Math.round(c["slices_" + w].getScaledValue())] || 0;
-const offBits = w => Math.round(c["off_" + w].getScaledValue());
-const sliceAt = (p, w) => {
+const sliceAtOld = (p, w) => {
   if (!last || p.y < closeArea.y || p.y > closeArea.y + closeArea.h) return -1;
-  const n = sliceCount(w), win = last.windows[w - 1];
+  const n = sliceCount(), win = last.windows[w - 1];
   if (n < 2) return -1;
   const at = last.zoomFrom + (p.x - closeArea.x) / closeArea.w * (last.zoomTo - last.zoomFrom), into = (at - win.begin) / win.size;
   return into < 0 || into >= 1 ? -1 : Math.min(n - 1, Math.floor(into * n));
 };
 // Clicking a slice turns it off or on; dragging across more sets them the same way.
+const sliceAt = p => sliceAtOld(p, 1);
+// Clicking a slice selects it; with Mute lit it mutes or unmutes it, and dragging does the same to more.
 let painting = null;
 const paint = k => {
   if (!painting || k < 0) return;
-  const bits = offBits(painting.window), now = painting.off ? bits | (1 << k) : bits & ~(1 << k);
-  if (now !== bits) c["off_" + painting.window].setScaledValue(now);
+  const bits = offBits(), now = painting.off ? bits | (1 << k) : bits & ~(1 << k);
+  if (now !== bits) c.off_1.setScaledValue(now);
 };
 
 // Drag a window's start or end in the close-up: the start keeps the end where it is. Shift (or FINE) moves it 12
@@ -442,10 +577,10 @@ const edgeAt = p => {
 };
 canvas.addEventListener("pointermove", e => {
   const p = canvasPoint(e);
-  if (painting) return paint(sliceAt(p, painting.window));
+  if (painting) return paint(sliceAt(p));
   if (!dragging) {
     hover = edgeAt(p);
-    canvas.style.cursor = hover ? "ew-resize" : last && sliceAt(p, last.focus + 1) >= 0 ? "pointer" : "default";
+    canvas.style.cursor = hover ? "ew-resize" : last && sliceAt(p) >= 0 ? "pointer" : "default";
     return;
   }
   const fine = e.shiftKey || c.fine.isOn() ? 12 : 1;
@@ -465,9 +600,10 @@ canvas.addEventListener("pointerdown", e => {
     canvas.setPointerCapture(e.pointerId);
     return;
   }
-  const k = sliceAt(p, last.focus + 1);
+  const k = sliceAt(p);
+  if (k >= 0 && !c.mute.isOn()) return c.selected.setScaledValue(selected() === k ? -1 : k);
   if (k >= 0) {
-    painting = { window: last.focus + 1, off: !((offBits(last.focus + 1) >> k) & 1) };
+    painting = { off: !((offBits() >> k) & 1) };
     paint(k);
     canvas.setPointerCapture(e.pointerId);
     return;
@@ -477,7 +613,7 @@ canvas.addEventListener("pointerdown", e => {
   void at;
 });
 const letGo = () => { dragging = null; painting = null; };
-canvas.addEventListener("dblclick", e => { if (last && sliceAt(canvasPoint(e), 1) >= 0) c.off_1.setScaledValue(0); });
+
 canvas.addEventListener("pointerup", letGo);
 canvas.addEventListener("pointercancel", letGo);
 
@@ -531,9 +667,24 @@ function draw(t) {
     ctx.fillRect(at, close.y + (close.h - tall) / 2, Math.max(1, bar - 1), tall);
   }
   // Its slices: a line between each, and the off ones dark with a cross.
-  const n = sliceCount(k + 1), bits = offBits(k + 1);
+  const n = sliceCount(), bits = offBits();
   for (let s = 0; s < n; s++) {
     const x0 = startX + (endX - startX) * s / n, x1 = startX + (endX - startX) * (s + 1) / n;
+    // Its locks, along the top: chance as a bar, then pitch, reverse, retrig and level when they aren't plain.
+    const own = locks[s], marks = [];
+    if (own.semitones) marks.push((own.semitones > 0 ? "+" : "") + own.semitones);
+    if (own.reverse) marks.push("REV");
+    if (own.retrig > 1) marks.push("x" + own.retrig);
+    if (own.level < 0.995) marks.push(Math.round(own.level * 100) + "%");
+    ctx.fillStyle = "rgba(255, 172, 69, 0.85)";
+    if (own.chance < 0.995) ctx.fillRect(x0 + 4, close.y + 4, Math.max(2, (x1 - x0 - 8) * own.chance), 5);
+    ctx.font = mono(700, 20);
+    ctx.fillText(marks.join(" "), x0 + 6, close.y + 32, x1 - x0 - 10);
+    if (selected() === s) {
+      ctx.strokeStyle = "#ffac45";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(x0 + 2, close.y + 2, x1 - x0 - 4, close.h - 4);
+    }
     if ((bits >> s) & 1) {
       ctx.fillStyle = "rgba(18, 18, 14, 0.78)";
       ctx.fillRect(x0, close.y, x1 - x0, close.h);
@@ -665,7 +816,9 @@ function process(s, c, input, output, n) {
     const f = w.window.run({ position: v["position_" + i], size: v["size_" + i], semitones: Math.round(v["pitch_" + i]),
       speed: v["speed_" + i] * (c.rev >= 0.5 ? -1 : 1), grain: v["grain_" + i], playing: running, restarts: s.restarts,
       grains: c["grains_" + i] >= 0.5, cloud: v.cloud, shimmer: v.shimmer, width: v.width,
-      slices: [0, 2, 4, 8, 16][Math.round(c["slices_" + i])] || 0, off: offOf(c["off_" + i]) });
+      slices: [0, 2, 4, 8, 16][Math.round(c["slices_" + i])] || 0, off: offOf(c["off_" + i]),
+      locks: Array.from({ length: 16 }, (_, k) => ({ chance: c[`lock_${k}_chance`], semitones: c[`lock_${k}_pitch`],
+        level: c[`lock_${k}_level`], reverse: c[`lock_${k}_rev`] >= 0.5, retrig: Math.round(c[`lock_${k}_retrig`]) })) });
     const playing = true;
     w.to = playing ? v["level_" + i] : 0;
     w.panTo = Math.max(-1, Math.min(1, v["pan_" + i]));
@@ -743,7 +896,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v32 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v33 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, worked like a tape deck: one buffer, recording up to 10 minutes, to
     put in front of anything, and one window into it played in grains, which can be cut into slices. The window can
