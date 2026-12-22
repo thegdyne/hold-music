@@ -315,11 +315,11 @@ const c = Lab.controls(Lab.withMods([
 
   // Grains: on or off, then how they sound
   { id: "space_type",   name: "Type",   labels: ["Room", "Chamber", "Hall", "Plate", "Spring", "Shimmer", "Space"], def: 3, cc: 97,
-    help: "Which space the slices' Send goes to" },
+    help: "Which space the FX Sends go to" },
   { id: "space_size",   name: "Size",   min: 0.5, max: 2, def: 1, unit: "x", cc: 55, help: "How big the space is, against its type's own" },
   { id: "space_decay",  name: "Decay",  min: 0.5, max: 2, def: 1, unit: "x", cc: 56, help: "How long it rings, against its type's own" },
   { id: "space_tone",   name: "Tone",   min: 0, max: 1, def: 0.5, unit: "%", cc: 57, help: "Dark to bright. In the middle, the type's own" },
-  { id: "space_return", name: "Return", min: 0, max: 1, def: 0.7, unit: "%", cc: 58, help: "How loud the space comes back. Each slice's Send says how much of it goes in" },
+  { id: "space_return", name: "Return", min: 0, max: 1, def: 0.7, unit: "%", cc: 58, help: "How loud the space comes back. The window's and each slice's FX Send say how much goes in" },
   { id: "space_reset",  name: "Reset",  kind: "trigger", help: "Puts Size, Decay, Tone and Return back" },
   { id: "space_mod_reset", name: "Reset Mod", kind: "trigger", help: "Turns the Space's small modulation knobs to 0" },
   { id: "grain_tight",  name: "Tight",  kind: "trigger", cc: 31, help: "Grain 20 ms: drums and anything sharp" },
