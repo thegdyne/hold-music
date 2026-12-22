@@ -170,17 +170,6 @@
   </div>
 
   <div class="panel-row">
-    <div class="plate" style="flex: 1;">
-      <div class="section-label" id="slicesLabel"><span>Slices</span></div>
-      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-top: 4px;">
-        <div class="transport" id="countKeys"></div>
-        <div class="transport" id="sliceKeys"></div>
-        <div class="transport" id="sliceModes"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="panel-row">
     <div class="well" style="flex: 1;">
       <div class="section-label" id="w1Label"><span>Window</span></div>
       <div style="display: flex; align-items: center;">
@@ -192,8 +181,13 @@
 
   <div class="panel-row">
     <div class="plate" style="flex: 1;">
-      <div class="section-label" id="lockLabel"><span id="lockTitle">Slice: All</span></div>
-      <div class="controls" id="lockRow" style="padding-top: 6px;"></div>
+      <div class="section-label" id="lockLabel"><span>Slices <span id="lockTitle" style="color: #ffac45; margin-left: 10px;">Editing: All</span></span></div>
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-top: 4px;">
+        <div class="transport bare-key" id="countKeys"></div>
+        <div class="transport bare-key" id="sliceKeys"></div>
+        <div class="transport bare-key" id="sliceModes"></div>
+      </div>
+      <div class="controls" id="lockRow" style="padding-top: 4px;"></div>
     </div>
   </div>
 
@@ -418,7 +412,7 @@ const sendLock = k => {
 };
 // The count keys: the one in use lit. A new count starts with every slice plain, unmuted and All selected.
 const countKeys = [2, 4, 8, 16].map((n, i) => {
-  const key = Lab.key(c["count_" + n], { symbol: "n" + n, width: 56, frame: () => (sliceCount() === n ? 1 : 0) });
+  const key = Lab.key(c["count_" + n], { symbol: "n" + n, width: 66, frame: () => (sliceCount() === n ? 1 : 0) });
   c["count_" + n].valueChangedEvent.addListener(() => {
     if (!c["count_" + n].isOn()) return;
     c.slices_1.setScaledValue(sliceCount() === n ? 0 : i + 1);
@@ -436,7 +430,7 @@ c.slices_1.valueChangedEvent.addListener(() => {
 const sliceControls = Array.from({ length: 16 }, (_, k) => Lab.control({ id: "slice_" + k, name: String(k + 1), kind: "trigger",
   help: "Selects this slice, so the Slice knobs change it. With Mute lit, mutes or unmutes it" }));
 const sliceKeys = sliceControls.map((state, k) => {
-  const key = Lab.key(state, { symbol: "n" + (k + 1), width: 50, label: "",
+  const key = Lab.key(state, { symbol: "n" + (k + 1), width: 58,
     frame: () => (selected() === k ? 1 : 0) + ((offBits() >> k) & 1 ? 2 : 0) });
   state.valueChangedEvent.addListener(() => { if (state.isOn()) pressSlice(k); });
   return put("sliceKeys", key);
@@ -446,9 +440,9 @@ function pressSlice(k) {
   if (c.mute.isOn()) c.off_1.setScaledValue(offBits() ^ (1 << k));
   else c.selected.setScaledValue(selected() === k ? -1 : k);
 }
-const allKey = Lab.key(c.all, { symbol: "all", width: 64, lit: () => selected() < 0 && sliceCount() > 0 });
+const allKey = Lab.key(c.all, { symbol: "all", width: 72, lit: () => selected() < 0 && sliceCount() > 0 });
 c.all.valueChangedEvent.addListener(() => { if (c.all.isOn()) c.selected.setScaledValue(-1); });
-put("sliceModes", Lab.key(c.mute, { symbol: "mute", width: 64 }));
+put("sliceModes", Lab.key(c.mute, { symbol: "mute", width: 72 }));
 put("sliceModes", allKey);
 function showSlices() {
   const n = sliceCount();
@@ -480,7 +474,7 @@ for (const [id, what] of [["lock_chance", "chance"], ["lock_pitch", "semitones"]
   });
 c.selected.valueChangedEvent.addListener(() => {
   const k = selected();
-  document.getElementById("lockTitle").textContent = k < 0 ? "Slice: All" : "Slice " + (k + 1);
+  document.getElementById("lockTitle").textContent = k < 0 ? "Editing: All" : "Editing: Slice " + (k + 1);
   if (k >= 0) toKnobs(locks[k]);
   showSlices();
 });
