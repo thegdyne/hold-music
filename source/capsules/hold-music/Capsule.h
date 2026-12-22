@@ -299,6 +299,7 @@ public:
         send ("reading", shownReading);   // begin, size, head (s), heard, frozen, recorded (s), speed as played, ejects
         send ("picture", shownPicture);   // whole from and to, close-up from and to (s)
         send ("drift", shownDrift);       // the Rossler's x and y
+        send ("mark", shownMark);         // Rec's start: armed, waiting for a hit, where it is (s into the buffer)
         send ("wave", shownWave);
         send ("zoom", shownZoom);
     }
@@ -449,6 +450,9 @@ private:
                                               static_cast<double> (r.ejects) };
         for (std::size_t i = 0; i < reading.size(); ++i)
             put (shownReading[i], reading[i]);
+        put (shownMark[0], r.armed ? 1.0 : 0.0);
+        put (shownMark[1], r.waiting ? 1.0 : 0.0);
+        put (shownMark[2], bufferSeconds - r.startAgo);
         debugValues[12].store (r.begin * bufferSeconds, std::memory_order_relaxed);
         debugValues[13].store (r.size * bufferSeconds, std::memory_order_relaxed);
         debugValues[14].store (r.recorded, std::memory_order_relaxed);
@@ -543,6 +547,7 @@ private:
     Values<8> shownReading {};
     Values<4> shownPicture { 0.0f, 600.0f, 0.0f, 600.0f };
     Values<2> shownDrift {};
+    Values<3> shownMark {};
     std::array<std::atomic<double>, 15> debugValues {};
     std::uint64_t debugTick = 0;
     Values<columns> shownWave {}, shownZoom {};

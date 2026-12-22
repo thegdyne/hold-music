@@ -464,6 +464,16 @@ function draw(t) {
   t.windows.forEach((win, k) => Lab.waveBox(ctx, whole, {
     wave: t.wave, begin: (win.begin - wf) / ws, size: win.size / ws, head: (win.head - wf) / ws, on: t.on && win.heard,
     colour: colours[k][1], bars: k === 0 }));
+  // Where Rec's loop will start: a red line on the strip (dashed at the press while it waits for the first hit).
+  if (t.startMark) {
+    const x = whole.x + (t.startMark.at - wf) / ws * whole.w;
+    ctx.save();
+    ctx.strokeStyle = "#ff5a4a";
+    ctx.lineWidth = 4;
+    if (t.startMark.waiting) ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.moveTo(x, whole.y - 6); ctx.lineTo(x, whole.y + whole.h + 6); ctx.stroke();
+    ctx.restore();
+  }
   ctx.font = mono(600, 30);
   ctx.fillStyle = ink(0.55);
   ctx.fillText(`RECORDED: ${seconds(t.recorded)} OF ${seconds(BUFFER)}   ${seconds(ws * BUFFER)} AGO`, left, 152);
@@ -613,11 +623,12 @@ if (plugin) {
     if (changed.includes("out")) out.hit(live.out);
     if (changed.includes("in")) c.input_level.showPeak?.(live.in);
     if (changed.includes("moved")) Lab.showMoved(c, live.moved);
-    if (!["reading", "picture", "wave", "zoom", "drift"].some(name => changed.includes(name))) return;
+    if (!["reading", "picture", "wave", "zoom", "drift", "mark"].some(name => changed.includes(name))) return;
     if (!live.reading || !live.picture || !live.wave || !live.zoom || !live.drift) return;
     // Places come in seconds into the buffer (finer than parts of it would arrive); the screen works in parts.
     const [beginS, sizeS, headS, heard, frozen, recorded, speed, ejected] = live.reading, p = live.picture.map(s => s / BUFFER);
     const [begin, size, head] = [beginS / BUFFER, sizeS / BUFFER, headS / BUFFER];
+    const mark = live.mark || [0, 0, BUFFER];
     // The screen says EJECTED for about a tenth of a second after an Eject.
     if (ejects !== null && ejected !== ejects) ejectedUntil = performance.now() + 110;
     ejects = ejected;
@@ -633,13 +644,20 @@ if (plugin) {
       headline = fw.heard ? (c.rev.isOn() ? "PLAYING BACKWARDS" : "PLAYING") : "PLAYING: LEVEL DOWN";
       hint = !fw.heard ? "Bring up Level to hear the window." : sliceCount() === 0 ? "Speed slows or reverses it without changing its pitch. Slices cuts it into parts you can turn off."
         : "Pick a slice (its key, or click it here) and set its Chance, Pitch, Level, Retrig and Rev; Mute mutes it. Alt-drag here mutes several.";
+    } else if (mark[0] > 0.5 && mark[1] > 0.5) {
+      headline = "RECORDING: WAITING FOR A HIT";
+      hint = "The loop will start on your first hit. Press Rec again on the downbeat to end it there and play it.";
+    } else if (mark[0] > 0.5) {
+      headline = "RECORDING FROM THE FIRST HIT";
+      hint = "The loop starts at the marker. Press Rec again on the downbeat to end it there and play it.";
     } else {
       headline = "RECORDING";
       hint = "It keeps the last 10 minutes. Rec again or Play stops recording and plays it; Stop holds it.";
     }
     last = { on, headline, hint, wave: live.wave, zoom: live.zoom, wholeFrom: p[0], wholeTo: p[1], zoomFrom: p[2], zoomTo: p[3], recorded,
       first: 1 - recorded / BUFFER, focus: 0, edge: Math.round(c.edge.getScaledValue()), speeds: [speed],
-      grain: Math.round(c.grain_1.getScaledValue() * 1000), windows: [fw] };
+      grain: Math.round(c.grain_1.getScaledValue() * 1000), windows: [fw],
+      startMark: !on && mark[0] > 0.5 ? { at: mark[2] / BUFFER, waiting: mark[1] > 0.5 } : null };
     trail.push([live.drift[0], live.drift[1]]);
     if (trail.length > 150) trail.shift();
     draw(last);
