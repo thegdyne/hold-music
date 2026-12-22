@@ -138,12 +138,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@5424088298f20287559da3538b55a562ee0bd04a/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@5424088298f20287559da3538b55a562ee0bd04a/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@5424088298f20287559da3538b55a562ee0bd04a/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@5424088298f20287559da3538b55a562ee0bd04a/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@5424088298f20287559da3538b55a562ee0bd04a/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@5424088298f20287559da3538b55a562ee0bd04a/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1b23244dd48d48805b59b9be620122c32f7471af/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1b23244dd48d48805b59b9be620122c32f7471af/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1b23244dd48d48805b59b9be620122c32f7471af/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1b23244dd48d48805b59b9be620122c32f7471af/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1b23244dd48d48805b59b9be620122c32f7471af/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@1b23244dd48d48805b59b9be620122c32f7471af/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -361,7 +361,7 @@ const c = Lab.controls(Lab.withMods([
 <script>
 const put = (id, part) => { document.getElementById(id).appendChild(part.el); return part; };
 // The deck set of knobs and fader caps, to go with the transport keys (the brass ones until they are rendered).
-Lab.look({ knob: "knob_deck", knob_small: "knob_deck_small", fader_cap: "fader_cap_deck", knobSize: 64, ticks: "#a49d90", track: "#6f6a60", amountSize: 36, amountLabel: "MOD", readable: "large", headers: "inline",
+Lab.look({ knob: "knob_deck", knob_small: "knob_deck_small", fader_cap: "fader_cap_deck", ticks: "#a49d90", track: "#6f6a60", amountSize: 36, amountLabel: "MOD", readable: "large", headers: "inline",
   fader: { track: 30, cap: [46, 34] } });
 // Each window has its colour, on its knobs and its box on the screen.
 const colours = [["var(--amber)", "244, 184, 72"], ["var(--cyan)", "120, 205, 215"], ["var(--coral)", "232, 118, 92"]];
@@ -730,7 +730,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v38.6";
+const SKETCH = "v38.7";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
