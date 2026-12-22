@@ -302,9 +302,9 @@ const c = Lab.controls(Lab.withMods([
 
   // The clock: the song's tempo (the host's, in the plugin) and Sync
   { id: "tempo",       name: "Tempo",  min: 60, max: 180, def: 90, unit: "", cc: 45,
-    help: "The song's tempo. In the plugin it is the host's, and this knob isn't there" },
+    help: "The tempo Sync keeps when no host clock is running (standalone, or Logic stopped). While the host plays, its tempo counts and this is greyed" },
   { id: "sync",        name: "Sync",   kind: "toggle", def: 1, cc: 85,
-    help: "On: Size is whole beats, Speed steps (x0.25 to x2), and the playhead follows the song's clock. Off: free" },
+    help: "Lit (the start): Size is whole beats, Speed steps, and the playhead keeps time: with the host's clock while it plays, else with Tempo. Press it to run free: Size in seconds, Speed smooth, no tempo" },
   { id: "slice_clear", name: "Unselect", kind: "trigger", cc: 119, help: "Unselects every slice: the knobs change nothing until you pick one. Esc on the keyboard too" },
   { id: "slice_invert", name: "Invert", kind: "trigger", cc: 120, help: "Selects every slice that isn't selected, and unselects those that are. I on the keyboard too" },
   { id: "lock_reset",  name: "Reset",     kind: "trigger", cc: 118, help: "Puts the selected slice back to plain (with All, every slice)" },
