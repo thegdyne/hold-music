@@ -156,16 +156,17 @@
 .section-label { justify-content: flex-start; gap: 18px; }
 .float-label { position: relative; }
 /* Readable, bigger: the panel is shown at about half its size, so its small print has to be large to be read. */
-.lab-readable .ctrl-label { font-size: 17px; line-height: 20px; height: 20px; }
+.lab-readable .ctrl-label { font-size: 19px; line-height: 22px; height: 22px; color: #efe2c4; }
 .lab-readable .cc-badge { font-size: 12px; line-height: 15px; }
 .lab-readable .src-badge { font-size: 12px; line-height: 15px; height: 16px; }
-.lab-readable .att-val { font-size: 14px; line-height: 17px; height: 18px; }
-.att-word { font-size: 12px; }
-.lab-readable .key-label { font-size: 16px; }
-.lab-readable .section-label { font-size: 18px; }
-.lab-readable .pill-btn, .lab-readable .resets .pill-btn { font-size: 15px; }
-.section-label .resets .pill-btn { height: 26px; }
-.choice-row .pill-btn { font-size: 14px; height: 28px; }
+.lab-readable .att-val { font-size: 15px; line-height: 18px; height: 19px; }
+.att-word { font-size: 12px; color: #d8c8a6; }
+.att-num { width: 4.6ch; }
+.lab-readable .key-label { font-size: 18px; }
+.lab-readable .section-label { font-size: 20px; }
+.lab-readable .pill-btn, .lab-readable .resets .pill-btn { font-size: 16px; }
+.section-label .resets .pill-btn { height: 28px; }
+.choice-row .pill-btn { font-size: 15px; height: 30px; }
 .input-strip, .input-strip span { font-size: 14px; }
 .float-label > .section-label { position: absolute; top: 9px; left: 16px; z-index: 2; }
 /* Slices: its buttons stay put at the right; what it is editing has the room to their left. */
@@ -208,9 +209,9 @@
     <div class="plate" style="flex: 1;">
       <div class="section-label" id="lockLabel"><span>Slices <span id="lockTitle" style="color: #ffac45; margin-left: 10px;"></span></span></div>
       <div class="transport bare-key" id="sliceKeys" style="padding-top: 6px;"></div>
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-top: 10px;">
         <div class="transport bare-key" id="countKeys"></div>
-        <div class="controls" id="lockRow" style="flex: 1; flex-wrap: nowrap; gap: 10px; justify-content: space-evenly;"></div>
+        <div class="controls" id="lockRow" style="flex: 1; flex-wrap: nowrap; gap: 2px; justify-content: space-between; min-width: 0;"></div>
         <div class="transport" id="sliceModes"></div>
       </div>
     </div>
@@ -532,7 +533,7 @@ const sendLock = k => {
 };
 // The count keys: the one in use lit. A new count starts with every slice plain, unmuted and All selected.
 const countKeys = [2, 4, 8, 16].map((n, i) => {
-  const key = Lab.key(c["count_" + n], { symbol: "n" + n, width: 62, frame: () => (sliceCount() === n ? 1 : 0) });
+  const key = Lab.key(c["count_" + n], { symbol: "n" + n, width: 54, frame: () => (sliceCount() === n ? 1 : 0) });
   c["count_" + n].valueChangedEvent.addListener(() => {
     if (!c["count_" + n].isOn()) return;
     c.slices_1.setScaledValue(sliceCount() === n ? 0 : i + 1);
@@ -969,7 +970,7 @@ function draw(t) {
   ctx.font = mono(500, 22);
   ctx.fillStyle = ink(0.35);
   ctx.textAlign = "right";
-  ctx.fillText("SKETCH " + SKETCH + "  LIBRARY " + LIBRARY, W - 40, 950);
+  ctx.fillText("SKETCH " + SKETCH + "  LIBRARY " + LIBRARY, W - 40, 40);
   ctx.textAlign = "left";
 }
 const still = { begin: 0, size: 1, head: 0, heard: false };
