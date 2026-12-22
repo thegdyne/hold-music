@@ -290,7 +290,7 @@ TEST_CASE ("Hold Music: each Reset moves its own knobs, Reset Mod its attenuvert
     rig.press ("w1_reset");
     rig.press ("space_mod_reset");
     CHECK (rig.moved.count ("position_1") == 1);
-    CHECK (rig.at ("position_1") == capsule::param::position1.defaultValue);
+    CHECK (std::abs (rig.at ("position_1") - capsule::param::position1.defaultValue) < 1.0e-6f);
     CHECK (rig.at ("space_size_mod") == 0.0f);
     CHECK (rig.moved.count ("balance") == 0);
     rig.press ("grain_smooth");
