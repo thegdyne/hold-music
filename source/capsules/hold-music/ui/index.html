@@ -316,7 +316,7 @@ let heldEnds = null;
 const holding = () => c.hold_end.isOn() || keys.ctrl || keys.alt;
 const holdChanged = () => { if (!holding()) heldEnds = null; else if (!heldEnds && last) heldEnds = last.windows.map(w => w.begin + w.size); };
 function keepEnd(w) {
-  if (!holding() || !last) return;
+  if (plugin || !holding() || !last) return;   // in the plugin, the capsule keeps the end (works with the window closed)
   keeping = true;
   try { keepEndNow(w); } finally { keeping = false; }
 }
@@ -334,8 +334,15 @@ function keepEndNow(w) {
   if (wanted > begin + 1e-9) return c["position_" + w].setScaledValue((begin - first) / Math.max(1e-9, 1 - first));   // stops at the end
   c["size_" + w].setScaledValue(Math.max(0, Math.min(1, (end - begin - least) / Math.max(1e-9, 1 - first - least))));
 }
-for (const type of ["keydown", "keyup"]) window.addEventListener(type, e => { keys.ctrl = e.ctrlKey; keys.alt = e.altKey; holdChanged(); });
-window.addEventListener("blur", () => { keys.ctrl = keys.alt = false; holdChanged(); });
+for (const type of ["keydown", "keyup"]) window.addEventListener(type, e => { keys.ctrl = e.ctrlKey; keys.alt = e.altKey; holdChanged(); altHolds(); });
+window.addEventListener("blur", () => { keys.ctrl = keys.alt = false; holdChanged(); altHolds(); });
+// In the plugin, Alt held turns Hold End on for as long as it is held (unless it was on already), so the capsule does it.
+let altTurnedOn = false;
+function altHolds() {
+  if (!plugin) return;
+  if (keys.alt && !c.hold_end.isOn()) { altTurnedOn = true; c.hold_end.setNormalisedValue(1); }
+  else if (!keys.alt && altTurnedOn) { altTurnedOn = false; c.hold_end.setNormalisedValue(0); }
+}
 c.hold_end.valueChangedEvent.addListener(holdChanged);
 // Ctrl-click on a Mac would open a menu over the knob; with Hold End it is a drag instead.
 document.addEventListener("contextmenu", e => { if (e.ctrlKey) e.preventDefault(); });

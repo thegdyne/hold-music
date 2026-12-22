@@ -271,12 +271,12 @@ TEST_CASE ("Hold Music: frozen, it is saved with the project and comes back froz
     CHECK (loudness (heard, 22050) > 0.2);
     CHECK (purity (heard, 220.0, 22050, 44100.0) > 0.95);
 
-    // Recording, nothing is kept; and a project saved frozen with no audio records again.
+    // Recording, no audio is kept (only the slice setups, small); and a project saved with no audio records again.
     Rig live;
     live.play (1.0, note);
     std::vector<std::uint8_t> none;
     live.capsule->saveData (none);
-    CHECK (none.empty());
+    CHECK (none.size() < 4000);
     Rig empty { { { "rec", 0.0f }, { "play", 1.0f } } };
     empty.capsule->loadData ({});
     empty.play (0.02, silence);
@@ -430,4 +430,79 @@ TEST_CASE ("Hold Music: Rec pressed in silence waits for the first hit to start 
     CHECK (std::abs (length - 1.0) < 0.01);
     const auto heard = rig.play (1.0, silence);
     CHECK (loudness (heard) > 0.05);
+}
+
+TEST_CASE ("Hold Music: each count keeps its own slice setup, saved with the project; Clear clears only this one", "[capsule]")
+{
+    auto rig = frozenNote();
+    rig.press ("count_4");
+    rig.values["lock_2_pitch"] = 7.0f;
+    rig.values["off_1"] = 5.0f;
+    rig.press ("count_8");
+    CHECK (rig.at ("slices_1") == 3.0f);
+    CHECK (rig.at ("lock_2_pitch") == 0.0f);   // 8 starts plain
+    CHECK (rig.at ("off_1") == 0.0f);
+    rig.values["lock_0_retrig"] = 4.0f;
+    rig.press ("count_4");
+    CHECK (rig.at ("lock_2_pitch") == 7.0f);   // 4 comes back as it was left
+    CHECK (rig.at ("off_1") == 5.0f);
+    CHECK (rig.at ("lock_0_retrig") == 1.0f);
+    rig.press ("count_4");                      // none, then 4 again: still there
+    rig.press ("count_4");
+    CHECK (rig.at ("lock_2_pitch") == 7.0f);
+
+    // Saved and opened again: 8 is still as it was left.
+    rig.press ("count_16");
+    std::vector<std::uint8_t> data;
+    rig.capsule->saveData (data);
+    Rig again { rig.values };
+    again.capsule->loadData (data);
+    again.capsule->prepare (again.rate, settingsFrom (again.values));
+    again.press ("count_8");
+    CHECK (again.at ("lock_0_retrig") == 4.0f);
+    again.press ("count_4");
+    CHECK (again.at ("lock_2_pitch") == 7.0f);
+
+    // Clear: 4 back to plain; 8 keeps its own.
+    again.press ("lock_reset_all");
+    CHECK (again.at ("lock_2_pitch") == 0.0f);
+    CHECK (again.at ("off_1") == 0.0f);
+    again.press ("count_8");
+    CHECK (again.at ("lock_0_retrig") == 4.0f);
+    again.press ("count_4");
+    CHECK (again.at ("lock_2_pitch") == 0.0f);
+}
+
+TEST_CASE ("Hold Music: Hold End keeps the window's end while Position moves, with the window closed", "[capsule]")
+{
+    auto rig = frozenNote();
+    rig.values["size_1"] = 40.0f;
+    const auto end = [&rig] {
+        rig.play (0.3, silence);
+        const auto [begin, length] = windowOf (rig);
+        return begin + length;
+    };
+    const auto end0 = end();
+    rig.values["hold_end"] = 1.0f;
+    rig.play (0.05, silence);
+    rig.values["position_1"] = 20.0f;
+    const auto end1 = end();
+    CHECK (std::abs (end1 - end0) < 0.005);
+    CHECK (rig.at ("size_1") < 40.0f);
+    rig.values["hold_end"] = 0.0f;
+    rig.play (0.05, silence);
+    rig.values["position_1"] = 30.0f;
+    CHECK (std::abs (end() - end1) > 0.1);   // let go of, Position slides the window again
+}
+
+TEST_CASE ("Hold Music: with FINE, Position and Size move about 2 ms a controller step however long the recording", "[capsule]")
+{
+    Rig rig;
+    rig.play (60.0, tone, 2048);
+    rig.values["rec"] = 0.0f;
+    rig.play (0.1, silence);
+    const auto fine = rig.capsule->midiFineBy ("position_1");
+    CHECK (std::abs (60.0 / 127.0 / static_cast<double> (fine) - 0.002) < 0.0002);
+    CHECK (rig.capsule->midiFineBy ("size_1") > 12.0f);
+    CHECK (rig.capsule->midiFineBy ("pitch_1") == 12.0f);
 }

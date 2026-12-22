@@ -19,6 +19,11 @@ The slice deck.
   one just before it) to Rec let go of, snapped to hits; Position and Size are set to it, and can be moved after.
 - Position slides the window and keeps its length; Size is its length. ZOOM (key Z) zooms the close-up on the edge being
   moved; FINE and Shift make moves finer.
+- **Each count keeps its own setup**: 2, 4, 8 and 16 each remember every slice's settings and the mutes, saved with
+  the project. Reset Slice resets the selected slices; Clear (named for the count) clears this count only. Neither
+  touches modulation or the window.
+- FINE on the controller moves Position and Size about 2 ms a step, however long the recording. Hold End works from
+  the controller with the window closed, and Alt held on the page.
 - Free time only: the deck's clock is parked for v1.1.
 - **Saved with the project**: every control, each slice's settings, and, frozen, the buffer itself.
 - The transport, the count keys and the Grain keys work from a controller with the window closed. Picking slices and

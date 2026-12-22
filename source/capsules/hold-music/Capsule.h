@@ -17,6 +17,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <string_view>
 #include <memory>
 #include <span>
 #include <tuple>
@@ -116,6 +117,9 @@ struct Settings
     int slices = 0;   // index into sliceCounts
     std::uint32_t off = 0;
     std::array<rumination::Window::Slice, slots> locks {};
+    std::array<std::array<float, 13>, slots> lockValues {};   // the same, as the parameters hold them
+    bool clear = false, holdEnd = false;
+    double positionKnob = 0.0, sizeKnob = 1.0;                // as set, 0 to 1, before modulation
     Targets targets { modulated };   // the modulated controls as set, and their attenuverters
     double rate = 0.15;
     int spaceType = 2;                // 0 Room .. 6 Space
@@ -166,7 +170,13 @@ public:
             const auto& l = locks[k];
             s.locks[k] = { value (l[0]), value (l[1]), value (l[2]), value (l[3]) >= 0.5, static_cast<int> (std::lround (value (l[4]))),
                            value (l[5]), value (l[6]), value (l[7]), value (l[8]), value (l[9]), value (l[10]), value (l[11]), value (l[12]) };
+            for (std::size_t i = 0; i < perSlice; ++i)
+                s.lockValues[k][i] = get (*l[i]);
         }
+        s.clear = isOn (param::lockResetAll);
+        s.holdEnd = isOn (param::holdEnd);
+        s.positionKnob = static_cast<double> (get (param::position1)) / 100.0;
+        s.sizeKnob = static_cast<double> (get (param::size1)) / 100.0;
         s.targets.read (get);
         s.rate = static_cast<double> (get (param::speed));
         s.spaceType = index (param::spaceType);
@@ -249,6 +259,23 @@ public:
         }
     }
 
+    // FINE held on the controller: Position and Size move about 2 ms a step (a 128-step knob), however long the
+    // recording is; every other knob 12 times finer, as everywhere.
+    float midiFineBy (std::string_view id) const noexcept
+    {
+        constexpr double perStep = 0.002 * 127.0;   // seconds across the knob's travel
+        const auto recorded = std::max (0.05, recordedShown.load (std::memory_order_relaxed));
+        if (id == param::position1.id)
+            return static_cast<float> (recorded / perStep);
+        if (id == param::size1.id)
+        {
+            // Size's knob is skewed (0.3): how many seconds its travel is worth where it is now.
+            const auto n = std::max (1e-3, sizeShown.load (std::memory_order_relaxed));
+            return static_cast<float> ((recorded - rumination::Window::shortest) / 0.3 * std::pow (n, 1.0 / 0.3 - 1.0) / perStep);
+        }
+        return 12.0f;
+    }
+
     // The knobs a Reset moves, and the transport, count and Grain keys' moves.
     template <typename Out>
     void takeMoves (Out&& out) noexcept
@@ -264,10 +291,27 @@ public:
         if (const auto v = take (setSlices); v >= 0)
         {
             out (param::slices1, static_cast<float> (v));
+            if (v > 0)
+            {
+                const auto& kept = banks[static_cast<std::size_t> (v - 1)];
+                const auto used = kept.used.load (std::memory_order_acquire);
+                out (param::off1, used ? static_cast<float> (kept.off.load (std::memory_order_relaxed)) : 0.0f);
+                for (std::size_t k = 0; k < static_cast<std::size_t> (slots); ++k)
+                    for (std::size_t i = 0; i < perSlice; ++i)
+                        out (*locks[k][i], used ? kept.values[k * perSlice + i].load (std::memory_order_relaxed) : locks[k][i]->defaultValue);
+            }
+        }
+        if (clearNow.exchange (false, std::memory_order_acq_rel))
+        {
             out (param::off1, 0.0f);
             for (const auto& slice : locks)
                 for (const auto* p : slice)
                     out (*p, p->defaultValue);
+        }
+        if (const auto size = holdSize.exchange (-1.0, std::memory_order_acq_rel); size >= 0.0)
+        {
+            out (param::position1, static_cast<float> (holdPosition.load (std::memory_order_relaxed)));
+            out (param::size1, static_cast<float> (size));
         }
         if (const auto v = take (setGrain); v >= 0)
             out (param::grain1, grainPresets[static_cast<std::size_t> (v)]);
@@ -304,16 +348,33 @@ public:
         send ("zoom", shownZoom);
     }
 
-    // What is frozen, to keep with the project: nothing if it isn't frozen. "HMB1", the rate, channels and frames,
-    // then the samples (16-bit, interleaved, oldest first).
+    // Kept with the project: "HMB2", each count's setup (2, 4, 8, 16: whether used, the mutes, every slice's settings),
+    // then, frozen, "HMB1", the rate, channels and frames and the samples (16-bit, interleaved, oldest first).
     void saveData (std::vector<std::uint8_t>& out) const
     {
+        out.resize (4 + banks.size() * bankBytes);
+        std::memcpy (out.data(), banksTag, 4);
+        auto* at = out.data() + 4;
+        for (const auto& kept : banks)
+        {
+            *at++ = kept.used.load (std::memory_order_acquire) ? 1 : 0;
+            const auto off = kept.off.load (std::memory_order_relaxed);
+            std::memcpy (at, &off, sizeof (off));
+            at += sizeof (off);
+            for (const auto& v : kept.values)
+            {
+                const auto value = v.load (std::memory_order_relaxed);
+                std::memcpy (at, &value, sizeof (value));
+                at += sizeof (value);
+            }
+        }
         rumination::Buffer::Saved saved;
         if (! deck->tape().saved (saved))
             return;
         const auto frames = static_cast<std::uint64_t> (saved.samples.size() / static_cast<std::size_t> (saved.channels));
-        out.resize (headerBytes + saved.samples.size() * sizeof (std::int16_t));
-        auto* at = out.data();
+        const auto from = out.size();
+        out.resize (from + headerBytes + saved.samples.size() * sizeof (std::int16_t));
+        at = out.data() + from;
         std::memcpy (at, dataTag, 4);
         std::memcpy (at + 4, &saved.rate, sizeof (double));
         const auto channels = static_cast<std::int32_t> (saved.channels);
@@ -322,10 +383,31 @@ public:
         std::memcpy (at + headerBytes, saved.samples.data(), saved.samples.size() * sizeof (std::int16_t));
     }
 
-    // A project's frozen audio, back: put in the buffer frozen, now or when the host prepares (the rate may not be
-    // known yet). A project saved frozen with no audio records again rather than looping silence.
+    // A project's setups and frozen audio, back: the audio put in the buffer frozen, now or when the host prepares
+    // (the rate may not be known yet). A project saved with no frozen audio records again rather than looping silence.
     void loadData (std::span<const std::uint8_t> in)
     {
+        if (in.size() >= 4 + banks.size() * bankBytes && std::memcmp (in.data(), banksTag, 4) == 0)
+        {
+            const auto* at = in.data() + 4;
+            for (auto& kept : banks)
+            {
+                const auto used = *at++ != 0;
+                std::uint32_t off = 0;
+                std::memcpy (&off, at, sizeof (off));
+                at += sizeof (off);
+                for (auto& v : kept.values)
+                {
+                    float value = 0.0f;
+                    std::memcpy (&value, at, sizeof (value));
+                    at += sizeof (value);
+                    v.store (std::isfinite (value) ? value : 0.0f, std::memory_order_relaxed);
+                }
+                kept.off.store (off & 0xffffu, std::memory_order_relaxed);
+                kept.used.store (used, std::memory_order_release);
+            }
+            in = in.subspan (4 + banks.size() * bankBytes);
+        }
         rumination::Buffer::Saved saved;
         if (in.size() >= headerBytes && std::memcmp (in.data(), dataTag, 4) == 0)
         {
@@ -358,6 +440,8 @@ private:
     using Values = std::array<std::atomic<float>, count>;
 
     static constexpr const char* dataTag = "HMB1";
+    static constexpr const char* banksTag = "HMB2";
+    static constexpr std::size_t bankBytes = 1 + sizeof (std::uint32_t) + static_cast<std::size_t> (slots) * perSlice * sizeof (float);
     static constexpr std::size_t headerBytes = 24;
     static constexpr std::size_t columns = 800;
 
@@ -381,13 +465,63 @@ private:
             recTurnedOff = false;
         if (pressed (s.eject, was.eject))
             moveTransport (s, 1, 0, 0);
+        // A count key: the count being left keeps its setup (each slice's settings and the mutes), and the new one comes
+        // back as it was left, or plain the first time.
         for (std::size_t i = 0; i < countKeys.size(); ++i)
             if (pressed (s.count[i], was.count[i]))
+            {
+                if (s.slices > 0)
+                    keepBank (s, static_cast<std::size_t> (s.slices - 1));
                 setSlices.store (s.slices == static_cast<int> (i) + 1 ? 0 : static_cast<int> (i) + 1, std::memory_order_release);
+            }
+        // Clear: this count's setup back to plain and unmuted (the page does the same with the window open).
+        if (pressed (s.clear, was.clear))
+            clearNow.store (true, std::memory_order_release);
+        holdTheEnd (s);
         for (std::size_t i = 0; i < grainKeys.size(); ++i)
             if (pressed (s.grain[i], was.grain[i]))
                 setGrain.store (static_cast<int> (i), std::memory_order_release);
         was = s;
+    }
+
+    void keepBank (const Settings& s, std::size_t bank) noexcept
+    {
+        auto& kept = banks[bank];
+        for (std::size_t k = 0; k < static_cast<std::size_t> (slots); ++k)
+            for (std::size_t i = 0; i < perSlice; ++i)
+                kept.values[k * perSlice + i].store (s.lockValues[k][i], std::memory_order_relaxed);
+        kept.off.store (s.off, std::memory_order_relaxed);
+        kept.used.store (true, std::memory_order_release);
+    }
+
+    // Hold End (the button, or Alt held on the page): Position moves the start and the end stays where it was when
+    // Hold End went on (or where Size last put it). Parts of all that is recorded, as the window takes them.
+    void holdTheEnd (const Settings& s) noexcept
+    {
+        const auto least = std::clamp (rumination::Window::shortest / std::max (0.05, recordedNow), 0.0, 0.5);
+        const auto lengthOf = [least] (double size) { return least + std::clamp (size, 0.0, 1.0) * (1.0 - least); };
+        if (! s.holdEnd || remark)
+        {
+            holding = false;
+            remark = false;
+            return;
+        }
+        if (! holding || std::abs (s.sizeKnob - lastSize) > 1e-6)
+        {
+            holding = true;
+            heldEnd = std::min (1.0, s.positionKnob + lengthOf (s.sizeKnob));
+            lastPosition = s.positionKnob;
+            lastSize = s.sizeKnob;
+            return;
+        }
+        if (std::abs (s.positionKnob - lastPosition) < 1e-9)
+            return;
+        const auto position = std::min (s.positionKnob, std::max (0.0, heldEnd - least));
+        const auto size = std::clamp ((heldEnd - position - least) / std::max (1e-9, 1.0 - least), 0.0, 1.0);
+        holdPosition.store (position * 100.0, std::memory_order_relaxed);
+        holdSize.store (size * 100.0, std::memory_order_release);
+        lastPosition = position;
+        lastSize = size;
     }
 
     // Rec turned off here isn't Rec let go of: it doesn't start Play when it arrives.
@@ -439,8 +573,12 @@ private:
             debugValues[i].store (debugNow[i], std::memory_order_relaxed);
 
         const auto& r = deck->read();
+        recordedNow = r.recorded;
+        recordedShown.store (r.recorded, std::memory_order_relaxed);
+        sizeShown.store (std::pow (std::clamp (s.sizeKnob, 0.0, 1.0), 0.3), std::memory_order_relaxed);
         if (r.marked != lastMarked)
         {
+            remark = true;   // Hold End takes the marked loop's end as its own
             lastMarked = r.marked;
             markedPosition.store (r.markedPosition * 100.0, std::memory_order_relaxed);
             markedSize.store (r.markedSize * 100.0, std::memory_order_release);
@@ -537,7 +675,20 @@ private:
     params::Resets<resetButtons.size()> resets { resetButtons };
     Settings was;
     bool prepared = false, wholeNext = true, recTurnedOff = false;
-    std::atomic<double> markedPosition { 0.0 }, markedSize { -1.0 };
+    std::atomic<double> markedPosition { 0.0 }, markedSize { -1.0 }, holdPosition { 0.0 }, holdSize { -1.0 };
+    std::atomic<double> recordedShown { 0.0 }, sizeShown { 1.0 };
+    std::atomic<bool> clearNow { false };
+    double recordedNow = 0.0, heldEnd = 1.0, lastPosition = 0.0, lastSize = 1.0;
+    bool holding = false, remark = false;
+    // Each count's setup (2, 4, 8, 16): every slice's settings as the parameters hold them, and the mutes. Kept with
+    // the project (saveData).
+    struct Bank
+    {
+        std::array<std::atomic<float>, static_cast<std::size_t> (slots) * perSlice> values {};
+        std::atomic<std::uint32_t> off { 0 };
+        std::atomic<bool> used { false };
+    };
+    std::array<Bank, 4> banks {};
     std::uint32_t lastMarked = 0;
     std::atomic<int> setRec { -1 }, setPlay { -1 }, setRev { -1 }, setSlices { -1 }, setGrain { -1 };
     int untilPicture = 0;
