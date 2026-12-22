@@ -138,12 +138,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@2d8b817c227198b9da034fda81c7c0ffac86fb27/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@2d8b817c227198b9da034fda81c7c0ffac86fb27/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@2d8b817c227198b9da034fda81c7c0ffac86fb27/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@2d8b817c227198b9da034fda81c7c0ffac86fb27/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@2d8b817c227198b9da034fda81c7c0ffac86fb27/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@2d8b817c227198b9da034fda81c7c0ffac86fb27/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3770788845e036075dc0d149493372f48241ead8/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3770788845e036075dc0d149493372f48241ead8/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3770788845e036075dc0d149493372f48241ead8/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3770788845e036075dc0d149493372f48241ead8/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3770788845e036075dc0d149493372f48241ead8/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@3770788845e036075dc0d149493372f48241ead8/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -230,12 +230,12 @@ const c = Lab.controls(Lab.withMods([
 
   // Transport: Rec on its own; Stop, Play and Rev one at a time (Stop is lit while neither plays)
   { id: "rec",         name: "Rec",       kind: "toggle", def: 1, cc: 81,
-    help: "Records what comes in, always keeping the last 10 minutes. Press to stop recording: the window then plays what was recorded" },
-  { id: "stop",        name: "Stop",      kind: "trigger", cc: 83, help: "Stops the window. It fades out and holds where it is" },
-  { id: "play",        name: "Play",      kind: "toggle", def: 1, cc: 86,
-    help: "Plays the window forwards, from its start, once recording has stopped" },
+    help: "Records what comes in, always keeping the last 10 minutes. Press again, or Play, to stop recording and play what was recorded; Stop to stop recording and hold it" },
+  { id: "stop",        name: "Stop",      kind: "trigger", cc: 83, help: "Stops recording or playing. What was recorded is kept" },
+  { id: "play",        name: "Play",      kind: "toggle", def: 0, cc: 86,
+    help: "Plays the window forwards, from its start. Pressed while recording, stops recording first" },
   { id: "rev",         name: "Rev",       kind: "toggle", def: 0, cc: 94,
-    help: "Plays the window backwards, from its end, at the pitch it was recorded" },
+    help: "Plays the window backwards, from its end, at the pitch it was recorded. Pressed while recording, stops recording first" },
   { id: "rtz",         name: "RTZ",       kind: "trigger", cc: 84, help: "Return to zero: back to the start of the window (its end, playing backwards)" },
   { id: "eject",       name: "Eject",     kind: "trigger", cc: 82, help: "Empties the buffer and starts recording again, from nothing" },
 
@@ -280,6 +280,8 @@ const c = Lab.controls(Lab.withMods([
 <!-- ===== WIRING ===== -->
 <script>
 const put = (id, part) => { document.getElementById(id).appendChild(part.el); return part; };
+// The deck set of knobs and fader caps, to go with the transport keys (the brass ones until they are rendered).
+Lab.look({ knob: "knob_deck", knob_small: "knob_deck_small", fader_cap: "fader_cap_deck" });
 // Each window has its colour, on its knobs and its box on the screen.
 const colours = [["var(--amber)", "244, 184, 72"], ["var(--cyan)", "120, 205, 215"], ["var(--coral)", "232, 118, 92"]];
 
@@ -330,12 +332,25 @@ for (const w of [1]) {
     });
 }
 
-// The transport. Stop, Play and Rev are one at a time, and Stop is lit while neither plays. Eject starts recording again.
-const stopped = () => !c.play.isOn() && !c.rev.isOn();
+// The transport, as a tape deck's: Rec, Play, Rev and Stop are one at a time, and Stop is lit while none of the others
+// is. Rec pressed again stops recording and plays (Play); Stop stops whatever is going on. Eject records again.
+const stopped = () => !c.rec.isOn() && !c.play.isOn() && !c.rev.isOn();
 const stopKey = Lab.key(c.stop, { symbol: "stop", lit: stopped, width: 128 });
-c.stop.valueChangedEvent.addListener(() => { if (c.stop.isOn()) { c.play.setNormalisedValue(0); c.rev.setNormalisedValue(0); } });
-c.play.valueChangedEvent.addListener(() => { if (c.play.isOn()) c.rev.setNormalisedValue(0); stopKey.show(); });
-c.rev.valueChangedEvent.addListener(() => { if (c.rev.isOn()) c.play.setNormalisedValue(0); stopKey.show(); });
+let moving = false;   // while one key turns the others off, so Rec going off that way doesn't start Play
+const only = keep => {
+  moving = true;
+  for (const id of ["rec", "play", "rev"]) if (id !== keep) c[id].setNormalisedValue(0);
+  moving = false;
+  stopKey.show();
+};
+c.stop.valueChangedEvent.addListener(() => { if (c.stop.isOn()) only(null); });
+c.rec.valueChangedEvent.addListener(() => {
+  if (c.rec.isOn()) only("rec");
+  else if (!moving) c.play.setNormalisedValue(1);
+  stopKey.show();
+});
+c.play.valueChangedEvent.addListener(() => { if (c.play.isOn()) only("play"); stopKey.show(); });
+c.rev.valueChangedEvent.addListener(() => { if (c.rev.isOn()) only("rev"); stopKey.show(); });
 c.eject.valueChangedEvent.addListener(() => { if (c.eject.isOn()) c.rec.setNormalisedValue(1); });
 put("transport", Lab.key(c.rec, { symbol: "rec", width: 128 }));
 put("transport", stopKey);
@@ -385,7 +400,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v28";
+const SKETCH = "v29";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -702,7 +717,7 @@ function process(s, c, input, output, n) {
     tel.hint = "The buffer is empty and recording again. Play something, then press Rec to stop recording.";
   } else if (tel.on && c.play < 0.5 && c.rev < 0.5) {
     tel.headline = "STOPPED";
-    tel.hint = "Play goes forwards from the start of the window, Rev backwards from its end. Rec records again.";
+    tel.hint = "Play goes forwards from the start of the window, Rev backwards from its end. Rec records again, from now.";
   } else if (tel.on) {
     const heard = s.windows.filter(w => w.heard).length;
     tel.headline = heard ? (c.rev >= 0.5 ? "PLAYING BACKWARDS" : "PLAYING") : "PLAYING: LEVEL DOWN";
@@ -710,7 +725,7 @@ function process(s, c, input, output, n) {
       : "Click a slice in the close-up to turn it off or on; drag to do several. Grains on, then Cloud, Shimmer and Width, for texture.";
   } else {
     tel.headline = "RECORDING";
-    tel.hint = "It keeps the last 10 minutes. Press Rec to stop recording, and the window plays what was recorded.";
+    tel.hint = "It keeps the last 10 minutes. Rec again or Play stops recording and plays it; Stop holds it.";
   }
   tel.wave.set(p.wave);
   tel.zoom.set(p.zoom);
@@ -728,7 +743,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v28 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v29 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, worked like a tape deck: one buffer, recording up to 10 minutes, to
     put in front of anything, and one window into it played in grains, which can be cut into slices. The window can
@@ -744,9 +759,10 @@ function process(s, c, input, output, n) {
 
   How it is played:
     - The transport, the rendered keys (Lab.key, parts key_*):
-        Rec (toggle, lit red): recording. Off, the buffer holds and the window plays it. It opens recording.
-        Stop, Play, Rev: one at a time. Play forwards from the window's start, Rev backwards from its end, Stop fades
-          out and holds. Stop is lit while neither plays. Play is on when it opens, so stopping Rec plays at once.
+        Rec, Play, Rev and Stop are one at a time, as on a tape deck. It opens recording (Rec lit red).
+        Rec: recording; off, the buffer holds. Rec pressed again stops recording and plays.
+        Play forwards from the window's start, Rev backwards from its end, each stopping recording first.
+        Stop: stops recording or playing; lit while nothing records or plays.
         RTZ: back to the window's start (its end, backwards), cutting what plays in 2 ms (Window restarts).
         Eject: empties the buffer and turns Rec back on.
     - Hold End (button, or Ctrl or Alt held): Position moves the start and the end stays where it is.
