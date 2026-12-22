@@ -46,13 +46,8 @@
     them buttons from the second group, 101 up, in panel order.
   - Mix. A pedal that adds a wet sound has a Mix on the big fader (59): equal power, the bottom only the dry sound,
     the top only the wet. The wet never has the dry in it, so Mix at the top with the effects down is silent.
-  - The clock. SYNC says whose clock: on (the start), the host's while it plays, else Tempo's; pressed off, always
-    Tempo's, the host ignored. Tempo says what tempo, or FREE (fully anticlockwise): no beat grid, Size in seconds and
-    Speed smooth, whatever SYNC says. With a tempo, Size is whole beats, Speed steps, and the playhead keeps time,
-    counting from Play on Tempo's clock, at the host's position on the host's. SYNC lit: following the host; blinking
-    slowly: on, with nothing to follow (no host here, Logic stopped, the standalone); dark: off. Tempo is greyed while
-    the host's tempo counts, and shows it. When the host stops, the loop keeps the host's last tempo until Tempo is
-    touched. The sketch has no host, so SYNC only blinks here and Tempo always counts.
+  - Time is free, and that is all v1 has: Size in seconds, Speed smooth from -2 to 2. No tempo, no Sync. The
+    library's clock (Tempo and SYNC, Deck's clock) is built but parked until Position can snap to the beat.
 
   CONTROLLER. The sketch is played from a MIDI controller that is already set up, and never changes, so a
   control's cc decides which knob, fader or button under the hands moves it. The last digit is the position, 1 to 8
@@ -144,13 +139,13 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/page/deck.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/page/deck.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -297,7 +292,7 @@ const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v < 60 ? v.toFixed(v
   : Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
 const BUFFER = 600;   // seconds: Lab's buffer, as long as it goes
 // With a beat grid (Tempo not at FREE), Speed steps through the values that keep the beat.
-const gridOn = () => c.tempo.getScaledValue() >= 59.5;
+const gridOn = () => false;   // v1 is free time only: the library's clock is parked
 const SPEEDS = [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2];
 const stepped = v => SPEEDS.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
 for (const w of [1]) {
@@ -404,7 +399,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v40";
+const SKETCH = "v41";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -673,7 +668,7 @@ function process(s, c, input, output, n) {
   // has no host, so the host is never playing here.
   const d = s.deck.run(input, {
     record: c.rec >= 0.5, play: c.play >= 0.5, reverse: c.rev >= 0.5, rtz: c.rtz >= 0.5, eject: c.eject >= 0.5,
-    free: c.tempo < 59.5, tempo: c.tempo, sync: c.sync >= 0.5, hostPlaying: false,
+    free: true,   // v1: free time only
     position: v.position_1, size: v.size_1, pitch: v.pitch_1, speed: v.speed_1, grain: v.grain_1, pan: v.pan_1, level: v.level_1,
     send: v.send_1, slices: [0, 2, 4, 8, 16][Math.round(c.slices_1)] || 0, off: offOf(c.off_1),
     locks: Array.from({ length: 16 }, (_, k) => ({ chance: c[`lock_${k}_chance`], semitones: c[`lock_${k}_pitch`],
@@ -734,7 +729,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v40: the same instrument as v38.12, built from the library's slice deck: the sound is lab.deck()
+  Sketch v41: free time only, no Tempo or SYNC (the clock is parked). Sketch v40: the same instrument as v38.12, built from the library's slice deck: the sound is lab.deck()
   (sound/Deck.h), the transport and Slices section are Lab.deck.transport and Lab.deck.slices (page/deck.js), and
   the behaviour is written out in the library README, The slice deck. The plugin uses the same: Deck.h for the
   sound, deck.js for the page. What follows is the earlier notes, kept for what the README doesn't cover.
