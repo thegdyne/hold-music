@@ -138,12 +138,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@13f9317cd70a14c90929d884f270ac096f97ceff/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@13f9317cd70a14c90929d884f270ac096f97ceff/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@13f9317cd70a14c90929d884f270ac096f97ceff/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@13f9317cd70a14c90929d884f270ac096f97ceff/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@13f9317cd70a14c90929d884f270ac096f97ceff/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@13f9317cd70a14c90929d884f270ac096f97ceff/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@50d4ef5dcb8af3e761ece23dcce51ce473d00486/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@50d4ef5dcb8af3e761ece23dcce51ce473d00486/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@50d4ef5dcb8af3e761ece23dcce51ce473d00486/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@50d4ef5dcb8af3e761ece23dcce51ce473d00486/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@50d4ef5dcb8af3e761ece23dcce51ce473d00486/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@50d4ef5dcb8af3e761ece23dcce51ce473d00486/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -290,6 +290,14 @@ const c = Lab.controls(Lab.withMods([
   { id: "lock_rev",    name: "Rev",    kind: "toggle", def: 0, cc: 117, help: "Plays this slice backwards, inside the loop" },
   { id: "lock_send",   name: "Send",   min: 0, max: 1, def: 0, unit: "%", cc: 48,
     help: "How much of this slice goes to the Space" },
+  // Vary: the small knob beside each Slice knob, a random amount rolled each time round (see VARY below).
+  { id: "lock_vpitch",  name: "Pitch Vary",  min: 0, max: 12, def: 0, skew: 0.35, cc: 61,
+    help: "Each time round, this slice's pitch moves by a random amount up to this, mostly small. Below 1, a detune in cents; from 1, whole semitones" },
+  { id: "lock_vlevel",  name: "Level Vary",  min: 0, max: 1, def: 0, cc: 62, help: "Each time round, this slice plays up to this much quieter, mostly a little" },
+  { id: "lock_vretrig", name: "Retrig Vary", min: 0, max: 1, def: 0, cc: 63, help: "How often, round to round, this slice repeats more than its Retrig" },
+  { id: "lock_vnudge",  name: "Nudge Vary",  min: 0, max: 0.25, def: 0, skew: 0.5, cc: 64, help: "Each time round, this slice comes early or late by up to this much of a slice, mostly a little" },
+  { id: "lock_vsend",   name: "Send Vary",   min: 0, max: 1, def: 0, cc: 65, help: "Each time round, up to this much more of this slice goes to the Space" },
+  { id: "lock_vrev",    name: "Rev Vary",    min: 0, max: 1, def: 0, cc: 66, help: "How often, round to round, this slice plays the other way" },
   { id: "lock_nudge",  name: "Nudge",  min: -0.5, max: 0.5, def: 0, unit: "", cc: 46,
     help: "Micro-timing: this slice starts earlier or later, up to half a slice. Shift with the arrow keys nudges finely, Alt coarsely" },
 
@@ -338,7 +346,8 @@ const c = Lab.controls(Lab.withMods([
     { id: `lock_${k}_rev`, name: "Rev", min: 0, max: 1, def: 0, kind: "hidden" },
     { id: `lock_${k}_retrig`, name: "Retrig", min: 1, max: 8, def: 1, kind: "hidden" },
     { id: `lock_${k}_nudge`, name: "Nudge", min: -0.5, max: 0.5, def: 0, kind: "hidden" },
-    { id: `lock_${k}_send`, name: "Send", min: 0, max: 1, def: 0, kind: "hidden" }]).flat(),
+    { id: `lock_${k}_send`, name: "Send", min: 0, max: 1, def: 0, kind: "hidden" },
+    ...["vpitch", "vlevel", "vretrig", "vnudge", "vsend", "vrev"].map(v => ({ id: `lock_${k}_${v}`, name: v, min: 0, max: v === "vpitch" ? 12 : v === "vnudge" ? 0.25 : 1, def: 0, kind: "hidden" }))]).flat(),
 
   // Resets, in panel order
   { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101, help: "Puts the window's knobs and Level back where they start" },
@@ -346,7 +355,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 107, help: "Puts Balance back in the middle" },
   { id: "mix_mod_reset", name: "Reset Mod", kind: "trigger", help: "Turns Balance's small modulation knob to 0" },
   { id: "fine",         name: "Fine",      kind: "toggle",  cc: 99 }
-], { except: ["speed", "edge", "off_1", "slices_1", "selected", "lock_chance", "lock_pitch", "lock_level", "lock_nudge", "lock_send", "tempo"] }));
+], { except: ["speed", "edge", "off_1", "slices_1", "selected", "lock_chance", "lock_pitch", "lock_level", "lock_nudge", "lock_send", "tempo", "lock_vpitch", "lock_vlevel", "lock_vretrig", "lock_vnudge", "lock_vsend", "lock_vrev"] }));
 </script>
 
 <!-- ===== WIRING ===== -->
@@ -491,7 +500,16 @@ function addOrTake(k) {
   else if (k === k0) c.selected.setScaledValue(Math.max(0, 31 - Math.clz32(now)));
   showEditing();
 }
-const plain = () => ({ chance: 1, semitones: 0, level: 1, reverse: false, retrig: 1, nudge: 0, send: 0 });
+// Vary: which Slice knob each small knob sits by, what it is in a lock, and how it reads.
+const VARY = [
+  { id: "lock_vpitch", by: "lock_pitch", what: "pitchVary", hidden: "vpitch", text: v => v < 0.995 ? "±" + Math.round(v * 100) + "c" : "±" + Math.round(v) + "st" },
+  { id: "lock_vlevel", by: "lock_level", what: "levelVary", hidden: "vlevel", text: v => "-" + Math.round(v * 100) + "%" },
+  { id: "lock_vretrig", by: "lock_retrig", what: "retrigVary", hidden: "vretrig", text: v => Math.round(v * 100) + "%" },
+  { id: "lock_vnudge", by: "lock_nudge", what: "nudgeVary", hidden: "vnudge", text: v => "±" + Math.round(v * 100) + "%" },
+  { id: "lock_vsend", by: "lock_send", what: "sendVary", hidden: "vsend", text: v => "+" + Math.round(v * 100) + "%" },
+  { id: "lock_vrev", by: "lock_rev", what: "reverseVary", hidden: "vrev", text: v => Math.round(v * 100) + "%" }];
+const plain = () => ({ chance: 1, semitones: 0, level: 1, reverse: false, retrig: 1, nudge: 0, send: 0,
+  pitchVary: 0, levelVary: 0, retrigVary: 0, nudgeVary: 0, sendVary: 0, reverseVary: 0 });
 const locks = Array.from({ length: 16 }, plain);
 const sendLock = k => {
   const s = locks[k];
@@ -499,6 +517,7 @@ const sendLock = k => {
   c[`lock_${k}_level`].setScaledValue(s.level); c[`lock_${k}_rev`].setScaledValue(s.reverse ? 1 : 0);
   c[`lock_${k}_retrig`].setScaledValue(s.retrig); c[`lock_${k}_nudge`].setScaledValue(s.nudge);
   c[`lock_${k}_send`].setScaledValue(s.send);
+  for (const v of VARY) c[`lock_${k}_${v.hidden}`].setScaledValue(s[v.what]);
 };
 // The count keys: the one in use lit. A new count starts with every slice plain, unmuted and All selected.
 const countKeys = [2, 4, 8, 16].map((n, i) => {
@@ -568,10 +587,17 @@ function showSlices() {
 c.off_1.valueChangedEvent.addListener(showSlices);
 
 // The Slice knobs: the selected slice's locks, or, with All, every slice's at once.
-const lockKnob = id => put("lockRow", Lab.knob(c[id], { colour: "var(--amber)" }));
+const lockParts = {};
+const lockKnob = id => { lockParts[id] = put("lockRow", Lab.knob(c[id], { colour: "var(--amber)" })); };
 ["lock_chance", "lock_pitch", "lock_level", "lock_retrig", "lock_nudge", "lock_send"].forEach(lockKnob);
 c.lock_nudge.text = () => { const n = Math.round(c.lock_nudge.getScaledValue() * 100); return n === 0 ? "on time" : (n > 0 ? "late " : "early ") + Math.abs(n) + "%"; };
-put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 84 }));
+const revKey = put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 84 }));
+// Each Slice knob's Vary, the small knob beside it (VAR); Rev's beside its key.
+for (const v of VARY) {
+  const small = Lab.amount(c[v.id], { word: "VAR", rest: 0, text: () => v.text(c[v.id].getScaledValue()) });
+  if (v.by === "lock_rev") { small.el.style.marginLeft = "-10px"; revKey.el.after(small.el); }
+  else lockParts[v.by].el.appendChild(small.el);
+}
 put("lockLabel", Lab.resets(c, [{ id: "slice_clear", knobs: [] }, { id: "slice_invert", knobs: [] }, { id: "lock_reset", knobs: [] }, { id: "lock_reset_all", knobs: [] }]));
 // Unselect: nothing selected, so the knobs change nothing until a slice is picked.
 const unselect = () => { if (sliceCount() > 0) { chosen = 0; c.selected.setScaledValue(-2); showEditing(); } };
@@ -597,8 +623,15 @@ const toKnobs = s => {
   c.lock_chance.setScaledValue(s.chance); c.lock_pitch.setScaledValue(s.semitones); c.lock_level.setScaledValue(s.level);
   c.lock_rev.setNormalisedValue(s.reverse ? 1 : 0); c.lock_retrig.setScaledValue(RETRIGS.indexOf(s.retrig));
   c.lock_nudge.setScaledValue(s.nudge); c.lock_send.setScaledValue(s.send);
+  for (const v of VARY) c[v.id].setScaledValue(s[v.what]);
   loading = false;
 };
+for (const v of VARY)
+  c[v.id].valueChangedEvent.addListener(() => {
+    if (loading) return;
+    const value = c[v.id].getScaledValue();
+    for (const j of editing()) { locks[j][v.what] = value; sendLock(j); }
+  });
 for (const [id, what] of [["lock_chance", "chance"], ["lock_pitch", "semitones"], ["lock_level", "level"], ["lock_rev", "reverse"], ["lock_retrig", "retrig"], ["lock_nudge", "nudge"], ["lock_send", "send"]])
   c[id].valueChangedEvent.addListener(() => {
     if (loading) return;
@@ -702,7 +735,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v37";
+const SKETCH = "v38";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -995,7 +1028,9 @@ function process(s, c, input, output, n) {
       slices: [0, 2, 4, 8, 16][Math.round(c["slices_" + i])] || 0, off: offOf(c["off_" + i]),
       locks: Array.from({ length: 16 }, (_, k) => ({ chance: c[`lock_${k}_chance`], semitones: c[`lock_${k}_pitch`],
         level: c[`lock_${k}_level`], reverse: c[`lock_${k}_rev`] >= 0.5, retrig: Math.round(c[`lock_${k}_retrig`]),
-        nudge: c[`lock_${k}_nudge`], send: c[`lock_${k}_send`] })), send: c.lock_0_send });
+        nudge: c[`lock_${k}_nudge`], send: c[`lock_${k}_send`],
+        pitchVary: c[`lock_${k}_vpitch`], levelVary: c[`lock_${k}_vlevel`], retrigVary: c[`lock_${k}_vretrig`],
+        nudgeVary: c[`lock_${k}_vnudge`], sendVary: c[`lock_${k}_vsend`], reverseVary: c[`lock_${k}_vrev`] })), send: c.lock_0_send });
     if (running) s.beats += n / beat;
     const playing = true;
     w.to = playing ? v["level_" + i] : 0;
@@ -1088,7 +1123,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v37 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v38 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, worked like a tape deck: one buffer, recording up to 10 minutes, to
     put in front of anything, and one window into it played in grains, which can be cut into slices. The window can
