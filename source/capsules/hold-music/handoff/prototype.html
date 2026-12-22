@@ -138,12 +138,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@cb7e71ec3d734fa63da58b84d2c3fc400f1191fd/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@cb7e71ec3d734fa63da58b84d2c3fc400f1191fd/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@cb7e71ec3d734fa63da58b84d2c3fc400f1191fd/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@cb7e71ec3d734fa63da58b84d2c3fc400f1191fd/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@cb7e71ec3d734fa63da58b84d2c3fc400f1191fd/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@cb7e71ec3d734fa63da58b84d2c3fc400f1191fd/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@d2a0888e6f850e6d29cf0d904c40ca1c76f4729d/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@d2a0888e6f850e6d29cf0d904c40ca1c76f4729d/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@d2a0888e6f850e6d29cf0d904c40ca1c76f4729d/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@d2a0888e6f850e6d29cf0d904c40ca1c76f4729d/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@d2a0888e6f850e6d29cf0d904c40ca1c76f4729d/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@d2a0888e6f850e6d29cf0d904c40ca1c76f4729d/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -180,7 +180,7 @@
       <div class="section-label" id="w1Label"><span>Window</span></div>
       <div style="display: flex; align-items: center;">
         <div style="flex: 1; padding-top: 16px;"><div class="controls" id="w1Row"></div></div>
-        <div class="controls faders" id="w1Level" style="height: 216px; padding-right: 70px;"></div>
+        <div class="controls faders" id="w1Level" style="height: 168px; padding-right: 70px;"></div>
       </div>
     </div>
   </div>
@@ -238,6 +238,8 @@ const slices = { name: "Slices", labels: ["None", "2", "4", "8", "16"], def: 0,
   help: "Cuts the window into equal slices. Click a slice in the close-up to turn it off or on, drag to do several, double-click for all on. An off slice is never heard" };
 const off = { name: "Off slices", min: 0, max: 65535, def: 0, help: "Which slices are off, one bit each. Set by clicking the close-up" };
 const level = { name: "Level", min: 0, max: 1, unit: "%", help: "How loud this window is" };
+const send = { name: "FX Send", min: 0, max: 1, unit: "%",
+  help: "How much of this window goes to the Space, after its Level and Pan. Each slice's FX Send adds to it" };
 
 const c = Lab.controls(Lab.withMods([
   { id: "input_level", name: "Input",     min: -24,  max: 12,  def: 0,    unit: "dB", cc: 41, help: "How loud the input is going into the buffer" },
@@ -250,6 +252,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "speed_1",     ...speed,               cc: 44 },
   { id: "grain_1",     ...grain,               cc: 47 },
   { id: "pan_1",       ...pan,                 cc: 24 },
+  { id: "send_1",      ...send,     def: 0,    cc: 25 },
   { id: "level_1",     ...level,    def: 1,    cc: 51 },
 
   // Transport: Rec on its own; Stop, Play and Rev one at a time (Stop is lit while neither plays)
@@ -285,7 +288,7 @@ const c = Lab.controls(Lab.withMods([
     help: "Repeats the start of this slice: 2 plays its first half twice, 4 its first quarter four times" },
   { id: "lock_rev",    name: "Rev",    kind: "toggle", def: 0, cc: 117, help: "Plays this slice backwards, inside the loop" },
   { id: "lock_send",   name: "FX Send",   min: 0, max: 1, def: 0, unit: "%", cc: 48,
-    help: "How much of this slice goes to the Space" },
+    help: "How much more of this slice goes to the Space, on top of the window's FX Send" },
   // Vary: the small knob beside each Slice knob, a random amount rolled each time round (see VARY below).
   { id: "lock_vpitch",  name: "Pitch Vary",  min: 0, max: 12, def: 0, skew: 0.35, cc: 61,
     help: "Each time round, this slice's pitch moves by a random amount up to this, mostly small. Below 1, a detune in cents; from 1, whole semitones" },
@@ -383,6 +386,7 @@ for (const w of [1]) {
   c["speed_" + w].text = () => (c.sync.isOn() ? stepped(c["speed_" + w].getScaledValue()) : c["speed_" + w].getScaledValue()).toFixed(2) + "x";
   c["grain_" + w].text = () => Math.round(c["grain_" + w].getScaledValue() * 1000) + " ms";
   c.lock_send.text = () => Math.round(c.lock_send.getScaledValue() * 100) + "%";
+  c["send_" + w].text = () => Math.round(c["send_" + w].getScaledValue() * 100) + "%";
   c["pan_" + w].text = () => { const p = Math.round(c["pan_" + w].getScaledValue() * 100); return p === 0 ? "C" : (p < 0 ? "L " : "R ") + Math.abs(p); };
 }
 
@@ -409,12 +413,13 @@ for (const w of [1]) {
   grainBox.appendChild(presetRow);
   document.getElementById(`w${w}Row`).appendChild(grainBox);
   put(`w${w}Row`, Lab.knob(c["pan_" + w], { colour }));
+  put(`w${w}Row`, Lab.knob(c["send_" + w], { colour }));
 
   put(`w${w}Level`, Lab.fader(c["level_" + w]));
-  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "level"].map(id => `${id}_${w}`) },
-    { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
+  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "send", "level"].map(id => `${id}_${w}`) },
+    { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "send", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
   // FINE held: Position zooms the close-up in on the window's start, Size on its end.
-  for (const id of ["position", "size", "pitch", "speed", "grain", "pan", "level"])
+  for (const id of ["position", "size", "pitch", "speed", "grain", "pan", "send", "level"])
     for (const which of [`${id}_${w}`, `${id}_${w}_mod`]) c[which].valueChangedEvent.addListener(() => {
       if (which === `position_${w}`) keepEnd(w);
       // With FINE held, Position zooms right in on the window's start, Size on its end.
@@ -725,7 +730,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v38.5";
+const SKETCH = "v38.6";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -973,7 +978,7 @@ Lab.sketch(c, (shown, peak) => {
 function setup(lab, rate) {
   const step = seconds => 1 - Math.exp(-1 / (seconds * rate));
   const buffer = lab.buffer({ seconds: 600, stereo: true });
-  const makeWindow = () => ({ window: buffer.window(), gain: 0, to: 0, panTo: 0, pan: 0, begin: 0, size: 1, head: 0, heard: false });
+  const makeWindow = () => ({ window: buffer.window(), gain: 0, to: 0, panTo: 0, pan: 0, send: 0, sendTo: 0, begin: 0, size: 1, head: 0, heard: false });
   return {
     lab, buffer, rate,
     windows: [makeWindow()],
@@ -1020,23 +1025,26 @@ function process(s, c, input, output, n) {
         level: c[`lock_${k}_level`], reverse: c[`lock_${k}_rev`] >= 0.5, retrig: Math.round(c[`lock_${k}_retrig`]),
         nudge: c[`lock_${k}_nudge`], send: c[`lock_${k}_send`],
         pitchVary: c[`lock_${k}_vpitch`], levelVary: c[`lock_${k}_vlevel`], retrigVary: c[`lock_${k}_vretrig`],
-        nudgeVary: c[`lock_${k}_vnudge`], sendVary: c[`lock_${k}_vsend`], reverseVary: c[`lock_${k}_vrev`] })), send: c.lock_0_send });
+        nudgeVary: c[`lock_${k}_vnudge`], sendVary: c[`lock_${k}_vsend`], reverseVary: c[`lock_${k}_vrev`] })), send: 0 });
     if (running) s.beats += n / beat;
     const playing = true;
     w.to = playing ? v["level_" + i] : 0;
     w.panTo = Math.max(-1, Math.min(1, v["pan_" + i]));
+    w.sendTo = Math.max(0, Math.min(1, v["send_" + i]));
     [w.begin, w.size, w.head] = [f.begin, f.size, f.head];
     w.heard = playing && running && v["level_" + i] > 0.001;
     return f;
   });
 
-  // The Space: each slice's Send of the window, after its Level and Pan, into the reverb; it comes back with the window.
+  // The Space: the window's FX Send and each slice's on top, after Level and Pan, into the reverb; it comes back
+  // with the window.
   for (let i = 0; i < n; i++) {
     let l = 0, r = 0;
     for (let k = 0; k < s.windows.length; k++) {
       const w = s.windows[k], angle = (w.pan + 1) * Math.PI / 4;
-      l += runs[k].sent.left[i] * w.gain * Math.min(1, Math.SQRT2 * Math.cos(angle));
-      r += runs[k].sent.right[i] * w.gain * Math.min(1, Math.SQRT2 * Math.sin(angle));
+      w.send += (w.sendTo - w.send) * s.glide;
+      l += (runs[k].sent.left[i] + w.send * runs[k].left[i]) * w.gain * Math.min(1, Math.SQRT2 * Math.cos(angle));
+      r += (runs[k].sent.right[i] + w.send * runs[k].right[i]) * w.gain * Math.min(1, Math.SQRT2 * Math.sin(angle));
     }
     s.spaceIn.left[i] = l;
     s.spaceIn.right[i] = r;
