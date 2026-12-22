@@ -303,7 +303,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "lock_retrig", name: "Retrig", labels: ["1", "2", "3", "4", "8"], def: 0, cc: 42,
     help: "Repeats the start of this slice: 2 plays its first half twice, 4 its first quarter four times" },
   { id: "lock_rev",    name: "Rev",    kind: "toggle", def: 0, cc: 117, help: "Plays this slice backwards, inside the loop" },
-  { id: "lock_send",   name: "Send",   min: 0, max: 1, def: 0, unit: "%", cc: 48,
+  { id: "lock_send",   name: "FX Send",   min: 0, max: 1, def: 0, unit: "%", cc: 48,
     help: "How much of this slice goes to the Space" },
   // Vary: the small knob beside each Slice knob, a random amount rolled each time round (see VARY below).
   { id: "lock_vpitch",  name: "Pitch Vary",  min: 0, max: 12, def: 0, skew: 0.35, cc: 61,
@@ -413,8 +413,8 @@ for (const w of [1]) {
   const colour = colours[w - 1][0];
   put(`w${w}Row`, Lab.knob(c["position_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["size_" + w], { colour }));
-  put(`w${w}Row`, Lab.knob(c["pitch_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["speed_" + w], { colour }));
+  put(`w${w}Row`, Lab.knob(c["pitch_" + w], { colour }));
   // Grain, with its three settings under it: lit while the knob is on one.
   const grainKnob = Lab.knob(c["grain_" + w], { colour });
   const grainBox = document.createElement("div");
@@ -604,7 +604,8 @@ c.off_1.valueChangedEvent.addListener(showSlices);
 // The Slice knobs: the selected slice's locks, or, with All, every slice's at once.
 const lockParts = {};
 const lockKnob = id => { lockParts[id] = put("lockRow", Lab.knob(c[id], { colour: "var(--amber)" })); };
-["lock_chance", "lock_pitch", "lock_level", "lock_retrig", "lock_nudge", "lock_send"].forEach(lockKnob);
+// In the order the sound goes through them: whether it plays, what it plays, how and when, then how loud and where.
+["lock_chance", "lock_pitch", "lock_retrig", "lock_nudge", "lock_level", "lock_send"].forEach(lockKnob);
 c.lock_nudge.text = () => { const n = Math.round(c.lock_nudge.getScaledValue() * 100); return n === 0 ? "on time" : (n > 0 ? "late " : "early ") + Math.abs(n) + "%"; };
 const revKey = put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 72 }));
 // Each Slice knob's Vary, the small knob beside it (VAR); Rev's beside its key.
@@ -750,7 +751,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v38.1";
+const SKETCH = "v38.2";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -1138,7 +1139,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v38.1 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v38.2 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, worked like a tape deck: one buffer, recording up to 10 minutes, to
     put in front of anything, and one window into it played in grains, which can be cut into slices. The window can
