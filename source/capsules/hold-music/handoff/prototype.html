@@ -168,7 +168,6 @@
       <div class="section-label"><span>Transport</span></div>
       <div style="display: flex; align-items: center; justify-content: center; gap: 36px;">
         <div class="transport" id="transport" style="padding: 2px 0 0;"></div>
-        <div class="controls" id="clockRow" style="gap: 36px;"></div>
       </div>
     </div>
   </div>
@@ -639,8 +638,10 @@ c.lock_reset_all.valueChangedEvent.addListener(() => {
 });
 showSlices();
 put("holdEndButton", Lab.button(c.hold_end));
-put("clockRow", Lab.knob(c.tempo, { colour: "var(--cyan)" }));
-put("clockRow", Lab.key(c.sync, { symbol: "sync", width: 128 }));
+// Tempo and Sync in the transport row itself, so the SYNC key sits exactly level with the others.
+const tempoKnob = put("transport", Lab.knob(c.tempo, { colour: "var(--cyan)" }));
+tempoKnob.el.style.cssText += "align-self: center; margin: 0 36px;";
+put("transport", Lab.key(c.sync, { symbol: "sync", width: 128 }));
 c.tempo.text = () => Math.round(c.tempo.getScaledValue()) + " bpm";
 
 // The keyboard, as the panel's hardware: arrows pick slices; Shift (fine) or Alt (coarse) with them nudges the selected
