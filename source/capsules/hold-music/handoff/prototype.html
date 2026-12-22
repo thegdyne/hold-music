@@ -138,12 +138,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@a3397af615352358befa2fc77732a2a1254ecea0/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@a3397af615352358befa2fc77732a2a1254ecea0/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@a3397af615352358befa2fc77732a2a1254ecea0/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@a3397af615352358befa2fc77732a2a1254ecea0/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@a3397af615352358befa2fc77732a2a1254ecea0/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@a3397af615352358befa2fc77732a2a1254ecea0/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b76af3e3f89fdea0a02eb44aaeec7ab0dce2a343/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b76af3e3f89fdea0a02eb44aaeec7ab0dce2a343/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b76af3e3f89fdea0a02eb44aaeec7ab0dce2a343/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b76af3e3f89fdea0a02eb44aaeec7ab0dce2a343/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b76af3e3f89fdea0a02eb44aaeec7ab0dce2a343/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@b76af3e3f89fdea0a02eb44aaeec7ab0dce2a343/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -303,7 +303,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "lock_reset_all", name: "Reset All", kind: "trigger", cc: 92, help: "Puts every slice back to plain, and unmutes them" },
 
   { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
-    help: "On (or Ctrl or Alt held), moving Position moves the start and the end stays where it is" },
+    help: "Hold End: off, turning Position slides the whole window along the buffer, keeping its length. On, turning Position trims only the window's start and its end stays put. Holding Ctrl or Alt while you turn Position does the same" },
 
   // Grains: on or off, then how they sound
   { id: "space_type",   name: "Type",   labels: ["Room", "Chamber", "Hall", "Plate", "Spring", "Shimmer", "Space"], def: 3, cc: 97,
