@@ -154,8 +154,19 @@
 /* A section's name and its buttons share one line at the top left, and where the controls sit below the
    top anyway, the line floats over them: no height goes to labels, it goes to the screen. */
 .section-label { justify-content: flex-start; gap: 18px; }
-.section-label .resets .pill-btn { height: 19px; }
 .float-label { position: relative; }
+/* Readable, bigger: the panel is shown at about half its size, so its small print has to be large to be read. */
+.lab-readable .ctrl-label { font-size: 17px; line-height: 20px; height: 20px; }
+.lab-readable .cc-badge { font-size: 12px; line-height: 15px; }
+.lab-readable .src-badge { font-size: 12px; line-height: 15px; height: 16px; }
+.lab-readable .att-val { font-size: 14px; line-height: 17px; height: 18px; }
+.att-word { font-size: 12px; }
+.lab-readable .key-label { font-size: 16px; }
+.lab-readable .section-label { font-size: 18px; }
+.lab-readable .pill-btn, .lab-readable .resets .pill-btn { font-size: 15px; }
+.section-label .resets .pill-btn { height: 26px; }
+.choice-row .pill-btn { font-size: 14px; height: 28px; }
+.input-strip, .input-strip span { font-size: 14px; }
 .float-label > .section-label { position: absolute; top: 9px; left: 16px; z-index: 2; }
 /* Slices: its buttons stay put at the right; what it is editing has the room to their left. */
 #lockLabel { width: 100%; }
@@ -735,7 +746,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v38";
+const SKETCH = "v38.1";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -743,7 +754,7 @@ const trail = [];
 
 // Where things are on the screen, in its own pixels, for dragging.
 // The height the panel's controls gave up goes to the close-up (and some to the whole strip).
-const closeArea = { x: 40, y: 330, w: 2400 - 80 - 360 - 40, h: 564 }, wholeArea = { x: 40, y: 140, w: closeArea.w, h: 120 };
+const closeArea = { x: 40, y: 345, w: 2400 - 80 - 360 - 40, h: 535 }, wholeArea = { x: 40, y: 168, w: closeArea.w, h: 112 };
 const BUFFER_LEAST = 0.04 / 600;   // a window's shortest, as a part of the buffer
 
 const sliceAtOld = (p, w) => {
@@ -823,12 +834,12 @@ function draw(t) {
   ctx.fillStyle = "#12120e";
   ctx.fillRect(0, 0, W, H);
 
-  ctx.font = mono(700, 44);
+  ctx.font = mono(700, 60);
   ctx.fillStyle = t.on ? "#ff8f5a" : ink(0.85);
-  ctx.fillText(t.headline, left, 60);
-  ctx.font = mono(500, 24);
-  ctx.fillStyle = ink(0.6);
-  ctx.fillText(t.hint, left, 98);
+  ctx.fillText(t.headline, left, 66);
+  ctx.font = mono(500, 34);
+  ctx.fillStyle = ink(0.7);
+  ctx.fillText(t.hint, left, 112, wide);
 
   const close = closeArea;
   // All that is recorded, oldest on the left, with a box for each window in its colour. Places come as parts of the
@@ -838,11 +849,11 @@ function draw(t) {
   t.windows.forEach((win, k) => Lab.waveBox(ctx, whole, {
     wave: t.wave, begin: (win.begin - wf) / ws, size: win.size / ws, head: (win.head - wf) / ws, on: t.on && win.heard,
     colour: colours[k][1], bars: k === 0 }));
-  ctx.font = mono(600, 20);
-  ctx.fillStyle = ink(0.4);
-  ctx.fillText(`RECORDED: ${seconds(t.recorded)} OF ${seconds(BUFFER)}   ${seconds(ws * BUFFER)} AGO`, left, 128);
+  ctx.font = mono(600, 30);
+  ctx.fillStyle = ink(0.55);
+  ctx.fillText(`RECORDED: ${seconds(t.recorded)} OF ${seconds(BUFFER)}   ${seconds(ws * BUFFER)} AGO`, left, 152);
   ctx.textAlign = "right";
-  ctx.fillText(t.on ? "WHEN YOU FROZE" : "NOW", left + wide, 128);
+  ctx.fillText(t.on ? "WHEN YOU FROZE" : "NOW", left + wide, 152);
   ctx.textAlign = "left";
 
   // The close-up: the focused window, a quarter of its length either side, drawn from the sound itself. Where it
@@ -880,8 +891,8 @@ function draw(t) {
     if (own.nudge) marks.push((own.nudge > 0 ? ">" : "<") + Math.round(Math.abs(own.nudge) * 100));
     ctx.fillStyle = "rgba(255, 172, 69, 0.85)";
     if (own.chance < 0.995) ctx.fillRect(x0 + 4, close.y + 4, Math.max(2, (x1 - x0 - 8) * own.chance), 5);
-    ctx.font = mono(700, 20);
-    ctx.fillText(marks.join(" "), x0 + 6, close.y + 32, x1 - x0 - 10);
+    ctx.font = mono(700, 30);
+    ctx.fillText(marks.join(" "), x0 + 6, close.y + 40, x1 - x0 - 10);
     if (isChosen(s)) {
       ctx.strokeStyle = selected() === s ? "#ffac45" : "rgba(255, 172, 69, 0.6)";
       ctx.lineWidth = 4;
@@ -927,20 +938,20 @@ function draw(t) {
   ctx.restore();
   ctx.fillStyle = `rgb(${colours[k][1]})`;
   const looking = ["", "   START (POSITION)", "   END (SIZE)"][t.edge];
-  ctx.fillText(`CLOSE-UP${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s   SPEED ${t.speeds[k].toFixed(2)}x   GRAIN ${t.grain} MS${n ? `   ${n} SLICES, ${[...Array(n).keys()].filter(s => (bits >> s) & 1).length} OFF` : ""}`, left, 290);
+  ctx.fillText(`CLOSE-UP${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s   SPEED ${t.speeds[k].toFixed(2)}x   GRAIN ${t.grain} MS${n ? `   ${n} SLICES, ${[...Array(n).keys()].filter(s => (bits >> s) & 1).length} OFF` : ""}`, left, 322, wide);
   // Exactly where the edges are, under them, and the length between.
   const exact = part => { const v = (1 - part) * BUFFER; return v < 60 ? v.toFixed(3) + " s" : seconds(v); };
-  ctx.font = mono(600, 20);
+  ctx.font = mono(600, 30);
   ctx.textAlign = "left";
-  ctx.fillText(`START ${exact(win.begin)} AGO`, Math.min(Math.max(close.x, startX), close.x + close.w - 520), 922);
+  ctx.fillText(`START ${exact(win.begin)} AGO`, Math.min(Math.max(close.x, startX), close.x + close.w - 700), 920);
   ctx.textAlign = "right";
-  ctx.fillText(`END ${exact(win.begin + win.size)} AGO`, Math.max(Math.min(close.x + close.w, endX), close.x + 520), 946);
+  ctx.fillText(`END ${exact(win.begin + win.size)} AGO`, Math.max(Math.min(close.x + close.w, endX), close.x + 700), 952);
   ctx.textAlign = "left";
 
   // The modulation: the Rossler, where it is now and where it has been.
   const cx = W - 40 - scope / 2, cy = 520, r = scope / 2 - 20;
-  ctx.fillStyle = ink(0.4);
-  ctx.fillText("MODULATION", cx - scope / 2, 128);
+  ctx.fillStyle = ink(0.55);
+  ctx.fillText("MODULATION", cx - scope / 2, 152);
   ctx.strokeStyle = ink(0.12);
   ctx.lineWidth = 2;
   ctx.strokeRect(cx - scope / 2, cy - scope / 2, scope, scope);
@@ -955,8 +966,8 @@ function draw(t) {
   }
 
   // Which sketch, and which library it loads, bottom right.
-  ctx.font = mono(500, 18);
-  ctx.fillStyle = ink(0.3);
+  ctx.font = mono(500, 22);
+  ctx.fillStyle = ink(0.35);
   ctx.textAlign = "right";
   ctx.fillText("SKETCH " + SKETCH + "  LIBRARY " + LIBRARY, W - 40, 950);
   ctx.textAlign = "left";
@@ -1123,7 +1134,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v38 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v38.1 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, worked like a tape deck: one buffer, recording up to 10 minutes, to
     put in front of anything, and one window into it played in grains, which can be cut into slices. The window can
