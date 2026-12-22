@@ -139,13 +139,13 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/page/deck.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@61908c554e1e867d190993ce522bd3ace7fb0336/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@e589116654e07e9a8e8ee203871eeccc7dbc9bcd/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@e589116654e07e9a8e8ee203871eeccc7dbc9bcd/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@e589116654e07e9a8e8ee203871eeccc7dbc9bcd/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@e589116654e07e9a8e8ee203871eeccc7dbc9bcd/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@e589116654e07e9a8e8ee203871eeccc7dbc9bcd/source/library/rumination-lab/page/deck.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@e589116654e07e9a8e8ee203871eeccc7dbc9bcd/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@e589116654e07e9a8e8ee203871eeccc7dbc9bcd/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -225,17 +225,17 @@ const send = { name: "FX Send", min: 0, max: 1, unit: "%",
   help: "How much of this window goes to the Space, after its Level and Pan. Each slice's FX Send adds to it" };
 
 const c = Lab.controls(Lab.withMods([
-  { id: "input_level", name: "Input",     min: -24,  max: 12,  def: 0,    unit: "dB", cc: 41, help: "How loud the input is going into the buffer" },
-  { id: "input_mute",  name: "Mute",      kind: "toggle", def: 0, cc: 91, help: "Silences the input. The windows carry on" },
+  { id: "input_level", name: "Input",     min: -24,  max: 12,  def: 0,    unit: "dB", cc: 28, help: "How loud the input is going into the buffer" },
+  { id: "input_mute",  name: "Mute",      kind: "toggle", def: 0, cc: 116, help: "Silences the input. The windows carry on" },
 
   // The window: all of the buffer to start
   { id: "position_1",  ...position, def: 0,    cc: 21 },
   { id: "size_1",      ...size,     def: 1,    cc: 22 },
-  { id: "pitch_1",     ...pitch,               cc: 23 },
-  { id: "speed_1",     ...speed,               cc: 44 },
-  { id: "grain_1",     ...grain,               cc: 47 },
-  { id: "pan_1",       ...pan,                 cc: 24 },
-  { id: "send_1",      ...send,     def: 0,    cc: 25 },
+  { id: "pitch_1",     ...pitch,               cc: 24 },
+  { id: "speed_1",     ...speed,               cc: 23 },
+  { id: "grain_1",     ...grain,               cc: 25 },
+  { id: "pan_1",       ...pan,                 cc: 26 },
+  { id: "send_1",      ...send,     def: 0,    cc: 27 },
   { id: "level_1",     ...level,    def: 1,    cc: 51 },
 
   // The slice deck: transport, slices, each slice's own settings, the clock (the library, deck.js)
@@ -245,34 +245,34 @@ const c = Lab.controls(Lab.withMods([
     help: "Hold End: off, turning Position slides the whole window along the buffer, keeping its length. On, turning Position trims only the window's start and its end stays put. Holding Ctrl or Alt while you turn Position does the same" },
 
   // Grains: on or off, then how they sound
-  { id: "space_type",   name: "Type",   labels: ["Room", "Chamber", "Hall", "Plate", "Spring", "Shimmer", "Space"], def: 2, cc: 97,
+  { id: "space_type",   name: "Type",   labels: ["Room", "Chamber", "Hall", "Plate", "Spring", "Shimmer", "Space"], def: 2, cc: 117,
     help: "Which space the FX Sends go to" },
-  { id: "space_size",   name: "Size",   min: 0.5, max: 2, def: 1.15, unit: "x", cc: 55, help: "How big the space is, against its type's own" },
-  { id: "space_decay",  name: "Decay",  min: 0.5, max: 2, def: 1.6, unit: "x", cc: 56, help: "How long it rings, against its type's own" },
-  { id: "space_tone",   name: "Tone",   min: 0, max: 1, def: 0.5, unit: "%", cc: 57, help: "Dark to bright. In the middle, the type's own" },
-  { id: "space_return", name: "Return", min: 0, max: 1, def: 1, unit: "%", cc: 58, help: "How loud the space comes back. The window's and each slice's FX Send say how much goes in" },
-  { id: "space_reset",  name: "Reset",  kind: "trigger", help: "Puts Size, Decay, Tone and Return back" },
-  { id: "space_mod_reset", name: "Reset Mod", kind: "trigger", help: "Turns the Space's small modulation knobs to 0" },
-  { id: "grain_tight",  name: "Tight",  kind: "trigger", cc: 31, help: "Grain 20 ms: drums and anything sharp" },
-  { id: "grain_normal", name: "Normal", kind: "trigger", cc: 32, help: "Grain 43 ms: the stretch as it always was" },
-  { id: "grain_smooth", name: "Smooth", kind: "trigger", cc: 33, help: "Grain 150 ms: pads, voices, drones" },
+  { id: "space_size",   name: "Size",   min: 0.5, max: 2, def: 1.15, unit: "x", cc: 52, help: "How big the space is, against its type's own" },
+  { id: "space_decay",  name: "Decay",  min: 0.5, max: 2, def: 1.6, unit: "x", cc: 53, help: "How long it rings, against its type's own" },
+  { id: "space_tone",   name: "Tone",   min: 0, max: 1, def: 0.5, unit: "%", cc: 54, help: "Dark to bright. In the middle, the type's own" },
+  { id: "space_return", name: "Return", min: 0, max: 1, def: 1, unit: "%", cc: 55, help: "How loud the space comes back. The window's and each slice's FX Send say how much goes in" },
+  { id: "space_reset",  name: "Reset",  kind: "trigger", cc: 95, help: "Puts Size, Decay, Tone and Return back" },
+  { id: "space_mod_reset", name: "Reset Mod", kind: "trigger", cc: 96, help: "Turns the Space's small modulation knobs to 0" },
+  { id: "grain_tight",  name: "Tight",  kind: "trigger", cc: 113, help: "Grain 20 ms: drums and anything sharp" },
+  { id: "grain_normal", name: "Normal", kind: "trigger", cc: 114, help: "Grain 43 ms: the stretch as it always was" },
+  { id: "grain_smooth", name: "Smooth", kind: "trigger", cc: 115, help: "Grain 150 ms: pads, voices, drones" },
 
   // Modulation
-  { id: "speed",       name: "Rate",      min: 0.01, max: 2,   def: 0.15, unit: "",   cc: 43, skew: 0.4,
+  { id: "speed",       name: "Rate",      min: 0.01, max: 2,   def: 0.15, unit: "",   cc: 57, skew: 0.4,
     help: "How fast the modulation (the Rossler on the screen) moves. The small knob beside each control says how far it moves that one" },
 
   // Mix
-  { id: "balance",     name: "Balance",   min: 0,    max: 1,   def: 0.5,  unit: "%",  cc: 54,
+  { id: "balance",     name: "Balance",   min: 0,    max: 1,   def: 0.5,  unit: "%",  cc: 56,
     help: "Down: only the input. Up: only the windows. In the middle, both at full" },
 
   // What the close-up looks at: the whole window, or with FINE held right in on its start (Position) or end (Size).
   { id: "edge",        name: "Edge",      labels: ["Window", "Start", "End"], def: 0 },
 
   // Resets, in panel order
-  { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101, help: "Puts the window's knobs and Level back where they start" },
-  { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102, help: "Turns the window's small modulation knobs to 0, so nothing in it moves" },
-  { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 107, help: "Puts Balance back in the middle" },
-  { id: "mix_mod_reset", name: "Reset Mod", kind: "trigger", help: "Turns Balance's small modulation knob to 0" },
+  { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 111, help: "Puts the window's knobs and Level back where they start" },
+  { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 112, help: "Turns the window's small modulation knobs to 0, so nothing in it moves" },
+  { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 118, help: "Puts Balance back in the middle" },
+  { id: "mix_mod_reset", name: "Reset Mod", kind: "trigger", cc: 97, help: "Turns Balance's small modulation knob to 0" },
   { id: "fine",         name: "Fine",      kind: "toggle",  cc: 99 }
 ], { except: ["speed", ...Lab.deck.unmodded] }));
 </script>
@@ -399,7 +399,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v41";
+const SKETCH = "v42";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -729,6 +729,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
+  Sketch v42: every CC in the fixed set (UC4 setup 15, groups HOL1 and HOL2), in panel order: the library README, The slice deck, MIDI.
   Sketch v41: free time only, no Tempo or SYNC (the clock is parked). Sketch v40: the same instrument as v38.12, built from the library's slice deck: the sound is lab.deck()
   (sound/Deck.h), the transport and Slices section are Lab.deck.transport and Lab.deck.slices (page/deck.js), and
   the behaviour is written out in the library README, The slice deck. The plugin uses the same: Deck.h for the
