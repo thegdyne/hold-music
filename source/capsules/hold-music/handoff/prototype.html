@@ -138,12 +138,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@90efea6c0fb6f5c0ca5063c661b5666e6b35dbad/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@90efea6c0fb6f5c0ca5063c661b5666e6b35dbad/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@90efea6c0fb6f5c0ca5063c661b5666e6b35dbad/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@90efea6c0fb6f5c0ca5063c661b5666e6b35dbad/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@90efea6c0fb6f5c0ca5063c661b5666e6b35dbad/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@90efea6c0fb6f5c0ca5063c661b5666e6b35dbad/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@04404206ca99b2247d9a6c26d0d5c568e1c0b7a4/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@04404206ca99b2247d9a6c26d0d5c568e1c0b7a4/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@04404206ca99b2247d9a6c26d0d5c568e1c0b7a4/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@04404206ca99b2247d9a6c26d0d5c568e1c0b7a4/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@04404206ca99b2247d9a6c26d0d5c568e1c0b7a4/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@04404206ca99b2247d9a6c26d0d5c568e1c0b7a4/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -151,6 +151,9 @@
 .bare-key .key-label { display: none; }
 .lab-readable .key-label { letter-spacing: 0.14em; color: #efdcb4; }
 .dim-key { opacity: 0.28; pointer-events: none; }
+.count-block { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.count-label { font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: #ffac45; }
+.count-grid { display: grid; grid-template-columns: auto auto; gap: 4px 6px; }
 </style>
 
 <!-- ===== PANEL ===== -->
@@ -187,7 +190,10 @@
       <div class="section-label fixed-buttons" id="lockLabel"><span>Slices <span id="lockTitle" style="color: #ffac45; margin-left: 10px;"></span></span></div>
       <div class="transport bare-key" id="sliceKeys" style="padding-top: 6px;"></div>
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-top: 10px;">
-        <div class="transport bare-key" id="countKeys"></div>
+        <div class="count-block" title="Cuts the window into this many slices; the slice controls work once it is cut. The lit one again: no slices">
+          <div class="count-label">Cut into</div>
+          <div class="count-grid bare-key" id="countKeys"></div>
+        </div>
         <div class="controls" id="lockRow" style="flex: 1; flex-wrap: nowrap; gap: 2px; justify-content: space-between; min-width: 0;"></div>
         <div class="transport" id="sliceModes"></div>
       </div>
@@ -196,7 +202,7 @@
 
   <div class="panel-row">
     <div class="plate" style="flex: 1.4;">
-      <div class="section-label" id="spaceLabel"><span>Space</span></div>
+      <div class="section-label fixed-buttons" id="spaceLabel"><span>Space</span></div>
       <div id="spaceType" style="margin: 6px 0 0;"></div>
       <div style="display: flex; align-items: center;">
         <div class="controls" id="spaceRow" style="flex: 1;"></div>
@@ -208,7 +214,7 @@
       <div class="controls" id="modRow" style="height: 100%;"></div>
     </div>
     <div class="plate" style="flex: 0 0 300px;">
-      <div class="section-label" id="mixLabel"><span>Mix</span></div>
+      <div class="section-label fixed-buttons" id="mixLabel"><span>Mix</span></div>
       <div class="controls faders" id="mixRow" style="height: 196px;"></div>
     </div>
   </div>
@@ -499,7 +505,7 @@ const sendLock = k => {
 };
 // The count keys: the one in use lit. A new count starts with every slice plain, unmuted and All selected.
 const countKeys = [2, 4, 8, 16].map((n, i) => {
-  const key = Lab.key(c["count_" + n], { symbol: "n" + n, width: 54, frame: () => (sliceCount() === n ? 1 : 0) });
+  const key = Lab.key(c["count_" + n], { symbol: "n" + n, width: 70, frame: () => (sliceCount() === n ? 1 : 0) });
   c["count_" + n].valueChangedEvent.addListener(() => {
     if (!c["count_" + n].isOn()) return;
     c.slices_1.setScaledValue(sliceCount() === n ? 0 : i + 1);
@@ -559,6 +565,8 @@ put("sliceModes", allKey);
 function showSlices() {
   const n = sliceCount();
   sliceKeys.forEach((key, k) => { key.show(); key.el.classList.toggle("dim-key", k >= n); });
+  // Until the window is cut into slices, the slice controls have nothing to work on: dim, with a hint.
+  for (const id of ["lockRow", "sliceModes"]) document.getElementById(id).classList.toggle("dim-key", n === 0);
   allKey.show();
   muteKey.show();
 }
@@ -619,12 +627,13 @@ for (const [id, what] of [["lock_chance", "chance"], ["lock_pitch", "semitones"]
   });
 function showEditing() {
   const k = selected(), set = editing();
-  document.getElementById("lockTitle").textContent = sliceCount() === 0 ? "" : k === -2 ? "Nothing selected: pick a slice" : k < 0 ? "Editing: All"
+  document.getElementById("lockTitle").textContent = sliceCount() === 0 ? "Press 2, 4, 8 or 16 to cut the window into slices" : k === -2 ? "Nothing selected: pick a slice" : k < 0 ? "Editing: All"
     : set.length > 1 ? "Editing: Slices " + set.map(j => j + 1).join(", ") : "Editing: Slice " + (k + 1);
   if (k >= 0) toKnobs(locks[k]);
   showSlices();
 }
 c.selected.valueChangedEvent.addListener(showEditing);
+showEditing();
 c.lock_reset.valueChangedEvent.addListener(() => {
   if (!c.lock_reset.isOn()) return;
   for (const j of editing()) { Object.assign(locks[j], plain()); sendLock(j); }
@@ -716,7 +725,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v38.4";
+const SKETCH = "v38.5";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -1104,7 +1113,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v38.4 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v38.5 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, worked like a tape deck: one buffer, recording up to 10 minutes, to
     put in front of anything, and one window into it played in grains, which can be cut into slices. The window can
