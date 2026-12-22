@@ -138,12 +138,12 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9a6a3b1cbb05354ac122b943407aa90ebcc0ee42/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9a6a3b1cbb05354ac122b943407aa90ebcc0ee42/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9a6a3b1cbb05354ac122b943407aa90ebcc0ee42/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9a6a3b1cbb05354ac122b943407aa90ebcc0ee42/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9a6a3b1cbb05354ac122b943407aa90ebcc0ee42/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@9a6a3b1cbb05354ac122b943407aa90ebcc0ee42/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@cb7e71ec3d734fa63da58b84d2c3fc400f1191fd/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@cb7e71ec3d734fa63da58b84d2c3fc400f1191fd/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@cb7e71ec3d734fa63da58b84d2c3fc400f1191fd/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@cb7e71ec3d734fa63da58b84d2c3fc400f1191fd/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@cb7e71ec3d734fa63da58b84d2c3fc400f1191fd/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@cb7e71ec3d734fa63da58b84d2c3fc400f1191fd/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
@@ -152,7 +152,7 @@
 .lab-readable .key-label { letter-spacing: 0.14em; color: #efdcb4; }
 .dim-key { opacity: 0.28; pointer-events: none; }
 .count-block { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.count-label { font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: #ffac45; }
+.count-label { font-size: 21px; letter-spacing: 0.12em; text-transform: uppercase; color: #ffac45; }
 .count-grid { display: grid; grid-template-columns: auto auto; gap: 4px 6px; }
 </style>
 
@@ -161,7 +161,7 @@
   <div class="panel-header">
     <div id="input"></div>
     <div class="nameplate">Hold Music</div>
-    <div style="gap:14px;"><div class="subbrand">Rumination Lab</div><div id="holdEndButton"></div><div id="fineButton"></div><div id="ccButton"></div><div id="output"></div></div>
+    <div style="gap:12px;"><div id="holdEndButton"></div><div id="fineButton"></div><div id="ccButton"></div><div id="output"></div></div>
   </div>
 
   <div class="display" style="height: 500px;"><canvas id="screen" width="2400" height="960"></canvas></div>
@@ -209,7 +209,7 @@
         <div class="controls faders" id="spaceReturn" style="height: 196px; padding-right: 70px;"></div>
       </div>
     </div>
-    <div class="plate float-label" style="flex: 0.6;">
+    <div class="plate float-label" style="flex: 0.42;">
       <div class="section-label"><span>Modulation</span></div>
       <div class="controls" id="modRow" style="height: 100%;"></div>
     </div>
