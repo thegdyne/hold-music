@@ -46,7 +46,13 @@
     them buttons from the second group, 101 up, in panel order.
   - Mix. A pedal that adds a wet sound has a Mix on the big fader (59): equal power, the bottom only the dry sound,
     the top only the wet. The wet never has the dry in it, so Mix at the top with the effects down is silent.
-  - The sketch has no host, so no host tempo. If the pedal should follow it, add a Tempo control and say so in NOTES.
+  - The clock. SYNC says whose clock: on (the start), the host's while it plays, else Tempo's; pressed off, always
+    Tempo's, the host ignored. Tempo says what tempo, or FREE (fully anticlockwise): no beat grid, Size in seconds and
+    Speed smooth, whatever SYNC says. With a tempo, Size is whole beats, Speed steps, and the playhead keeps time,
+    counting from Play on Tempo's clock, at the host's position on the host's. SYNC lit: following the host; blinking
+    slowly: on, with nothing to follow (no host here, Logic stopped, the standalone); dark: off. Tempo is greyed while
+    the host's tempo counts, and shows it. When the host stops, the loop keeps the host's last tempo until Tempo is
+    touched. The sketch has no host, so SYNC only blinks here and Tempo always counts.
 
   CONTROLLER. The sketch is played from a MIDI controller that is already set up, and never changes, so a
   control's cc decides which knob, fader or button under the hands moves it. The last digit is the position, 1 to 8
@@ -300,11 +306,11 @@ const c = Lab.controls(Lab.withMods([
   { id: "lock_nudge",  name: "Nudge",  min: -0.5, max: 0.5, def: 0, unit: "", cc: 46,
     help: "Micro-timing: this slice starts earlier or later, up to half a slice. Shift with the arrow keys nudges finely, Alt coarsely" },
 
-  // The clock: the song's tempo (the host's, in the plugin) and Sync
-  { id: "tempo",       name: "Tempo",  min: 60, max: 180, def: 90, unit: "", cc: 45,
-    help: "The tempo Sync keeps when no host clock is running (standalone, or Logic stopped). While the host plays, its tempo counts and this is greyed" },
+  // The clock: SYNC says whose clock (the host's or Tempo's), Tempo what tempo, or FREE for none (see NOTES)
+  { id: "tempo",       name: "Tempo",  min: 55, max: 180, def: 120, unit: "", cc: 45,
+    help: "The tempo the loop keeps, from 60 to 180 bpm. Fully anticlockwise, FREE: no beat grid, Size in seconds and Speed smooth. Greyed while SYNC follows the host, showing the host's tempo" },
   { id: "sync",        name: "Sync",   kind: "toggle", def: 1, cc: 85,
-    help: "Lit (the start): Size is whole beats, Speed steps, and the playhead keeps time: with the host's clock while it plays, else with Tempo. Press it to run free: Size in seconds, Speed smooth, no tempo" },
+    help: "Whose clock. On (the start): the host's while it plays, lit; with nothing to follow (Logic stopped, the standalone) it blinks slowly and Tempo keeps time. Off: always Tempo, the host ignored" },
   { id: "slice_clear", name: "Unselect", kind: "trigger", cc: 119, help: "Unselects every slice: the knobs change nothing until you pick one. Esc on the keyboard too" },
   { id: "slice_invert", name: "Invert", kind: "trigger", cc: 120, help: "Selects every slice that isn't selected, and unselects those that are. I on the keyboard too" },
   { id: "lock_reset",  name: "Reset",     kind: "trigger", cc: 118, help: "Puts the selected slice back to plain (with All, every slice)" },
@@ -371,7 +377,8 @@ let last = null, edgeBack = 0;
 const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v < 60 ? v.toFixed(v < 10 ? 2 : 1) + " s"
   : Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
 const BUFFER = 600;   // seconds: Lab's buffer, as long as it goes
-// With Sync on, Speed steps through the values that keep the beat.
+// With a beat grid (Tempo not at FREE), Speed steps through the values that keep the beat.
+const gridOn = () => c.tempo.getScaledValue() >= 59.5;
 const SPEEDS = [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2];
 const stepped = v => SPEEDS.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
 for (const w of [1]) {
@@ -379,11 +386,11 @@ for (const w of [1]) {
   c["size_" + w].text = () => {
     if (!last) return Math.round(c["size_" + w].getNormalisedValue() * 100) + "%";
     const s = last.windows[w - 1].size * BUFFER;
-    if (!c.sync.isOn()) return seconds(s);
+    if (!gridOn()) return seconds(s);
     const beats = Math.round(s / (60 / c.tempo.getScaledValue()));
     return beats % 4 === 0 ? beats / 4 + (beats === 4 ? " bar" : " bars") : beats + (beats === 1 ? " beat" : " beats");
   };
-  c["speed_" + w].text = () => (c.sync.isOn() ? stepped(c["speed_" + w].getScaledValue()) : c["speed_" + w].getScaledValue()).toFixed(2) + "x";
+  c["speed_" + w].text = () => (gridOn() ? stepped(c["speed_" + w].getScaledValue()) : c["speed_" + w].getScaledValue()).toFixed(2) + "x";
   c["grain_" + w].text = () => Math.round(c["grain_" + w].getScaledValue() * 1000) + " ms";
   c.lock_send.text = () => Math.round(c.lock_send.getScaledValue() * 100) + "%";
   c["send_" + w].text = () => Math.round(c["send_" + w].getScaledValue() * 100) + "%";
@@ -655,10 +662,14 @@ put("holdEndButton", Lab.button(c.hold_end));
 // Tempo and Sync in the transport row itself, so the SYNC key sits exactly level with the others.
 const tempoKnob = put("transport", Lab.knob(c.tempo, { colour: "var(--cyan)" }));
 tempoKnob.el.style.cssText += "align-self: center; margin: 0 36px;";
-put("transport", Lab.key(c.sync, { symbol: "sync", width: 128 }));
-c.tempo.text = () => Math.round(c.tempo.getScaledValue()) + " bpm";
-// Tempo only counts with Sync on: greyed while it is off, still turnable, so it can be set first.
-const tempoLive = () => { tempoKnob.el.style.opacity = c.sync.isOn() ? "" : "0.35"; };
+// The host's clock: none in the sketch. The plugin says whether its transport plays, and its tempo.
+const host = { playing: false, bpm: 0 };
+const following = () => c.sync.isOn() && host.playing;
+let blink = false;
+const syncKey = put("transport", Lab.key(c.sync, { symbol: "sync", width: 128, lit: () => c.sync.isOn() && (host.playing || blink) }));
+setInterval(() => { blink = !blink; syncKey.show(); }, 600);
+c.tempo.text = () => following() ? Math.round(host.bpm) + " host" : gridOn() ? Math.round(c.tempo.getScaledValue()) + " bpm" : "FREE";
+const tempoLive = () => { tempoKnob.el.style.opacity = following() ? "0.35" : ""; };
 c.sync.valueChangedEvent.addListener(tempoLive);
 tempoLive();
 
@@ -734,7 +745,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v38.11";
+const SKETCH = "v38.12";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -1016,7 +1027,7 @@ function process(s, c, input, output, n) {
     // The transport: Play forwards, Rev backwards, Stop neither. The clock (the host's, in the plugin) counts beats
     // from when it starts playing; with Sync on the window follows it, Size is whole beats and Speed steps.
     const running = c.play >= 0.5 || c.rev >= 0.5;
-    const sync = c.sync >= 0.5, beat = 60 / c.tempo * s.rate;
+    const sync = c.tempo >= 59.5, beat = 60 / c.tempo * s.rate;
     if (running && !s.wasRunning) s.beats = 0;
     s.wasRunning = running;
     const speedNow = sync ? [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2].reduce((a, b) => (Math.abs(b - v["speed_" + i]) < Math.abs(a - v["speed_" + i]) ? b : a)) : v["speed_" + i];
@@ -1115,7 +1126,7 @@ function process(s, c, input, output, n) {
   tel.focus = focus;
   tel.edge = edge;
   tel.first = 1 - p.recorded / 600;
-  tel.speeds = [1].map(i => (c.sync >= 0.5 ? [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2].reduce((a, b) => (Math.abs(b - v["speed_" + i]) < Math.abs(a - v["speed_" + i]) ? b : a)) : v["speed_" + i]) * (c.rev >= 0.5 ? -1 : 1));
+  tel.speeds = [1].map(i => (c.tempo >= 59.5 ? [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2].reduce((a, b) => (Math.abs(b - v["speed_" + i]) < Math.abs(a - v["speed_" + i]) ? b : a)) : v["speed_" + i]) * (c.rev >= 0.5 ? -1 : 1));
   tel.grain = Math.round(v.grain_1 * 1000);
   tel.windows = s.windows.map(w => ({ begin: w.begin, size: w.size, head: w.head, heard: w.heard }));
   [tel.x, tel.y] = [m.x, m.y];
