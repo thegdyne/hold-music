@@ -303,7 +303,7 @@ const c = Lab.controls(Lab.withMods([
   // The clock: the song's tempo (the host's, in the plugin) and Sync
   { id: "tempo",       name: "Tempo",  min: 60, max: 180, def: 90, unit: "", cc: 45,
     help: "The song's tempo. In the plugin it is the host's, and this knob isn't there" },
-  { id: "sync",        name: "Sync",   kind: "toggle", def: 0, cc: 85,
+  { id: "sync",        name: "Sync",   kind: "toggle", def: 1, cc: 85,
     help: "On: Size is whole beats, Speed steps (x0.25 to x2), and the playhead follows the song's clock. Off: free" },
   { id: "slice_clear", name: "Unselect", kind: "trigger", cc: 119, help: "Unselects every slice: the knobs change nothing until you pick one. Esc on the keyboard too" },
   { id: "slice_invert", name: "Invert", kind: "trigger", cc: 120, help: "Selects every slice that isn't selected, and unselects those that are. I on the keyboard too" },
@@ -734,7 +734,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v38.10";
+const SKETCH = "v38.11";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
