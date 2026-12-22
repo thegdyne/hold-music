@@ -167,7 +167,7 @@
     <div style="gap:28px;"><div class="subbrand">Rumination Lab</div><div id="holdEndButton"></div><div id="fineButton"></div><div id="output"></div></div>
   </div>
 
-  <div class="display" style="height: 300px;"><canvas id="screen" width="2400" height="576"></canvas></div>
+  <div class="display" style="height: 500px;"><canvas id="screen" width="2400" height="960"></canvas></div>
 
   <div class="panel-row">
     <div class="plate float-label" style="flex: 1;">
@@ -202,20 +202,20 @@
   </div>
 
   <div class="panel-row">
-    <div class="plate float-label" style="flex: 1.4;">
+    <div class="plate" style="flex: 1.4;">
       <div class="section-label" id="spaceLabel"><span>Space</span><div id="spaceType" style="width: 470px;"></div></div>
       <div style="display: flex; align-items: center;">
-        <div class="controls" id="spaceRow" style="flex: 1; padding-top: 24px;"></div>
-        <div class="controls faders" id="spaceReturn" style="height: 216px;"></div>
+        <div class="controls" id="spaceRow" style="flex: 1;"></div>
+        <div class="controls faders" id="spaceReturn" style="height: 196px;"></div>
       </div>
     </div>
     <div class="plate float-label" style="flex: 0.6;">
       <div class="section-label"><span>Modulation</span></div>
       <div class="controls" id="modRow" style="height: 100%;"></div>
     </div>
-    <div class="plate float-label" style="flex: 0 0 250px;">
+    <div class="plate" style="flex: 0 0 250px;">
       <div class="section-label" id="mixLabel"><span>Mix</span></div>
-      <div class="controls faders" id="mixRow" style="height: 216px;"></div>
+      <div class="controls faders" id="mixRow" style="height: 196px;"></div>
     </div>
   </div>
 </div>
@@ -705,7 +705,8 @@ const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.mat
 const trail = [];
 
 // Where things are on the screen, in its own pixels, for dragging.
-const closeArea = { x: 40, y: 280, w: 2400 - 80 - 360 - 40, h: 230 }, wholeArea = { x: 40, y: 140, w: closeArea.w, h: 70 };
+// The height the panel's controls gave up goes to the close-up (and some to the whole strip).
+const closeArea = { x: 40, y: 330, w: 2400 - 80 - 360 - 40, h: 564 }, wholeArea = { x: 40, y: 140, w: closeArea.w, h: 120 };
 const BUFFER_LEAST = 0.04 / 600;   // a window's shortest, as a part of the buffer
 
 const sliceAtOld = (p, w) => {
@@ -889,18 +890,18 @@ function draw(t) {
   ctx.restore();
   ctx.fillStyle = `rgb(${colours[k][1]})`;
   const looking = ["", "   START (POSITION)", "   END (SIZE)"][t.edge];
-  ctx.fillText(`CLOSE-UP${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s   SPEED ${t.speeds[k].toFixed(2)}x   GRAIN ${t.grain} MS${n ? `   ${n} SLICES, ${[...Array(n).keys()].filter(s => (bits >> s) & 1).length} OFF` : ""}`, left, 240);
+  ctx.fillText(`CLOSE-UP${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s   SPEED ${t.speeds[k].toFixed(2)}x   GRAIN ${t.grain} MS${n ? `   ${n} SLICES, ${[...Array(n).keys()].filter(s => (bits >> s) & 1).length} OFF` : ""}`, left, 290);
   // Exactly where the edges are, under them, and the length between.
   const exact = part => { const v = (1 - part) * BUFFER; return v < 60 ? v.toFixed(3) + " s" : seconds(v); };
   ctx.font = mono(600, 20);
   ctx.textAlign = "left";
-  ctx.fillText(`START ${exact(win.begin)} AGO`, Math.min(Math.max(close.x, startX), close.x + close.w - 520), 538);
+  ctx.fillText(`START ${exact(win.begin)} AGO`, Math.min(Math.max(close.x, startX), close.x + close.w - 520), 922);
   ctx.textAlign = "right";
-  ctx.fillText(`END ${exact(win.begin + win.size)} AGO`, Math.max(Math.min(close.x + close.w, endX), close.x + 520), 562);
+  ctx.fillText(`END ${exact(win.begin + win.size)} AGO`, Math.max(Math.min(close.x + close.w, endX), close.x + 520), 946);
   ctx.textAlign = "left";
 
   // The modulation: the Rossler, where it is now and where it has been.
-  const cx = W - 40 - scope / 2, cy = 300, r = scope / 2 - 20;
+  const cx = W - 40 - scope / 2, cy = 520, r = scope / 2 - 20;
   ctx.fillStyle = ink(0.4);
   ctx.fillText("MODULATION", cx - scope / 2, 128);
   ctx.strokeStyle = ink(0.12);
@@ -920,7 +921,7 @@ function draw(t) {
   ctx.font = mono(500, 18);
   ctx.fillStyle = ink(0.3);
   ctx.textAlign = "right";
-  ctx.fillText("SKETCH " + SKETCH + "  LIBRARY " + LIBRARY, W - 40, 566);
+  ctx.fillText("SKETCH " + SKETCH + "  LIBRARY " + LIBRARY, W - 40, 950);
   ctx.textAlign = "left";
 }
 const still = { begin: 0, size: 1, head: 0, heard: false };
