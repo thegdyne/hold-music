@@ -168,7 +168,9 @@
 .section-label .resets .pill-btn { height: 28px; }
 .choice-row .pill-btn { font-size: 15px; height: 30px; }
 .input-strip, .input-strip span { font-size: 14px; }
-.float-label > .section-label { position: absolute; top: 9px; left: 16px; z-index: 2; }
+.float-label > .section-label { position: absolute; top: 16px; left: 16px; z-index: 2; }
+/* Room above a section's buttons for their CC tags, so the plate's edge doesn't cut them. */
+.section-label { padding-top: 8px; }
 /* Slices: its buttons stay put at the right; what it is editing has the room to their left. */
 #lockLabel { width: 100%; }
 #lockLabel > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -229,7 +231,7 @@
       <div class="section-label"><span>Modulation</span></div>
       <div class="controls" id="modRow" style="height: 100%;"></div>
     </div>
-    <div class="plate" style="flex: 0 0 250px;">
+    <div class="plate" style="flex: 0 0 300px;">
       <div class="section-label" id="mixLabel"><span>Mix</span></div>
       <div class="controls faders" id="mixRow" style="height: 196px;"></div>
     </div>
