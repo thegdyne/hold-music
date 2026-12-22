@@ -199,7 +199,7 @@
       <div class="transport bare-key" id="sliceKeys" style="padding-top: 6px;"></div>
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 10px;">
         <div class="transport bare-key" id="countKeys"></div>
-        <div class="controls" id="lockRow" style="flex: 1;"></div>
+        <div class="controls" id="lockRow" style="flex: 1; flex-wrap: nowrap; gap: 10px; justify-content: space-evenly;"></div>
         <div class="transport" id="sliceModes"></div>
       </div>
     </div>
@@ -595,7 +595,7 @@ const revKey = put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 84 }))
 // Each Slice knob's Vary, the small knob beside it (VAR); Rev's beside its key.
 for (const v of VARY) {
   const small = Lab.amount(c[v.id], { word: "VAR", rest: 0, text: () => v.text(c[v.id].getScaledValue()) });
-  if (v.by === "lock_rev") { small.el.style.marginLeft = "-10px"; revKey.el.after(small.el); }
+  if (v.by === "lock_rev") { small.el.style.alignSelf = "center"; revKey.el.after(small.el); }
   else lockParts[v.by].el.appendChild(small.el);
 }
 put("lockLabel", Lab.resets(c, [{ id: "slice_clear", knobs: [] }, { id: "slice_invert", knobs: [] }, { id: "lock_reset", knobs: [] }, { id: "lock_reset_all", knobs: [] }]));
