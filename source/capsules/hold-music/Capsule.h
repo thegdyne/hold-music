@@ -42,6 +42,10 @@ inline constexpr int editorWidth = 790;
 inline constexpr int editorHeight = 835;
 
 inline constexpr double bufferSeconds = 600.0;
+
+// The debug log (writeDebug): off in every build that ships. Set true to build one that writes
+// ~/Desktop/hold-music-debug.csv while that file exists.
+inline constexpr bool debugLog = false;
 inline constexpr int slots = rumination::Deck::slots;
 
 // The Reset buttons: the knobs each one moves, as on the page. Knobs go back to where they start, attenuverters to 0.
@@ -462,11 +466,13 @@ private:
         put (shownPicture[3], to * bufferSeconds);
     }
 
-    // Debug: while a file named hold-music-debug.csv is on the Desktop, each time the page is sent its values (about
+    // Debug, only when debugLog is true: while a file named hold-music-debug.csv is on the Desktop, each time the page is sent its values (about
     // 30 times a second, with the window open) a line is added to it: what the knobs are set to, what the deck is
     // told, and where it says the window is, at full precision. Message thread only. Delete the file to stop.
     void writeDebug()
     {
+        if constexpr (! debugLog)
+            return;
         const auto* home = std::getenv ("HOME");
         if (home == nullptr)
             return;
