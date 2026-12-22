@@ -144,22 +144,18 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7be4c1714daa02a997c9763140516da0e7a4fe60/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7be4c1714daa02a997c9763140516da0e7a4fe60/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7be4c1714daa02a997c9763140516da0e7a4fe60/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7be4c1714daa02a997c9763140516da0e7a4fe60/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7be4c1714daa02a997c9763140516da0e7a4fe60/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@7be4c1714daa02a997c9763140516da0e7a4fe60/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/page/deck.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@18646a68caa368f60d40f8e146d80fd1bdec39ee/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
 <style>
-.bare-key .key-label { display: none; }
 .lab-readable .key-label { letter-spacing: 0.14em; color: #efdcb4; }
-.dim-key { opacity: 0.28; pointer-events: none; }
-.count-block { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.count-label { font-size: 21px; letter-spacing: 0.12em; text-transform: uppercase; color: #ffac45; }
-.count-grid { display: grid; grid-template-columns: auto auto; gap: 4px 6px; }
 </style>
 
 <!-- ===== PANEL ===== -->
@@ -192,18 +188,7 @@
   </div>
 
   <div class="panel-row">
-    <div class="plate" style="flex: 1;">
-      <div class="section-label fixed-buttons" id="lockLabel"><span>Slices <span id="lockTitle" style="color: #ffac45; margin-left: 10px;"></span></span></div>
-      <div class="transport bare-key" id="sliceKeys" style="padding-top: 14px;"></div>
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 18px 0 6px;">
-        <div class="count-block" title="Cuts the window into this many slices; the slice controls work once it is cut. The lit one again: no slices">
-          <div class="count-label">Cut into</div>
-          <div class="count-grid bare-key" id="countKeys"></div>
-        </div>
-        <div class="controls" id="lockRow" style="flex: 1; flex-wrap: nowrap; gap: 10px; justify-content: space-between; min-width: 0;"></div>
-        <div class="transport" id="sliceModes"></div>
-      </div>
-    </div>
+    <div class="plate" style="flex: 1;" id="slices"></div>
   </div>
 
   <div class="panel-row">
@@ -240,9 +225,6 @@ const grain = { name: "Grain", min: 0.01, max: 0.5, def: 0.0427, unit: "s", skew
   help: "How long each grain of the stretch is. Short keeps drums tight; long is smooth on pads and voices. Every grain is lined up on the sound, so it stays clean at any length" };
 const pan = { name: "Pan", min: -1, max: 1, def: 0, unit: "",
   help: "Where this window sits, left to right. In the middle both sides at full; to one side the other side goes" };
-const slices = { name: "Slices", labels: ["None", "2", "4", "8", "16"], def: 0,
-  help: "Cuts the window into equal slices. Click a slice in the close-up to turn it off or on, drag to do several, double-click for all on. An off slice is never heard" };
-const off = { name: "Off slices", min: 0, max: 65535, def: 0, help: "Which slices are off, one bit each. Set by clicking the close-up" };
 const level = { name: "Level", min: 0, max: 1, unit: "%", help: "How loud this window is" };
 const send = { name: "FX Send", min: 0, max: 1, unit: "%",
   help: "How much of this window goes to the Space, after its Level and Pan. Each slice's FX Send adds to it" };
@@ -261,60 +243,8 @@ const c = Lab.controls(Lab.withMods([
   { id: "send_1",      ...send,     def: 0,    cc: 25 },
   { id: "level_1",     ...level,    def: 1,    cc: 51 },
 
-  // Transport: Rec on its own; Stop, Play and Rev one at a time (Stop is lit while neither plays)
-  { id: "rec",         name: "Rec",       kind: "toggle", def: 1, cc: 81,
-    help: "Records what comes in, always keeping the last 10 minutes. Press again, or Play, to stop recording and play what was recorded; Stop to stop recording and hold it" },
-  { id: "stop",        name: "Stop",      kind: "trigger", cc: 83, help: "Stops recording or playing. What was recorded is kept" },
-  { id: "play",        name: "Play",      kind: "toggle", def: 0, cc: 86,
-    help: "Plays the window forwards, from its start. Pressed while recording, stops recording first" },
-  { id: "rev",         name: "Rev",       kind: "toggle", def: 0, cc: 94,
-    help: "Plays the window backwards, from its end, at the pitch it was recorded. Pressed while recording, stops recording first" },
-  { id: "rtz",         name: "RTZ",       kind: "trigger", cc: 84, help: "Return to zero: back to the start of the window (its end, playing backwards)" },
-  { id: "eject",       name: "Eject",     kind: "trigger", cc: 82, help: "Empties the buffer and starts recording again, from nothing" },
-
-  // Slices: how many (the count keys), which is selected (the slice keys, or All), and which are muted (Mute, then
-  // slice keys). slices_1 and off_1 are what the count keys and Mute set; they aren't on the panel.
-  { id: "slices_1",    ...slices },
-  { id: "off_1",       ...off },
-  { id: "count_2",     name: "2",  kind: "trigger", cc: 111, help: "Cuts the window into 2 slices. Pressed again, no slices" },
-  { id: "count_4",     name: "4",  kind: "trigger", cc: 112, help: "Cuts the window into 4 slices. Pressed again, no slices" },
-  { id: "count_8",     name: "8",  kind: "trigger", cc: 113, help: "Cuts the window into 8 slices. Pressed again, no slices" },
-  { id: "count_16",    name: "16", kind: "trigger", cc: 114, help: "Cuts the window into 16 slices. Pressed again, no slices" },
-  { id: "mute",        name: "Mute", kind: "trigger", cc: 115,
-    help: "Mutes or unmutes the selected slice (with All, every slice). Held, from a controller, slice keys pressed mute or unmute those" },
-  { id: "all",         name: "All",  kind: "trigger", cc: 116, help: "Lit: the Slice knobs change every slice at once. Pressed again, back to the slice you had selected" },
-  { id: "selected",    name: "Selected", min: -2, max: 15, def: -1 },
-
-  // The selected slice's own settings (its parameter locks), or every slice's with All
-  { id: "lock_chance", name: "Chance", min: 0, max: 1, def: 1, unit: "%", cc: 26,
-    help: "How likely this slice is to play, each time round. 100% always" },
-  { id: "lock_pitch",  name: "Pitch",  min: -24, max: 24, def: 0, unit: "st", cc: 27, help: "This slice higher or lower, on top of the window's Pitch" },
-  { id: "lock_level",  name: "Level",  min: 0, max: 1, def: 1, unit: "%", cc: 28, help: "How loud this slice is" },
-  { id: "lock_retrig", name: "Retrig", labels: ["1", "2", "3", "4", "8"], def: 0, cc: 42,
-    help: "Repeats the start of this slice: 2 plays its first half twice, 4 its first quarter four times" },
-  { id: "lock_rev",    name: "Rev",    kind: "toggle", def: 0, cc: 117, help: "Plays this slice backwards, inside the loop" },
-  { id: "lock_send",   name: "FX Send",   min: 0, max: 1, def: 0, unit: "%", cc: 48,
-    help: "How much more of this slice goes to the Space, on top of the window's FX Send" },
-  // Vary: the small knob beside each Slice knob, a random amount rolled each time round (see VARY below).
-  { id: "lock_vpitch",  name: "Pitch Vary",  min: 0, max: 12, def: 0, skew: 0.35, cc: 61,
-    help: "Each time round, this slice's pitch moves by a random amount up to this, mostly small. Below 1, a detune in cents; from 1, whole semitones" },
-  { id: "lock_vlevel",  name: "Level Vary",  min: 0, max: 1, def: 0, cc: 62, help: "Each time round, this slice plays up to this much quieter, mostly a little" },
-  { id: "lock_vretrig", name: "Retrig Vary", min: 0, max: 1, def: 0, cc: 63, help: "How often, round to round, this slice repeats more than its Retrig" },
-  { id: "lock_vnudge",  name: "Nudge Vary",  min: 0, max: 0.25, def: 0, skew: 0.5, cc: 64, help: "Each time round, this slice comes early or late by up to this much of a slice, mostly a little" },
-  { id: "lock_vsend",   name: "Send Vary",   min: 0, max: 1, def: 0, cc: 65, help: "Each time round, up to this much more of this slice goes to the Space" },
-  { id: "lock_vrev",    name: "Rev Vary",    min: 0, max: 1, def: 0, cc: 66, help: "How often, round to round, this slice plays the other way" },
-  { id: "lock_nudge",  name: "Nudge",  min: -0.5, max: 0.5, def: 0, unit: "", cc: 46,
-    help: "Micro-timing: this slice starts earlier or later, up to half a slice. Shift with the arrow keys nudges finely, Alt coarsely" },
-
-  // The clock: SYNC says whose clock (the host's or Tempo's), Tempo what tempo, or FREE for none (see NOTES)
-  { id: "tempo",       name: "Tempo",  min: 55, max: 180, def: 120, unit: "", cc: 45,
-    help: "The tempo the loop keeps, from 60 to 180 bpm. Fully anticlockwise, FREE: no beat grid, Size in seconds and Speed smooth. Greyed while SYNC follows the host, showing the host's tempo" },
-  { id: "sync",        name: "Sync",   kind: "toggle", def: 1, cc: 85,
-    help: "Whose clock. On (the start): the host's while it plays, lit; with nothing to follow (Logic stopped, the standalone) it blinks slowly and Tempo keeps time. Off: always Tempo, the host ignored" },
-  { id: "slice_clear", name: "Unselect", kind: "trigger", cc: 119, help: "Unselects every slice: the knobs change nothing until you pick one. Esc on the keyboard too" },
-  { id: "slice_invert", name: "Invert", kind: "trigger", cc: 120, help: "Selects every slice that isn't selected, and unselects those that are. I on the keyboard too" },
-  { id: "lock_reset",  name: "Reset",     kind: "trigger", cc: 118, help: "Puts the selected slice back to plain (with All, every slice)" },
-  { id: "lock_reset_all", name: "Reset All", kind: "trigger", cc: 92, help: "Puts every slice back to plain, and unmutes them" },
+  // The slice deck: transport, slices, each slice's own settings, the clock (the library, deck.js)
+  ...Lab.deck.controls(),
 
   { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
     help: "Hold End: off, turning Position slides the whole window along the buffer, keeping its length. On, turning Position trims only the window's start and its end stays put. Holding Ctrl or Alt while you turn Position does the same" },
@@ -343,24 +273,13 @@ const c = Lab.controls(Lab.withMods([
   // What the close-up looks at: the whole window, or with FINE held right in on its start (Position) or end (Size).
   { id: "edge",        name: "Edge",      labels: ["Window", "Start", "End"], def: 0 },
 
-  // Each slice's locks, for the sound (hidden; set from `locks` in WIRING)
-  ...Array.from({ length: 16 }, (_, k) => [
-    { id: `lock_${k}_chance`, name: "Chance", min: 0, max: 1, def: 1, kind: "hidden" },
-    { id: `lock_${k}_pitch`, name: "Pitch", min: -24, max: 24, def: 0, kind: "hidden" },
-    { id: `lock_${k}_level`, name: "Level", min: 0, max: 1, def: 1, kind: "hidden" },
-    { id: `lock_${k}_rev`, name: "Rev", min: 0, max: 1, def: 0, kind: "hidden" },
-    { id: `lock_${k}_retrig`, name: "Retrig", min: 1, max: 8, def: 1, kind: "hidden" },
-    { id: `lock_${k}_nudge`, name: "Nudge", min: -0.5, max: 0.5, def: 0, kind: "hidden" },
-    { id: `lock_${k}_send`, name: "Send", min: 0, max: 1, def: 0, kind: "hidden" },
-    ...["vpitch", "vlevel", "vretrig", "vnudge", "vsend", "vrev"].map(v => ({ id: `lock_${k}_${v}`, name: v, min: 0, max: v === "vpitch" ? 12 : v === "vnudge" ? 0.25 : 1, def: 0, kind: "hidden" }))]).flat(),
-
   // Resets, in panel order
   { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101, help: "Puts the window's knobs and Level back where they start" },
   { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102, help: "Turns the window's small modulation knobs to 0, so nothing in it moves" },
   { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 107, help: "Puts Balance back in the middle" },
   { id: "mix_mod_reset", name: "Reset Mod", kind: "trigger", help: "Turns Balance's small modulation knob to 0" },
   { id: "fine",         name: "Fine",      kind: "toggle",  cc: 99 }
-], { except: ["speed", "edge", "off_1", "slices_1", "selected", "lock_chance", "lock_pitch", "lock_level", "lock_nudge", "lock_send", "tempo", "lock_vpitch", "lock_vlevel", "lock_vretrig", "lock_vnudge", "lock_vsend", "lock_vrev"] }));
+], { except: ["speed", ...Lab.deck.unmodded] }));
 </script>
 
 <!-- ===== WIRING ===== -->
@@ -437,273 +356,13 @@ for (const w of [1]) {
     });
 }
 
-// The transport, as a tape deck's: Rec, Play, Rev and Stop are one at a time, and Stop is lit while none of the others
-// is. Rec pressed again stops recording and plays (Play); Stop stops whatever is going on. Eject records again.
-const stopped = () => !c.rec.isOn() && !c.play.isOn() && !c.rev.isOn();
-const stopKey = Lab.key(c.stop, { symbol: "stop", lit: stopped, width: 128 });
-let moving = false;   // while one key turns the others off, so Rec going off that way doesn't start Play
-const only = keep => {
-  moving = true;
-  for (const id of ["rec", "play", "rev"]) if (id !== keep) c[id].setNormalisedValue(0);
-  moving = false;
-  stopKey.show();
-};
-c.stop.valueChangedEvent.addListener(() => { if (c.stop.isOn()) only(null); });
-c.rec.valueChangedEvent.addListener(() => {
-  if (c.rec.isOn()) only("rec");
-  else if (!moving) c.play.setNormalisedValue(1);
-  stopKey.show();
-});
-c.play.valueChangedEvent.addListener(() => { if (c.play.isOn()) only("play"); stopKey.show(); });
-c.rev.valueChangedEvent.addListener(() => { if (c.rev.isOn()) only("rev"); stopKey.show(); });
-c.eject.valueChangedEvent.addListener(() => { if (c.eject.isOn()) c.rec.setNormalisedValue(1); });
-put("transport", Lab.key(c.rec, { symbol: "rec", width: 128 }));
-put("transport", stopKey);
-put("transport", Lab.key(c.play, { symbol: "play", width: 128 }));
-put("transport", Lab.key(c.rev, { symbol: "rev", width: 128 }));
-put("transport", Lab.key(c.rtz, { symbol: "rtz", width: 128 }));
-put("transport", Lab.key(c.eject, { symbol: "eject", width: 128 }));
-
-// ---- Slices, as an Octatrack's: count keys, sixteen slice keys, Mute and All, and the selected slice's locks ----
-// Each slice's locks live here, in `locks`, and go to the sound as hidden controls (lock_<k>_<what>); the plugin keeps
-// them with the project as data.
-const SLICES = [0, 2, 4, 8, 16], RETRIGS = [1, 2, 3, 4, 8];
-const sliceCount = () => SLICES[Math.round(c.slices_1.getScaledValue())] || 0;
-const offBits = () => Math.round(c.off_1.getScaledValue());
-const selected = () => Math.round(c.selected.getScaledValue());
-// More than one slice can be edited at once: Shift with a slice key (or a click), or, from a controller, a slice key held
-// while others are pressed, adds or takes away slices. The knobs then set the one you turn on every slice chosen.
-let chosen = 0;
-let shiftHeld = false;
-window.addEventListener("keydown", e => { if (e.key === "Shift") shiftHeld = true; });
-window.addEventListener("keyup", e => { if (e.key === "Shift") shiftHeld = false; });
-window.addEventListener("blur", () => { shiftHeld = false; });
-const editing = () => {
-  const n = sliceCount(), k = selected();
-  if (k === -2) return [];
-  if (k < 0) return [...Array(16).keys()];
-  return [...Array(n).keys()].filter(j => j === k || ((chosen >> j) & 1));
-};
-const isChosen = k => selected() >= 0 && editing().includes(k);
-function pick(k) { chosen = 0; c.selected.setScaledValue(k); showEditing(); }
-function addOrTake(k) {
-  const k0 = selected();
-  if (k0 < 0) return pick(k);
-  const now = (chosen | (1 << k0)) ^ (1 << k);
-  if (!now) return pick(k);
-  chosen = now;
-  if ((now >> k) & 1) c.selected.setScaledValue(k);
-  else if (k === k0) c.selected.setScaledValue(Math.max(0, 31 - Math.clz32(now)));
-  showEditing();
-}
-// Vary: which Slice knob each small knob sits by, what it is in a lock, and how it reads.
-const VARY = [
-  { id: "lock_vpitch", by: "lock_pitch", what: "pitchVary", hidden: "vpitch", text: v => v < 0.995 ? "±" + Math.round(v * 100) + "c" : "±" + Math.round(v) + "st" },
-  { id: "lock_vlevel", by: "lock_level", what: "levelVary", hidden: "vlevel", text: v => "-" + Math.round(v * 100) + "%" },
-  { id: "lock_vretrig", by: "lock_retrig", what: "retrigVary", hidden: "vretrig", text: v => Math.round(v * 100) + "%" },
-  { id: "lock_vnudge", by: "lock_nudge", what: "nudgeVary", hidden: "vnudge", text: v => "±" + Math.round(v * 100) + "%" },
-  { id: "lock_vsend", by: "lock_send", what: "sendVary", hidden: "vsend", text: v => "+" + Math.round(v * 100) + "%" },
-  { id: "lock_vrev", by: "lock_rev", what: "reverseVary", hidden: "vrev", text: v => Math.round(v * 100) + "%" }];
-const plain = () => ({ chance: 1, semitones: 0, level: 1, reverse: false, retrig: 1, nudge: 0, send: 0,
-  pitchVary: 0, levelVary: 0, retrigVary: 0, nudgeVary: 0, sendVary: 0, reverseVary: 0 });
-const locks = Array.from({ length: 16 }, plain);
-const sendLock = k => {
-  const s = locks[k];
-  c[`lock_${k}_chance`].setScaledValue(s.chance); c[`lock_${k}_pitch`].setScaledValue(s.semitones);
-  c[`lock_${k}_level`].setScaledValue(s.level); c[`lock_${k}_rev`].setScaledValue(s.reverse ? 1 : 0);
-  c[`lock_${k}_retrig`].setScaledValue(s.retrig); c[`lock_${k}_nudge`].setScaledValue(s.nudge);
-  c[`lock_${k}_send`].setScaledValue(s.send);
-  for (const v of VARY) c[`lock_${k}_${v.hidden}`].setScaledValue(s[v.what]);
-};
-// The count keys: the one in use lit. A new count starts with every slice plain, unmuted and All selected.
-const countKeys = [2, 4, 8, 16].map((n, i) => {
-  const key = Lab.key(c["count_" + n], { symbol: "n" + n, width: 70, frame: () => (sliceCount() === n ? 1 : 0) });
-  c["count_" + n].valueChangedEvent.addListener(() => {
-    if (!c["count_" + n].isOn()) return;
-    c.slices_1.setScaledValue(sliceCount() === n ? 0 : i + 1);
-  });
-  return put("countKeys", key);
-});
-c.slices_1.valueChangedEvent.addListener(() => {
-  c.off_1.setScaledValue(0);
-  chosen = 0;
-  c.selected.setScaledValue(sliceCount() > 0 ? -2 : -1);
-  locks.forEach((s, k) => { Object.assign(s, plain()); sendLock(k); });
-  countKeys.forEach(key => key.show());
-  showSlices();
-});
-// The slice keys: selected lit amber, muted with a red lamp. Past the count, dim.
-const sliceControls = Array.from({ length: 16 }, (_, k) => Lab.control({ id: "slice_" + k, name: String(k + 1), kind: "trigger",
-  help: "Selects this slice, so the Slice knobs change it. With Shift, or another slice key held, adds it or takes it away, so the knobs change all of them. With Mute held, mutes or unmutes it" }));
-const sliceKeys = sliceControls.map((state, k) => {
-  const key = Lab.key(state, { symbol: "n" + (k + 1), width: 86,
-    frame: () => (isChosen(k) ? 1 : 0) + ((offBits() >> k) & 1 ? 2 : 0) });
-  state.valueChangedEvent.addListener(() => { if (state.isOn()) pressSlice(k); });
-  return put("sliceKeys", key);
-});
-function pressSlice(k) {
-  if (k >= sliceCount()) return;
-  if (c.mute.isOn()) { mutedWhileHeld = true; c.off_1.setScaledValue(offBits() ^ (1 << k)); return; }
-  const held = sliceControls.some((s, j) => j !== k && j < sliceCount() && s.isOn());
-  if (shiftHeld || held) addOrTake(k);
-  else pick(k);
-}
-// Mute: the selected slice's mute, lit while it is muted. Pressed, it mutes or unmutes it (with All, mutes every slice,
-// or unmutes them all if any is muted). Held, slice keys pressed mute or unmute those instead, Octatrack style.
-let mutedWhileHeld = false;
-const muteLit = () => { const k = selected(); if (k === -2) return false; return k >= 0 ? editing().every(j => (offBits() >> j) & 1) : offBits() !== 0; };
-c.mute.valueChangedEvent.addListener(() => {
-  if (c.mute.isOn()) { mutedWhileHeld = false; return; }
-  if (mutedWhileHeld) return;
-  const k = selected(), n = sliceCount();
-  if (n === 0 || k === -2) return;
-  if (k >= 0) {
-    const mask = editing().reduce((m, j) => m | (1 << j), 0);
-    c.off_1.setScaledValue(muteLit() ? offBits() & ~mask : offBits() | mask);
-  } else c.off_1.setScaledValue(offBits() ? 0 : (1 << n) - 1);
-});
-const allKey = Lab.key(c.all, { symbol: "all", width: 72, lit: () => selected() === -1 && sliceCount() > 0 });
-// All: lit while the Slice knobs change every slice. Pressed again, back to the slice that was selected.
-let lastSlice = 0;
-c.selected.valueChangedEvent.addListener(() => { if (selected() >= 0) lastSlice = selected(); });
-c.all.valueChangedEvent.addListener(() => {
-  if (!c.all.isOn() || sliceCount() === 0) return;
-  chosen = 0;
-  c.selected.setScaledValue(selected() === -1 ? Math.min(lastSlice, sliceCount() - 1) : -1);
-  showEditing();
-});
-const muteKey = put("sliceModes", Lab.key(c.mute, { symbol: "mute", width: 72, lit: muteLit }));
-put("sliceModes", allKey);
-function showSlices() {
-  const n = sliceCount();
-  sliceKeys.forEach((key, k) => { key.show(); key.el.classList.toggle("dim-key", k >= n); });
-  // Until the window is cut into slices, the slice controls have nothing to work on: dim, with a hint.
-  for (const id of ["lockRow", "sliceModes"]) document.getElementById(id).classList.toggle("dim-key", n === 0);
-  allKey.show();
-  muteKey.show();
-}
-c.off_1.valueChangedEvent.addListener(showSlices);
-
-// The Slice knobs: the selected slice's locks, or, with All, every slice's at once.
-const lockParts = {};
-const lockKnob = id => { lockParts[id] = put("lockRow", Lab.knob(c[id], { colour: "var(--amber)" })); };
-// In the order the sound goes through them: whether it plays, what it plays, how and when, then how loud and where.
-["lock_chance", "lock_pitch", "lock_retrig", "lock_nudge", "lock_level", "lock_send"].forEach(lockKnob);
-c.lock_nudge.text = () => { const n = Math.round(c.lock_nudge.getScaledValue() * 100); return n === 0 ? "on time" : (n > 0 ? "late " : "early ") + Math.abs(n) + "%"; };
-const revKey = put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 72 }));
-// Each Slice knob's Vary, the small knob beside it (VAR); Rev's beside its key.
-for (const v of VARY) {
-  const small = Lab.amount(c[v.id], { word: "VAR", rest: 0, text: () => v.text(c[v.id].getScaledValue()) });
-  if (v.by === "lock_rev") { small.el.style.alignSelf = "center"; revKey.el.after(small.el); }
-  else lockParts[v.by].el.appendChild(small.el);
-}
-put("lockLabel", Lab.resets(c, [{ id: "slice_clear", knobs: [] }, { id: "slice_invert", knobs: [] }, { id: "lock_reset", knobs: [] }, { id: "lock_reset_all", knobs: [] }]));
-// Unselect: nothing selected, so the knobs change nothing until a slice is picked.
-const unselect = () => { if (sliceCount() > 0) { chosen = 0; c.selected.setScaledValue(-2); showEditing(); } };
-// Invert: the slices not selected become the selection (from All, nothing; from nothing, all of them, one by one).
-const invert = () => {
-  const n = sliceCount();
-  if (n === 0) return;
-  const full = (1 << n) - 1, now = editing().reduce((m, j) => m | (1 << j), 0) & full, next = full & ~now;
-  if (!next) return unselect();
-  chosen = next;
-  c.selected.setScaledValue(31 - Math.clz32(next & -next));
-  showEditing();
-};
-c.slice_clear.valueChangedEvent.addListener(() => { if (c.slice_clear.isOn()) unselect(); });
-c.slice_invert.valueChangedEvent.addListener(() => { if (c.slice_invert.isOn()) invert(); });
-c.lock_pitch.text = () => { const n = Math.round(c.lock_pitch.getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
-let loading = false;
-const fromKnobs = () => ({ chance: c.lock_chance.getScaledValue(), semitones: Math.round(c.lock_pitch.getScaledValue()),
-  level: c.lock_level.getScaledValue(), reverse: c.lock_rev.isOn(), retrig: RETRIGS[Math.round(c.lock_retrig.getScaledValue())],
-  nudge: Math.round(c.lock_nudge.getScaledValue() * 64) / 64, send: c.lock_send.getScaledValue() });
-const toKnobs = s => {
-  loading = true;
-  c.lock_chance.setScaledValue(s.chance); c.lock_pitch.setScaledValue(s.semitones); c.lock_level.setScaledValue(s.level);
-  c.lock_rev.setNormalisedValue(s.reverse ? 1 : 0); c.lock_retrig.setScaledValue(RETRIGS.indexOf(s.retrig));
-  c.lock_nudge.setScaledValue(s.nudge); c.lock_send.setScaledValue(s.send);
-  for (const v of VARY) c[v.id].setScaledValue(s[v.what]);
-  loading = false;
-};
-for (const v of VARY)
-  c[v.id].valueChangedEvent.addListener(() => {
-    if (loading) return;
-    const value = c[v.id].getScaledValue();
-    for (const j of editing()) { locks[j][v.what] = value; sendLock(j); }
-  });
-for (const [id, what] of [["lock_chance", "chance"], ["lock_pitch", "semitones"], ["lock_level", "level"], ["lock_rev", "reverse"], ["lock_retrig", "retrig"], ["lock_nudge", "nudge"], ["lock_send", "send"]])
-  c[id].valueChangedEvent.addListener(() => {
-    if (loading) return;
-    const value = fromKnobs()[what];
-    for (const j of editing()) { locks[j][what] = value; sendLock(j); }
-  });
-function showEditing() {
-  const k = selected(), set = editing();
-  document.getElementById("lockTitle").textContent = sliceCount() === 0 ? "Press 2, 4, 8 or 16 to cut the window into slices" : k === -2 ? "Nothing selected: pick a slice" : k < 0 ? "Editing: All"
-    : set.length > 1 ? "Editing: Slices " + set.map(j => j + 1).join(", ") : "Editing: Slice " + (k + 1);
-  if (k >= 0) toKnobs(locks[k]);
-  showSlices();
-}
-c.selected.valueChangedEvent.addListener(showEditing);
-showEditing();
-c.lock_reset.valueChangedEvent.addListener(() => {
-  if (!c.lock_reset.isOn()) return;
-  for (const j of editing()) { Object.assign(locks[j], plain()); sendLock(j); }
-  toKnobs(plain());
-});
-c.lock_reset_all.valueChangedEvent.addListener(() => {
-  if (!c.lock_reset_all.isOn()) return;
-  locks.forEach((s, j) => { Object.assign(s, plain()); sendLock(j); });
-  c.off_1.setScaledValue(0);
-  toKnobs(plain());
-});
-showSlices();
+// The slice deck's page, from the library (deck.js): the transport with Tempo and SYNC, and the Slices section.
+const transport = Lab.deck.transport(c, document.getElementById("transport"));
+const deckSlices = Lab.deck.slices(c, document.getElementById("slices"));
+const { locks, count: sliceCount, offBits, selected, pick, addOrTake } = deckSlices;
+const isChosen = k => selected() >= 0 && deckSlices.editing().includes(k);
+const sliceControls = deckSlices.sliceControls;
 put("holdEndButton", Lab.button(c.hold_end));
-// Tempo and Sync in the transport row itself, so the SYNC key sits exactly level with the others.
-const tempoKnob = put("transport", Lab.knob(c.tempo, { colour: "var(--cyan)" }));
-tempoKnob.el.style.cssText += "align-self: center; margin: 0 36px;";
-// The host's clock: none in the sketch. The plugin says whether its transport plays, and its tempo.
-const host = { playing: false, bpm: 0 };
-const following = () => c.sync.isOn() && host.playing;
-let blink = false;
-const syncKey = put("transport", Lab.key(c.sync, { symbol: "sync", width: 128, lit: () => c.sync.isOn() && (host.playing || blink) }));
-setInterval(() => { blink = !blink; syncKey.show(); }, 600);
-c.tempo.text = () => following() ? Math.round(host.bpm) + " host" : gridOn() ? Math.round(c.tempo.getScaledValue()) + " bpm" : "FREE";
-const tempoLive = () => { tempoKnob.el.style.opacity = following() ? "0.35" : ""; };
-c.sync.valueChangedEvent.addListener(tempoLive);
-tempoLive();
-
-// The keyboard, as the panel's hardware: arrows pick slices; Shift (fine) or Alt (coarse) with them nudges the selected
-// slice; M mutes it; 0 puts its Nudge back; Space plays or stops; R records.
-window.addEventListener("keydown", e => {
-  if (e.target.closest?.("input, textarea, select")) return;
-  const n = sliceCount(), k = selected();
-  const nudgeBy = by => {
-    if (k < 0) return;
-    const now = Math.max(-0.5, Math.min(0.5, Math.round((locks[k].nudge + by) * 64) / 64));
-    c.lock_nudge.setScaledValue(now);
-  };
-  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-    const way = e.key === "ArrowRight" ? 1 : -1;
-    if (e.shiftKey) nudgeBy(way / 64);
-    else if (e.altKey) nudgeBy(way / 16);
-    else if (n > 0) pick(k < 0 ? (way > 0 ? 0 : n - 1) : (k + way + n) % n);
-  } else if (e.key === "m" || e.key === "M") {
-    if (k >= 0) { c.mute.setNormalisedValue(1); c.mute.setNormalisedValue(0); }
-  } else if (e.key === "Escape") {
-    unselect();
-  } else if (e.key === "i" || e.key === "I") {
-    invert();
-  } else if (e.key === "0") {
-    if (k >= 0) c.lock_nudge.setScaledValue(0);
-  } else if (e.key === " ") {
-    if (c.play.isOn() || c.rev.isOn()) c.stop.setNormalisedValue(1), setTimeout(() => c.stop.setNormalisedValue(0), 60);
-    else c.play.setNormalisedValue(1);
-  } else if (e.key === "r" || e.key === "R") {
-    c.rec.setNormalisedValue(c.rec.isOn() ? 0 : 1);
-  } else return;
-  e.preventDefault();
-});
 put("spaceType", Lab.choice(c.space_type));
 for (const id of ["space_size", "space_decay", "space_tone"]) put("spaceRow", Lab.knob(c[id], { colour: "var(--cyan)" }));
 put("spaceReturn", Lab.fader(c.space_return));
@@ -745,7 +404,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v38.12";
+const SKETCH = "v40";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -991,114 +650,53 @@ Lab.sketch(c, (shown, peak) => {
 <!-- ===== SOUND ===== -->
 <script type="text/sound" id="sound">
 function setup(lab, rate) {
-  const step = seconds => 1 - Math.exp(-1 / (seconds * rate));
-  const buffer = lab.buffer({ seconds: 600, stereo: true });
-  const makeWindow = () => ({ window: buffer.window(), gain: 0, to: 0, panTo: 0, pan: 0, send: 0, sendTo: 0, begin: 0, size: 1, head: 0, heard: false });
   return {
-    lab, buffer, rate,
-    windows: [makeWindow()],
-    space: lab.reverb(), spaceIn: { left: new Float32Array(128), right: new Float32Array(128) },
+    lab, rate,
+    deck: lab.deck({ seconds: 600 }),
     mod: lab.modulation("rossler"),
-    glide: step(0.02),
-    live: 1, loop: 1, clearWas: false, rtzWas: false, restarts: 0, beats: 0, wasRunning: false, cleared: 0, block: 0, picture: null,
+    cleared: 0, ejects: 0, block: 0, picture: null,
     tel: { on: false, headline: "", hint: "", wave: new Float32Array(800), zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1,
       wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1], focus: 0, x: 0, y: 0, windows: [] }
   };
 }
 
-// The slices turned off, by number, from a window's bits.
+// The slices turned off, by number, from the window's bits.
 const offOf = bits => { const out = [], b = Math.round(bits); for (let k = 0; k < 16; k++) if ((b >> k) & 1) out.push(k); return out; };
 
 function process(s, c, input, output, n) {
   const { tel } = s;
-  const clear = c.eject >= 0.5 && !s.clearWas;
-  s.clearWas = c.eject >= 0.5;
-  if (c.rtz >= 0.5 && !s.rtzWas) s.restarts++;
-  s.rtzWas = c.rtz >= 0.5;
-  if (clear) s.cleared = 40;   // blocks the screen says so, about a tenth of a second
 
   // Every control with an attenuverter, where the Rossler has taken it.
   const m = s.mod.run(c, c.speed), v = m.value;
 
-  // The buffer records this block; then each window plays it, while it is frozen.
-  s.buffer.run(input, { on: c.rec < 0.5, clear });
-  const runs = s.windows.map((w, k) => {
-    const i = k + 1;
-    // The transport: Play forwards, Rev backwards, Stop neither. The clock (the host's, in the plugin) counts beats
-    // from when it starts playing; with Sync on the window follows it, Size is whole beats and Speed steps.
-    const running = c.play >= 0.5 || c.rev >= 0.5;
-    const sync = c.tempo >= 59.5, beat = 60 / c.tempo * s.rate;
-    if (running && !s.wasRunning) s.beats = 0;
-    s.wasRunning = running;
-    const speedNow = sync ? [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2].reduce((a, b) => (Math.abs(b - v["speed_" + i]) < Math.abs(a - v["speed_" + i]) ? b : a)) : v["speed_" + i];
-    const f = w.window.run({ position: v["position_" + i], size: v["size_" + i], semitones: Math.round(v["pitch_" + i]),
-      speed: speedNow * (c.rev >= 0.5 ? -1 : 1), grain: v["grain_" + i], playing: running, restarts: s.restarts,
-      beat: sync ? beat : 0, clock: sync && running ? s.beats : -1,
-      grains: true,
-      slices: [0, 2, 4, 8, 16][Math.round(c["slices_" + i])] || 0, off: offOf(c["off_" + i]),
-      locks: Array.from({ length: 16 }, (_, k) => ({ chance: c[`lock_${k}_chance`], semitones: c[`lock_${k}_pitch`],
-        level: c[`lock_${k}_level`], reverse: c[`lock_${k}_rev`] >= 0.5, retrig: Math.round(c[`lock_${k}_retrig`]),
-        nudge: c[`lock_${k}_nudge`], send: c[`lock_${k}_send`],
-        pitchVary: c[`lock_${k}_vpitch`], levelVary: c[`lock_${k}_vlevel`], retrigVary: c[`lock_${k}_vretrig`],
-        nudgeVary: c[`lock_${k}_vnudge`], sendVary: c[`lock_${k}_vsend`], reverseVary: c[`lock_${k}_vrev`] })), send: 0 });
-    if (running) s.beats += n / beat;
-    const playing = true;
-    w.to = playing ? v["level_" + i] : 0;
-    w.panTo = Math.max(-1, Math.min(1, v["pan_" + i]));
-    w.sendTo = Math.max(0, Math.min(1, v["send_" + i]));
-    [w.begin, w.size, w.head] = [f.begin, f.size, f.head];
-    w.heard = playing && running && v["level_" + i] > 0.001;
-    return f;
-  });
-
-  // The Space: the window's FX Send and each slice's on top, after Level and Pan, into the reverb; it comes back
-  // with the window.
-  for (let i = 0; i < n; i++) {
-    let l = 0, r = 0;
-    for (let k = 0; k < s.windows.length; k++) {
-      const w = s.windows[k], angle = (w.pan + 1) * Math.PI / 4;
-      w.send += (w.sendTo - w.send) * s.glide;
-      l += (runs[k].sent.left[i] + w.send * runs[k].left[i]) * w.gain * Math.min(1, Math.SQRT2 * Math.cos(angle));
-      r += (runs[k].sent.right[i] + w.send * runs[k].right[i]) * w.gain * Math.min(1, Math.SQRT2 * Math.sin(angle));
-    }
-    s.spaceIn.left[i] = l;
-    s.spaceIn.right[i] = r;
-  }
-  const verb = s.space.set({ size: v.space_size, decay: v.space_decay, brightness: v.space_tone, type: Math.round(c.space_type) + 1 }).run(s.spaceIn);
-
-  // Balance: in the middle both at full; down, the windows go; up, the input goes. Then a ceiling that leaves anything
-  // under 0.9 alone and never reaches 1.
-  const liveTo = Math.min(1, 2 * (1 - v.balance)), loopTo = Math.min(1, 2 * v.balance);
-  for (let i = 0; i < n; i++) {
-    s.live += (liveTo - s.live) * s.glide;
-    s.loop += (loopTo - s.loop) * s.glide;
-    for (const w of s.windows) {
-      w.gain += (w.to - w.gain) * s.glide;
-      w.pan += (w.panTo - w.pan) * s.glide;
-    }
-    for (const side of ["left", "right"]) {
-      // Pan: equal power, both sides at full in the middle, never louder than full to one side.
-      let windows = 0;
-      for (let k = 0; k < s.windows.length; k++) {
-        const angle = (s.windows[k].pan + 1) * Math.PI / 4;
-        const toSide = Math.min(1, Math.SQRT2 * (side === "left" ? Math.cos(angle) : Math.sin(angle)));
-        windows += runs[k][side][i] * s.windows[k].gain * toSide;
-      }
-      windows += verb[side][i] * v.space_return;
-      const sum = input[side][i] * s.live + windows * s.loop;
-      const a = Math.abs(sum);
-      output[side][i] = !Number.isFinite(sum) ? 0 : a <= 0.9 ? sum : Math.sign(sum) * (0.9 + 0.099 * Math.tanh((a - 0.9) / 0.099));
-    }
-  }
+  // The slice deck (the library's Deck): transport, clock, window, sends, Space, Balance and the ceiling. The sketch
+  // has no host, so the host is never playing here.
+  const d = s.deck.run(input, {
+    record: c.rec >= 0.5, play: c.play >= 0.5, reverse: c.rev >= 0.5, rtz: c.rtz >= 0.5, eject: c.eject >= 0.5,
+    free: c.tempo < 59.5, tempo: c.tempo, sync: c.sync >= 0.5, hostPlaying: false,
+    position: v.position_1, size: v.size_1, pitch: v.pitch_1, speed: v.speed_1, grain: v.grain_1, pan: v.pan_1, level: v.level_1,
+    send: v.send_1, slices: [0, 2, 4, 8, 16][Math.round(c.slices_1)] || 0, off: offOf(c.off_1),
+    locks: Array.from({ length: 16 }, (_, k) => ({ chance: c[`lock_${k}_chance`], semitones: c[`lock_${k}_pitch`],
+      level: c[`lock_${k}_level`], reverse: c[`lock_${k}_rev`] >= 0.5, retrig: Math.round(c[`lock_${k}_retrig`]),
+      nudge: c[`lock_${k}_nudge`], send: c[`lock_${k}_send`],
+      pitchVary: c[`lock_${k}_vpitch`], levelVary: c[`lock_${k}_vlevel`], retrigVary: c[`lock_${k}_vretrig`],
+      nudgeVary: c[`lock_${k}_vnudge`], sendVary: c[`lock_${k}_vsend`], reverseVary: c[`lock_${k}_vrev`] })),
+    spaceType: Math.round(c.space_type) + 1, spaceSize: v.space_size, spaceDecay: v.space_decay, spaceTone: v.space_tone,
+    spaceReturn: v.space_return, balance: v.balance });
+  output.left.set(d.left);
+  output.right.set(d.right);
+  const r = d.reading;
+  if (r.ejects !== s.ejects) { s.ejects = r.ejects; s.cleared = 40; }   // blocks the screen says so, about a tenth of a second
+  const fw = { begin: r.begin, size: r.size, head: r.head, heard: r.heard };
 
   // The pictures, about 30 times a second: what is recorded, and a close-up of the focused window, a quarter of its
   // length either side. While Position or Size moves, right in on the edge it moves: up to a second either side of it.
-  const focus = 0, fw = s.windows[focus], edge = Math.round(c.edge);
+  const focus = 0, edge = Math.round(c.edge);
   if (s.block++ % 12 === 0 || !s.picture) {
     const recorded = s.picture ? s.picture.recorded : 0, wholeFrom = Math.max(0, 1 - Math.max(1, recorded) / 600);
     const reach = Math.min(1 / 600, Math.max(0.1 / 600, 0.5 * fw.size)), at = edge === 1 ? fw.begin : fw.begin + fw.size;
     const closeUp = edge === 0 ? [fw.begin - 0.25 * fw.size, fw.begin + 1.25 * fw.size] : [at - reach, at + reach];
-    s.picture = s.buffer.pictures([Math.max(0, closeUp[0]), Math.min(1, closeUp[1])], [wholeFrom, 1]);
+    s.picture = s.deck.pictures([Math.max(0, closeUp[0]), Math.min(1, closeUp[1])], [wholeFrom, 1]);
   }
   const p = s.picture;
 
@@ -1112,7 +710,7 @@ function process(s, c, input, output, n) {
     tel.headline = "STOPPED";
     tel.hint = "Play goes forwards from the start of the window, Rev backwards from its end. Rec records again, from now.";
   } else if (tel.on) {
-    const heard = s.windows.filter(w => w.heard).length;
+    const heard = fw.heard ? 1 : 0;
     tel.headline = heard ? (c.rev >= 0.5 ? "PLAYING BACKWARDS" : "PLAYING") : "PLAYING: LEVEL DOWN";
     tel.hint = !heard ? "Bring up Level to hear the window." : c.slices_1 < 0.5 ? "Speed slows or reverses it without changing its pitch. Slices cuts it into parts you can turn off."
       : "Pick a slice (its key, or click it here) and set its Chance, Pitch, Level, Retrig and Rev; Mute mutes it. Alt-drag here mutes several.";
@@ -1126,9 +724,9 @@ function process(s, c, input, output, n) {
   tel.focus = focus;
   tel.edge = edge;
   tel.first = 1 - p.recorded / 600;
-  tel.speeds = [1].map(i => (c.tempo >= 59.5 ? [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2].reduce((a, b) => (Math.abs(b - v["speed_" + i]) < Math.abs(a - v["speed_" + i]) ? b : a)) : v["speed_" + i]) * (c.rev >= 0.5 ? -1 : 1));
+  tel.speeds = [r.speed];
   tel.grain = Math.round(v.grain_1 * 1000);
-  tel.windows = s.windows.map(w => ({ begin: w.begin, size: w.size, head: w.head, heard: w.heard }));
+  tel.windows = [fw];
   [tel.x, tel.y] = [m.x, m.y];
   s.lab.show("tel", tel);
 }
@@ -1136,6 +734,10 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
+  Sketch v40: the same instrument as v38.12, built from the library's slice deck: the sound is lab.deck()
+  (sound/Deck.h), the transport and Slices section are Lab.deck.transport and Lab.deck.slices (page/deck.js), and
+  the behaviour is written out in the library README, The slice deck. The plugin uses the same: Deck.h for the
+  sound, deck.js for the page. What follows is the earlier notes, kept for what the README doesn't cover.
   Sketch v38.5 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, worked like a tape deck: one buffer, recording up to 10 minutes, to
