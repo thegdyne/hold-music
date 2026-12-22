@@ -138,43 +138,19 @@
 <head>
 <meta charset="UTF-8">
 <title>Hold Music</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@50d4ef5dcb8af3e761ece23dcce51ce473d00486/source/library/rumination-lab/page/lab.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@50d4ef5dcb8af3e761ece23dcce51ce473d00486/source/library/rumination-lab/sketch/sketch.css">
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@50d4ef5dcb8af3e761ece23dcce51ce473d00486/source/library/rumination-lab/page/parts/strips.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@50d4ef5dcb8af3e761ece23dcce51ce473d00486/source/library/rumination-lab/page/lab.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@50d4ef5dcb8af3e761ece23dcce51ce473d00486/source/library/rumination-lab/sketch/sound.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@50d4ef5dcb8af3e761ece23dcce51ce473d00486/source/library/rumination-lab/sketch/lab-sketch.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@a3397af615352358befa2fc77732a2a1254ecea0/source/library/rumination-lab/page/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@a3397af615352358befa2fc77732a2a1254ecea0/source/library/rumination-lab/sketch/sketch.css">
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@a3397af615352358befa2fc77732a2a1254ecea0/source/library/rumination-lab/page/parts/strips.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@a3397af615352358befa2fc77732a2a1254ecea0/source/library/rumination-lab/page/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@a3397af615352358befa2fc77732a2a1254ecea0/source/library/rumination-lab/sketch/sound.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/thegdyne/open-starter@a3397af615352358befa2fc77732a2a1254ecea0/source/library/rumination-lab/sketch/lab-sketch.js"></script>
 </head>
 <body>
 
 <style>
 .bare-key .key-label { display: none; }
-.lab-readable .key-label { font-size: 13.5px; letter-spacing: 0.14em; color: #efdcb4; }
+.lab-readable .key-label { letter-spacing: 0.14em; color: #efdcb4; }
 .dim-key { opacity: 0.28; pointer-events: none; }
-/* A section's name and its buttons share one line at the top left, and where the controls sit below the
-   top anyway, the line floats over them: no height goes to labels, it goes to the screen. */
-.section-label { justify-content: flex-start; gap: 18px; }
-.float-label { position: relative; }
-/* Readable, bigger: the panel is shown at about half its size, so its small print has to be large to be read. */
-.lab-readable .ctrl-label { font-size: 19px; line-height: 22px; height: 22px; color: #efe2c4; }
-.lab-readable .cc-badge { font-size: 12px; line-height: 15px; }
-.lab-readable .src-badge { font-size: 12px; line-height: 15px; height: 16px; }
-.lab-readable .att-val { font-size: 15px; line-height: 18px; height: 19px; }
-.att-word { font-size: 12px; color: #d8c8a6; }
-.att-num { width: 4.6ch; }
-.lab-readable .key-label { font-size: 18px; }
-.lab-readable .section-label { font-size: 20px; }
-.lab-readable .pill-btn, .lab-readable .resets .pill-btn { font-size: 16px; }
-.section-label .resets .pill-btn { height: 28px; }
-.choice-row .pill-btn { font-size: 15px; height: 30px; }
-.input-strip, .input-strip span { font-size: 14px; }
-.float-label > .section-label { position: absolute; top: 16px; left: 16px; z-index: 2; }
-/* Room above a section's buttons for their CC tags, so the plate's edge doesn't cut them. */
-.section-label { padding-top: 8px; }
-/* Slices: its buttons stay put at the right; what it is editing has the room to their left. */
-#lockLabel { width: 100%; }
-#lockLabel > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-#lockLabel > .resets { margin-left: auto; }
 </style>
 
 <!-- ===== PANEL ===== -->
@@ -182,7 +158,7 @@
   <div class="panel-header">
     <div id="input"></div>
     <div class="nameplate">Hold Music</div>
-    <div style="gap:28px;"><div class="subbrand">Rumination Lab</div><div id="holdEndButton"></div><div id="fineButton"></div><div id="output"></div></div>
+    <div style="gap:28px;"><div class="subbrand">Rumination Lab</div><div id="holdEndButton"></div><div id="fineButton"></div><div id="ccButton"></div><div id="output"></div></div>
   </div>
 
   <div class="display" style="height: 500px;"><canvas id="screen" width="2400" height="960"></canvas></div>
@@ -209,7 +185,7 @@
 
   <div class="panel-row">
     <div class="plate" style="flex: 1;">
-      <div class="section-label" id="lockLabel"><span>Slices <span id="lockTitle" style="color: #ffac45; margin-left: 10px;"></span></span></div>
+      <div class="section-label fixed-buttons" id="lockLabel"><span>Slices <span id="lockTitle" style="color: #ffac45; margin-left: 10px;"></span></span></div>
       <div class="transport bare-key" id="sliceKeys" style="padding-top: 6px;"></div>
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-top: 10px;">
         <div class="transport bare-key" id="countKeys"></div>
@@ -377,7 +353,7 @@ const c = Lab.controls(Lab.withMods([
 <script>
 const put = (id, part) => { document.getElementById(id).appendChild(part.el); return part; };
 // The deck set of knobs and fader caps, to go with the transport keys (the brass ones until they are rendered).
-Lab.look({ knob: "knob_deck", knob_small: "knob_deck_small", fader_cap: "fader_cap_deck", knobSize: 64, ticks: "#a49d90", track: "#6f6a60", amountSize: 36, amountLabel: "MOD", readable: true,
+Lab.look({ knob: "knob_deck", knob_small: "knob_deck_small", fader_cap: "fader_cap_deck", knobSize: 64, ticks: "#a49d90", track: "#6f6a60", amountSize: 36, amountLabel: "MOD", readable: "large", headers: "inline",
   fader: { track: 30, cap: [46, 34] } });
 // Each window has its colour, on its knobs and its box on the screen.
 const colours = [["var(--amber)", "244, 184, 72"], ["var(--cyan)", "120, 205, 215"], ["var(--coral)", "232, 118, 92"]];
@@ -408,6 +384,7 @@ for (const w of [1]) {
 put("input", Lab.input(c));
 const out = put("output", Lab.output());
 put("fineButton", Lab.fineButton(c.fine));
+put("ccButton", Lab.ccSwitch());
 
 for (const w of [1]) {
   const colour = colours[w - 1][0];
@@ -420,23 +397,10 @@ for (const w of [1]) {
   const grainBox = document.createElement("div");
   grainBox.style.cssText = "position: relative;";
   grainBox.appendChild(grainKnob.el);
-  const presetRow = document.createElement("div");
-  presetRow.className = "choice-row";
-  presetRow.style.cssText = "position: absolute; left: 50%; top: 100%; margin-top: 10px; width: 190px; transform: translateX(-50%);";
-  const presets = [["grain_tight", 0.02], ["grain_normal", 0.0427], ["grain_smooth", 0.15]].map(([id, seconds]) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "pill-btn";
-    b.textContent = c[id].name;
-    b.title = c[id].help;
-    b.addEventListener("click", () => c["grain_" + w].setScaledValue(seconds));
-    c[id].valueChangedEvent.addListener(() => { if (c[id].isOn()) c["grain_" + w].setScaledValue(seconds); });
-    presetRow.appendChild(b);
-    return [b, seconds];
-  });
-  const showPresets = () => presets.forEach(([b, seconds]) => b.classList.toggle("active", Math.abs(c["grain_" + w].getScaledValue() - seconds) < 0.0005));
-  c["grain_" + w].valueChangedEvent.addListener(showPresets);
-  showPresets();
+  const grainPresets = [["grain_tight", 0.02], ["grain_normal", 0.0427], ["grain_smooth", 0.15]];
+  const presetRow = Lab.presets(c["grain_" + w], grainPresets.map(([id, s]) => [c[id].name, s]), { help: grainPresets.map(([id]) => c[id].help) }).el;
+  presetRow.style.cssText += "position: absolute; left: 50%; top: 100%; margin-top: 10px; transform: translateX(-50%);";
+  for (const [id, s] of grainPresets) c[id].valueChangedEvent.addListener(() => { if (c[id].isOn()) c["grain_" + w].setScaledValue(s); });
   grainBox.appendChild(presetRow);
   document.getElementById(`w${w}Row`).appendChild(grainBox);
   put(`w${w}Row`, Lab.knob(c["pan_" + w], { colour }));
@@ -751,7 +715,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v38.2";
+const SKETCH = "v38.3";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -1139,7 +1103,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v38.2 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v38.3 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, worked like a tape deck: one buffer, recording up to 10 minutes, to
     put in front of anything, and one window into it played in grains, which can be cut into slices. The window can
