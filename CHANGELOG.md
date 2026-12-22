@@ -24,7 +24,9 @@ The slice deck.
   touches modulation or the window.
 - FINE on the controller moves Position and Size about 2 ms a step, however long the recording. Hold End works from
   the controller with the window closed, and Alt held on the page.
-- Free time only: the deck's clock is parked for v1.1.
+- **SYNC** (header key): while Logic plays, Rec marks the loop on Logic's grid: whole bars from the beat nearest your
+  first hit. Let go of Rec early and it records on to the bar line, then loops; late, it ends on the bar just
+  passed. The loop plays in time with Logic. Logic stopped, or SYNC off: free, marked on hits.
 - **Saved with the project**: every control, each slice's settings, and, frozen, the buffer itself.
 - The transport, the count keys and the Grain keys work from a controller with the window closed. Picking slices and
   setting their knobs needs the window open.

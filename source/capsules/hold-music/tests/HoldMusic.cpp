@@ -64,6 +64,8 @@ struct Rig
     Values moved;   // everything the capsule has moved, last value
     double rate = 48000.0, time = 0.0;
     std::vector<float> in;
+    bool hostPlaying = false;   // the host's transport: playing from its start at hostBpm, 4/4
+    double hostBpm = 0.0;
 
     explicit Rig (Values start = {}, double newRate = 48000.0) : values (std::move (start)), rate (newRate)
     {
@@ -98,6 +100,7 @@ struct Rig
                 left[i] = right[i] = static_cast<float> (input (time + static_cast<double> (i) / rate));
                 in.push_back (left[i]);
             }
+            capsule->setTransport (hostPlaying, hostBpm, time * hostBpm / 60.0, 0.0, 4.0);
             capsule->process (left.data(), right.data(), static_cast<int> (count), settingsFrom (values));
             capsule->takeMoves ([this] (const auto& p, float value) { values[p.id] = moved[p.id] = value; });
             heard.insert (heard.end(), left.begin(), left.begin() + static_cast<std::ptrdiff_t> (count));
@@ -505,4 +508,78 @@ TEST_CASE ("Hold Music: with FINE, Position and Size move about 2 ms a controlle
     CHECK (std::abs (60.0 / 127.0 / static_cast<double> (fine) - 0.002) < 0.0002);
     CHECK (rig.capsule->midiFineBy ("size_1") > 12.0f);
     CHECK (rig.capsule->midiFineBy ("pitch_1") == 12.0f);
+}
+
+namespace
+{
+// A hit on every beat at 120 bpm (every half second) from `from` seconds on.
+double beatHits (double t, double from)
+{
+    if (t < from)
+        return 0.0;
+    const auto into = std::fmod (t - from, 0.5);
+    return into < 0.08 ? 0.5 * std::sin (2.0 * std::numbers::pi * 330.0 * t) * (1.0 - into / 0.08) : 0.0;
+}
+
+double headInto (Rig& rig)
+{
+    std::map<std::string, std::vector<float>> shown;
+    rig.capsule->live ([&] (const char* name, std::span<const float> list) { shown[name] = { list.begin(), list.end() }; });
+    return static_cast<double> (shown["reading"][2]) - static_cast<double> (shown["reading"][0]);
+}
+}
+
+TEST_CASE ("Hold Music: SYNC, following the host: Rec let go of early records on to the bar, and the loop is whole bars", "[capsule]")
+{
+    // 120 bpm, 4/4: a beat is 0.5 s, a bar 2 s. Hits on every beat from 1 s (beat 2). Rec pressed at 0.9 s, let go of at
+    // 8.8 s (3.9 bars in): the loop is 1 s to 9 s, exactly 4 bars, and starts playing at 9 s.
+    Rig rig { { { "sync", 1.0f }, { "balance", 100.0f }, { "rec", 0.0f }, { "play", 0.0f } } };
+    rig.hostPlaying = true;
+    rig.hostBpm = 120.0;
+    const auto hits = [] (double t) { return beatHits (t, 1.0); };
+    rig.play (0.9, hits);
+    rig.values["rec"] = 1.0f;
+    rig.play (7.9, hits);                    // to 8.8 s
+    rig.values["rec"] = 0.0f;
+    const auto waiting = rig.play (0.15, hits);   // to 8.95 s: still recording on to the bar
+    CHECK (rig.moved.count ("position_1") == 0);
+    CHECK (loudness (waiting) < 1e-6);           // the window not playing yet (Balance 100: only the window)
+    rig.play (0.25, hits);                       // past 9 s
+    const auto [begin, length] = windowOf (rig);
+    CHECK (std::abs (length - 8.0) < 0.005);
+    CHECK (rig.moved.count ("position_1") == 1);
+
+    // In step with the host: at 10.5 s (beat 21) the playhead is 1.5 s (3 beats) into the loop.
+    rig.play (10.5 - rig.time, hits);
+    CHECK (std::abs (headInto (rig) - 1.5) < 0.03);
+}
+
+TEST_CASE ("Hold Music: SYNC: Rec let go of just after the bar ends the loop on that bar", "[capsule]")
+{
+    Rig rig { { { "sync", 1.0f }, { "balance", 100.0f }, { "rec", 0.0f }, { "play", 0.0f } } };
+    rig.hostPlaying = true;
+    rig.hostBpm = 120.0;
+    const auto hits = [] (double t) { return beatHits (t, 1.0); };
+    rig.play (0.9, hits);
+    rig.values["rec"] = 1.0f;
+    rig.play (8.25, hits);                   // to 9.15 s, just past the bar at 9 s
+    rig.values["rec"] = 0.0f;
+    rig.play (0.2, hits);
+    const auto [begin, length] = windowOf (rig);
+    CHECK (std::abs (length - 8.0) < 0.005);
+    CHECK (std::abs ((600.0 - begin) - 8.15) < 0.01);   // it starts at 1 s: 8.15 s before the freeze at 9.15 s
+}
+
+TEST_CASE ("Hold Music: SYNC with the host stopped marks on hits, as SYNC off", "[capsule]")
+{
+    Rig rig { { { "sync", 1.0f }, { "balance", 100.0f }, { "rec", 0.0f }, { "play", 0.0f } } };
+    rig.hostBpm = 120.0;   // a tempo, but not playing
+    const auto hits = [] (double t) { return beatHits (t, 1.0); };
+    rig.play (0.9, hits);
+    rig.values["rec"] = 1.0f;
+    rig.play (7.9, hits);
+    rig.values["rec"] = 0.0f;
+    rig.play (0.2, hits);
+    const auto [begin, length] = windowOf (rig);
+    CHECK (std::abs (length - 7.8) < 0.02);   // 1 s to 8.8 s, as played
 }

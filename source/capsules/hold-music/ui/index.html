@@ -88,7 +88,7 @@
   <div class="panel-header">
     <div id="input"></div>
     <div class="nameplate">Hold Music</div>
-    <div style="gap:12px;"><div id="holdEndButton"></div><div id="zoomButton"></div><div id="fineButton"></div><div id="ccButton"></div><div id="output"></div></div>
+    <div style="gap:12px;"><div id="syncButton"></div><div id="holdEndButton"></div><div id="zoomButton"></div><div id="fineButton"></div><div id="ccButton"></div><div id="output"></div></div>
   </div>
 
   <div class="display" style="height: 500px;"><canvas id="screen" width="2400" height="960"></canvas></div>
@@ -173,6 +173,8 @@ const c = Lab.controls(Lab.withMods([
   // The slice deck: transport, slices, each slice's own settings, the clock (the library, deck.js)
   ...Lab.deck.controls(),
 
+  { id: "sync",        name: "Sync",      kind: "toggle", def: 0, cc: null,
+    help: "Sync: while Logic plays, Rec marks the loop on Logic's grid: it starts on the beat nearest your first hit and is whole bars long. Let go of Rec near the end: early, it records on to the bar line, then loops; late, it ends on the bar just passed. The loop plays in time with Logic, and Size and Speed step in beats. Logic stopped, or off: free, marked on your hits" },
   { id: "zoom",        name: "Zoom",      kind: "toggle", def: 0, cc: 98,
     help: "Zoom: lit, the close-up goes right in on the window's start while you move Position, and on its end while you move Size, for a last close tweak. Off, it shows the whole window with its slices, so you can line them up against the hits. FINE (or Shift) makes the moves finer either way. Shift-click Position or Size to look at its edge without moving it (with Zoom off, for two seconds). Key: Z" },
   { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
@@ -315,6 +317,7 @@ const isChosen = k => selected() >= 0 && deckSlices.editing().includes(k);
 const sliceControls = deckSlices.sliceControls;
 put("holdEndButton", Lab.button(c.hold_end));
 put("zoomButton", Lab.button(c.zoom));
+put("syncButton", Lab.button(c.sync));
 put("spaceType", Lab.choice(c.space_type));
 for (const id of ["space_size", "space_decay", "space_tone"]) put("spaceRow", Lab.knob(c[id], { colour: "var(--cyan)" }));
 put("spaceReturn", Lab.fader(c.space_return));
@@ -650,7 +653,7 @@ if (plugin) {
     // Places come in seconds into the buffer (finer than parts of it would arrive); the screen works in parts.
     const [beginS, sizeS, headS, heard, frozen, recorded, speed, ejected] = live.reading, p = live.picture.map(s => s / BUFFER);
     const [begin, size, head] = [beginS / BUFFER, sizeS / BUFFER, headS / BUFFER];
-    const mark = live.mark || [0, 0, BUFFER];
+    const mark = live.mark || [0, 0, BUFFER, 0, 0];
     // The screen says EJECTED for about a tenth of a second after an Eject.
     if (ejects !== null && ejected !== ejects) ejectedUntil = performance.now() + 110;
     ejects = ejected;
@@ -666,12 +669,16 @@ if (plugin) {
       headline = fw.heard ? (c.rev.isOn() ? "PLAYING BACKWARDS" : "PLAYING") : "PLAYING: LEVEL DOWN";
       hint = !fw.heard ? "Bring up Level to hear the window." : sliceCount() === 0 ? "Speed slows or reverses it without changing its pitch. Slices cuts it into parts you can turn off."
         : "Pick a slice (its key, or click it here) and set its Chance, Pitch, Level, Retrig and Rev; Mute mutes it. Alt-drag here mutes several.";
+    } else if (mark[3] > 0.5) {
+      headline = "RECORDING TO THE BAR";
+      hint = "It records on to the end of the bar, then loops in time with Logic.";
     } else if (mark[0] > 0.5 && mark[1] > 0.5) {
       headline = "RECORDING: WAITING FOR A HIT";
       hint = "The loop will start on your first hit. Press Rec again on the downbeat to end it there and play it.";
     } else if (mark[0] > 0.5) {
       headline = "RECORDING FROM THE FIRST HIT";
-      hint = "The loop starts at the marker. Press Rec again on the downbeat to end it there and play it.";
+      hint = mark[4] > 0.5 ? "In time with Logic: press Rec again near the end of the last bar; the loop is whole bars."
+        : "The loop starts at the marker. Press Rec again on the downbeat to end it there and play it.";
     } else {
       headline = "RECORDING";
       hint = "It keeps the last 10 minutes. Rec again or Play stops recording and plays it; Stop holds it.";
@@ -679,7 +686,7 @@ if (plugin) {
     last = { on, headline, hint, wave: live.wave, zoom: live.zoom, wholeFrom: p[0], wholeTo: p[1], zoomFrom: p[2], zoomTo: p[3], recorded,
       first: 1 - recorded / BUFFER, focus: 0, edge: Math.round(c.edge.getScaledValue()), speeds: [speed],
       grain: Math.round(c.grain_1.getScaledValue() * 1000), windows: [fw],
-      startMark: !on && mark[0] > 0.5 ? { at: mark[2] / BUFFER, waiting: mark[1] > 0.5 } : null };
+      startMark: (!on || mark[3] > 0.5) && mark[0] + mark[3] > 0.5 ? { at: mark[2] / BUFFER, waiting: mark[1] > 0.5 } : null };
     trail.push([live.drift[0], live.drift[1]]);
     if (trail.length > 150) trail.shift();
     draw(last);

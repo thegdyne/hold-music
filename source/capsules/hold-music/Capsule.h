@@ -118,7 +118,7 @@ struct Settings
     std::uint32_t off = 0;
     std::array<rumination::Window::Slice, slots> locks {};
     std::array<std::array<float, 13>, slots> lockValues {};   // the same, as the parameters hold them
-    bool clear = false, holdEnd = false;
+    bool clear = false, holdEnd = false, sync = false;
     double positionKnob = 0.0, sizeKnob = 1.0;                // as set, 0 to 1, before modulation
     Targets targets { modulated };   // the modulated controls as set, and their attenuverters
     double rate = 0.15;
@@ -175,6 +175,7 @@ public:
         }
         s.clear = isOn (param::lockResetAll);
         s.holdEnd = isOn (param::holdEnd);
+        s.sync = isOn (param::sync);
         s.positionKnob = static_cast<double> (get (param::position1)) / 100.0;
         s.sizeKnob = static_cast<double> (get (param::size1)) / 100.0;
         s.targets.read (get);
@@ -229,6 +230,7 @@ public:
         for (int done = 0; done < samples;)
         {
             const auto n = std::min (rumination::tickSamples, samples - done);
+            tickDone = done;
             control (settings, n);
             std::array<float, rumination::tickSamples> inL {}, inR {};
             for (int i = 0; i < n; ++i)
@@ -257,6 +259,17 @@ public:
             picture (settings, wholeNext);
             wholeNext = ! wholeNext;
         }
+    }
+
+    // The host's transport, before each block (PluginProcessor's passTransport).
+    void setTransport (bool playing, double bpm, double beats, double barStart, double beatsPerBar) noexcept
+    {
+        hostPlaying = playing && bpm > 1.0;
+        if (bpm > 1.0)
+            hostBpm = bpm;
+        hostBeats = beats;
+        hostBeatsPerBar = beatsPerBar > 0.0 ? beatsPerBar : 4.0;
+        static_cast<void> (barStart);   // bars counted from the song's start: the beat count is enough
     }
 
     // FINE held on the controller: Position and Size move about 2 ms a step (a 128-step knob), however long the
@@ -343,7 +356,8 @@ public:
         send ("reading", shownReading);   // begin, size, head (s), heard, frozen, recorded (s), speed as played, ejects
         send ("picture", shownPicture);   // whole from and to, close-up from and to (s)
         send ("drift", shownDrift);       // the Rossler's x and y
-        send ("mark", shownMark);         // Rec's start: armed, waiting for a hit, where it is (s into the buffer)
+        send ("mark", shownMark);         // Rec's start: armed, waiting for a hit, where (s into the buffer); recording on
+                                          // to the bar; following the host
         send ("wave", shownWave);
         send ("zoom", shownZoom);
     }
@@ -547,7 +561,19 @@ private:
         d.reverse = s.rev;
         d.rtz = s.rtz;
         d.eject = s.eject;
-        d.clock.free = true;   // v1: free time only
+        // SYNC: following the host's tempo and beats while it plays; once it has, its tempo is kept when it stops (the
+        // deck goes on counting). Off, or never followed: free.
+        if (! s.sync)
+            followed = false;
+        else if (hostPlaying)
+            followed = true;
+        d.clock.free = ! s.sync || ! followed;
+        d.clock.sync = true;
+        d.clock.tempo = hostBpm;
+        d.clock.hostPlaying = hostPlaying;
+        d.clock.hostBpm = hostBpm;
+        d.clock.hostBeats = hostBeats + static_cast<double> (tickDone) / (60.0 / hostBpm * rate);
+        d.clock.beatsPerBar = hostBeatsPerBar;
         d.position = at (atPosition) / 100.0;
         d.size = at (atSize) / 100.0;
         d.pitch = at (atPitch);
@@ -591,6 +617,8 @@ private:
         put (shownMark[0], r.armed ? 1.0 : 0.0);
         put (shownMark[1], r.waiting ? 1.0 : 0.0);
         put (shownMark[2], bufferSeconds - r.startAgo);
+        put (shownMark[3], r.waitingForBar ? 1.0 : 0.0);
+        put (shownMark[4], r.following ? 1.0 : 0.0);
         debugValues[12].store (r.begin * bufferSeconds, std::memory_order_relaxed);
         debugValues[13].store (r.size * bufferSeconds, std::memory_order_relaxed);
         debugValues[14].store (r.recorded, std::memory_order_relaxed);
@@ -679,6 +707,9 @@ private:
     std::atomic<double> recordedShown { 0.0 }, sizeShown { 1.0 };
     std::atomic<bool> clearNow { false };
     double recordedNow = 0.0, heldEnd = 1.0, lastPosition = 0.0, lastSize = 1.0;
+    bool hostPlaying = false, followed = false;
+    double hostBpm = 120.0, hostBeats = 0.0, hostBeatsPerBar = 4.0;
+    int tickDone = 0;
     bool holding = false, remark = false;
     // Each count's setup (2, 4, 8, 16): every slice's settings as the parameters hold them, and the mutes. Kept with
     // the project (saveData).
@@ -698,7 +729,7 @@ private:
     Values<8> shownReading {};
     Values<4> shownPicture { 0.0f, 600.0f, 0.0f, 600.0f };
     Values<2> shownDrift {};
-    Values<3> shownMark {};
+    Values<5> shownMark {};
     std::array<std::atomic<double>, 15> debugValues {};
     std::uint64_t debugTick = 0;
     Values<columns> shownWave {}, shownZoom {};
