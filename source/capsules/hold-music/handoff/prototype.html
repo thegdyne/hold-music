@@ -151,6 +151,12 @@
 .bare-key .key-label { display: none; }
 .lab-readable .key-label { font-size: 13.5px; letter-spacing: 0.14em; color: #efdcb4; }
 .dim-key { opacity: 0.28; pointer-events: none; }
+/* A section's name and its buttons share one line at the top left, and where the controls sit below the
+   top anyway, the line floats over them: no height goes to labels, it goes to the screen. */
+.section-label { justify-content: flex-start; gap: 18px; }
+.section-label .resets .pill-btn { height: 19px; }
+.float-label { position: relative; }
+.float-label > .section-label { position: absolute; top: 9px; left: 16px; z-index: 2; }
 </style>
 
 <!-- ===== PANEL ===== -->
@@ -164,21 +170,21 @@
   <div class="display" style="height: 300px;"><canvas id="screen" width="2400" height="576"></canvas></div>
 
   <div class="panel-row">
-    <div class="plate" style="flex: 1;">
+    <div class="plate float-label" style="flex: 1;">
       <div class="section-label"><span>Transport</span></div>
       <div style="display: flex; align-items: center; justify-content: center; gap: 48px;">
-        <div class="transport" id="transport" style="padding: 6px 0 2px;"></div>
+        <div class="transport" id="transport" style="padding: 2px 0 0;"></div>
         <div class="controls" id="clockRow" style="gap: 18px;"></div>
       </div>
     </div>
   </div>
 
   <div class="panel-row">
-    <div class="well" style="flex: 1;">
+    <div class="well float-label" style="flex: 1;">
       <div class="section-label" id="w1Label"><span>Window</span></div>
       <div style="display: flex; align-items: center;">
-        <div style="flex: 1;"><div class="controls" id="w1Row"></div></div>
-        <div class="controls faders" id="w1Level" style="height: 300px;"></div>
+        <div style="flex: 1; padding-top: 16px;"><div class="controls" id="w1Row"></div></div>
+        <div class="controls faders" id="w1Level" style="height: 216px;"></div>
       </div>
     </div>
   </div>
@@ -196,21 +202,20 @@
   </div>
 
   <div class="panel-row">
-    <div class="plate" style="flex: 1.4;">
-      <div class="section-label" id="spaceLabel"><span>Space</span></div>
-      <div id="spaceType" style="width: 620px; margin: 4px auto 0;"></div>
+    <div class="plate float-label" style="flex: 1.4;">
+      <div class="section-label" id="spaceLabel"><span>Space</span><div id="spaceType" style="width: 470px;"></div></div>
       <div style="display: flex; align-items: center;">
-        <div class="controls" id="spaceRow" style="flex: 1;"></div>
-        <div class="controls faders" id="spaceReturn" style="height: 250px;"></div>
+        <div class="controls" id="spaceRow" style="flex: 1; padding-top: 24px;"></div>
+        <div class="controls faders" id="spaceReturn" style="height: 216px;"></div>
       </div>
     </div>
-    <div class="plate" style="flex: 0.6;">
+    <div class="plate float-label" style="flex: 0.6;">
       <div class="section-label"><span>Modulation</span></div>
-      <div class="controls" id="modRow"></div>
+      <div class="controls" id="modRow" style="height: 100%;"></div>
     </div>
-    <div class="plate" style="flex: 0 0 220px;">
+    <div class="plate float-label" style="flex: 0 0 250px;">
       <div class="section-label" id="mixLabel"><span>Mix</span></div>
-      <div class="controls faders" id="mixRow" style="height: 280px;"></div>
+      <div class="controls faders" id="mixRow" style="height: 216px;"></div>
     </div>
   </div>
 </div>
@@ -269,7 +274,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "mute",        name: "Mute", kind: "trigger", cc: 115,
     help: "Mutes or unmutes the selected slice (with All, every slice). Held, from a controller, slice keys pressed mute or unmute those" },
   { id: "all",         name: "All",  kind: "trigger", cc: 116, help: "Lit: the Slice knobs change every slice at once. Pressed again, back to the slice you had selected" },
-  { id: "selected",    name: "Selected", min: -1, max: 15, def: -1 },
+  { id: "selected",    name: "Selected", min: -2, max: 15, def: -1 },
 
   // The selected slice's own settings (its parameter locks), or every slice's with All
   { id: "lock_chance", name: "Chance", min: 0, max: 1, def: 1, unit: "%", cc: 26,
@@ -289,7 +294,8 @@ const c = Lab.controls(Lab.withMods([
     help: "The song's tempo. In the plugin it is the host's, and this knob isn't there" },
   { id: "sync",        name: "Sync",   kind: "toggle", def: 0, cc: 85,
     help: "On: Size is whole beats, Speed steps (x0.25 to x2), and the playhead follows the song's clock. Off: free" },
-  { id: "slice_clear", name: "Unselect", kind: "trigger", cc: 119, help: "Unselects every slice but the one the knobs show, so a new selection starts from there. Esc on the keyboard too" },
+  { id: "slice_clear", name: "Unselect", kind: "trigger", cc: 119, help: "Unselects every slice: the knobs change nothing until you pick one. Esc on the keyboard too" },
+  { id: "slice_invert", name: "Invert", kind: "trigger", cc: 120, help: "Selects every slice that isn't selected, and unselects those that are. I on the keyboard too" },
   { id: "lock_reset",  name: "Reset",     kind: "trigger", cc: 118, help: "Puts the selected slice back to plain (with All, every slice)" },
   { id: "lock_reset_all", name: "Reset All", kind: "trigger", cc: 92, help: "Puts every slice back to plain, and unmutes them" },
 
@@ -304,6 +310,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "space_tone",   name: "Tone",   min: 0, max: 1, def: 0.5, unit: "%", cc: 57, help: "Dark to bright. In the middle, the type's own" },
   { id: "space_return", name: "Return", min: 0, max: 1, def: 0.7, unit: "%", cc: 58, help: "How loud the space comes back. Each slice's Send says how much of it goes in" },
   { id: "space_reset",  name: "Reset",  kind: "trigger", help: "Puts Size, Decay, Tone and Return back" },
+  { id: "space_mod_reset", name: "Reset Mod", kind: "trigger", help: "Turns the Space's small modulation knobs to 0" },
   { id: "grain_tight",  name: "Tight",  kind: "trigger", cc: 31, help: "Grain 20 ms: drums and anything sharp" },
   { id: "grain_normal", name: "Normal", kind: "trigger", cc: 32, help: "Grain 43 ms: the stretch as it always was" },
   { id: "grain_smooth", name: "Smooth", kind: "trigger", cc: 33, help: "Grain 150 ms: pads, voices, drones" },
@@ -333,8 +340,9 @@ const c = Lab.controls(Lab.withMods([
   { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 101, help: "Puts the window's knobs and Level back where they start" },
   { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 102, help: "Turns the window's small modulation knobs to 0, so nothing in it moves" },
   { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 107, help: "Puts Balance back in the middle" },
+  { id: "mix_mod_reset", name: "Reset Mod", kind: "trigger", help: "Turns Balance's small modulation knob to 0" },
   { id: "fine",         name: "Fine",      kind: "toggle",  cc: 99 }
-], { except: ["speed", "balance", "edge", "off_1", "slices_1", "selected", "lock_chance", "lock_pitch", "lock_level", "lock_nudge", "lock_send", "tempo", "space_size", "space_decay", "space_tone", "space_return"] }));
+], { except: ["speed", "edge", "off_1", "slices_1", "selected", "lock_chance", "lock_pitch", "lock_level", "lock_nudge", "lock_send", "tempo"] }));
 </script>
 
 <!-- ===== WIRING ===== -->
@@ -463,6 +471,7 @@ window.addEventListener("keyup", e => { if (e.key === "Shift") shiftHeld = false
 window.addEventListener("blur", () => { shiftHeld = false; });
 const editing = () => {
   const n = sliceCount(), k = selected();
+  if (k === -2) return [];
   if (k < 0) return [...Array(16).keys()];
   return [...Array(n).keys()].filter(j => j === k || ((chosen >> j) & 1));
 };
@@ -523,25 +532,25 @@ function pressSlice(k) {
 // Mute: the selected slice's mute, lit while it is muted. Pressed, it mutes or unmutes it (with All, mutes every slice,
 // or unmutes them all if any is muted). Held, slice keys pressed mute or unmute those instead, Octatrack style.
 let mutedWhileHeld = false;
-const muteLit = () => { const k = selected(); return k >= 0 ? editing().every(j => (offBits() >> j) & 1) : offBits() !== 0; };
+const muteLit = () => { const k = selected(); if (k === -2) return false; return k >= 0 ? editing().every(j => (offBits() >> j) & 1) : offBits() !== 0; };
 c.mute.valueChangedEvent.addListener(() => {
   if (c.mute.isOn()) { mutedWhileHeld = false; return; }
   if (mutedWhileHeld) return;
   const k = selected(), n = sliceCount();
-  if (n === 0) return;
+  if (n === 0 || k === -2) return;
   if (k >= 0) {
     const mask = editing().reduce((m, j) => m | (1 << j), 0);
     c.off_1.setScaledValue(muteLit() ? offBits() & ~mask : offBits() | mask);
   } else c.off_1.setScaledValue(offBits() ? 0 : (1 << n) - 1);
 });
-const allKey = Lab.key(c.all, { symbol: "all", width: 84, lit: () => selected() < 0 && sliceCount() > 0 });
+const allKey = Lab.key(c.all, { symbol: "all", width: 84, lit: () => selected() === -1 && sliceCount() > 0 });
 // All: lit while the Slice knobs change every slice. Pressed again, back to the slice that was selected.
 let lastSlice = 0;
 c.selected.valueChangedEvent.addListener(() => { if (selected() >= 0) lastSlice = selected(); });
 c.all.valueChangedEvent.addListener(() => {
   if (!c.all.isOn() || sliceCount() === 0) return;
   chosen = 0;
-  c.selected.setScaledValue(selected() < 0 ? Math.min(lastSlice, sliceCount() - 1) : -1);
+  c.selected.setScaledValue(selected() === -1 ? Math.min(lastSlice, sliceCount() - 1) : -1);
   showEditing();
 });
 const muteKey = put("sliceModes", Lab.key(c.mute, { symbol: "mute", width: 84, lit: muteLit }));
@@ -559,10 +568,21 @@ const lockKnob = id => put("lockRow", Lab.knob(c[id], { colour: "var(--amber)" }
 ["lock_chance", "lock_pitch", "lock_level", "lock_retrig", "lock_nudge", "lock_send"].forEach(lockKnob);
 c.lock_nudge.text = () => { const n = Math.round(c.lock_nudge.getScaledValue() * 100); return n === 0 ? "on time" : (n > 0 ? "late " : "early ") + Math.abs(n) + "%"; };
 put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 84 }));
-put("lockLabel", Lab.resets(c, [{ id: "slice_clear", knobs: [] }, { id: "lock_reset", knobs: [] }, { id: "lock_reset_all", knobs: [] }]));
-// Unselect: back to the one slice the knobs show (from All, to the slice last picked).
-const unselect = () => { if (sliceCount() > 0) pick(selected() >= 0 ? selected() : Math.min(lastSlice, sliceCount() - 1)); };
+put("lockLabel", Lab.resets(c, [{ id: "slice_clear", knobs: [] }, { id: "slice_invert", knobs: [] }, { id: "lock_reset", knobs: [] }, { id: "lock_reset_all", knobs: [] }]));
+// Unselect: nothing selected, so the knobs change nothing until a slice is picked.
+const unselect = () => { if (sliceCount() > 0) { chosen = 0; c.selected.setScaledValue(-2); showEditing(); } };
+// Invert: the slices not selected become the selection (from All, nothing; from nothing, all of them, one by one).
+const invert = () => {
+  const n = sliceCount();
+  if (n === 0) return;
+  const full = (1 << n) - 1, now = editing().reduce((m, j) => m | (1 << j), 0) & full, next = full & ~now;
+  if (!next) return unselect();
+  chosen = next;
+  c.selected.setScaledValue(31 - Math.clz32(next & -next));
+  showEditing();
+};
 c.slice_clear.valueChangedEvent.addListener(() => { if (c.slice_clear.isOn()) unselect(); });
+c.slice_invert.valueChangedEvent.addListener(() => { if (c.slice_invert.isOn()) invert(); });
 c.lock_pitch.text = () => { const n = Math.round(c.lock_pitch.getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
 let loading = false;
 const fromKnobs = () => ({ chance: c.lock_chance.getScaledValue(), semitones: Math.round(c.lock_pitch.getScaledValue()),
@@ -583,7 +603,7 @@ for (const [id, what] of [["lock_chance", "chance"], ["lock_pitch", "semitones"]
   });
 function showEditing() {
   const k = selected(), set = editing();
-  document.getElementById("lockTitle").textContent = sliceCount() === 0 ? "" : k < 0 ? "Editing: All"
+  document.getElementById("lockTitle").textContent = sliceCount() === 0 ? "" : k === -2 ? "Nothing selected: pick a slice" : k < 0 ? "Editing: All"
     : set.length > 1 ? "Editing: Slices " + set.map(j => j + 1).join(", ") : "Editing: Slice " + (k + 1);
   if (k >= 0) toKnobs(locks[k]);
   showSlices();
@@ -625,6 +645,8 @@ window.addEventListener("keydown", e => {
     if (k >= 0) { c.mute.setNormalisedValue(1); c.mute.setNormalisedValue(0); }
   } else if (e.key === "Escape") {
     unselect();
+  } else if (e.key === "i" || e.key === "I") {
+    invert();
   } else if (e.key === "0") {
     if (k >= 0) c.lock_nudge.setScaledValue(0);
   } else if (e.key === " ") {
@@ -638,10 +660,11 @@ window.addEventListener("keydown", e => {
 put("spaceType", Lab.choice(c.space_type));
 for (const id of ["space_size", "space_decay", "space_tone"]) put("spaceRow", Lab.knob(c[id], { colour: "var(--cyan)" }));
 put("spaceReturn", Lab.fader(c.space_return));
-put("spaceLabel", Lab.resets(c, [{ id: "space_reset", knobs: ["space_size", "space_decay", "space_tone", "space_return"] }]));
+put("spaceLabel", Lab.resets(c, [{ id: "space_reset", knobs: ["space_size", "space_decay", "space_tone", "space_return"] },
+  { id: "space_mod_reset", knobs: ["space_size_mod", "space_decay_mod", "space_tone_mod", "space_return_mod"], toZero: true }]));
 put("modRow", Lab.knob(c.speed, { colour: "var(--cyan)" }));
 put("mixRow", Lab.fader(c.balance));
-put("mixLabel", Lab.resets(c, [{ id: "mix_reset", knobs: ["balance"] }]));
+put("mixLabel", Lab.resets(c, [{ id: "mix_reset", knobs: ["balance"] }, { id: "mix_mod_reset", knobs: ["balance_mod"], toZero: true }]));
 
 // Hold End (the button, or Ctrl or Alt held): Position moves the start towards an end that stays put, so a loop's end
 // can be found first and its start brought up to it. Each window's end is taken when holding starts.
@@ -675,7 +698,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v36";
+const SKETCH = "v37";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -988,11 +1011,11 @@ function process(s, c, input, output, n) {
     s.spaceIn.left[i] = l;
     s.spaceIn.right[i] = r;
   }
-  const verb = s.space.set({ size: c.space_size, decay: c.space_decay, brightness: c.space_tone, type: Math.round(c.space_type) + 1 }).run(s.spaceIn);
+  const verb = s.space.set({ size: v.space_size, decay: v.space_decay, brightness: v.space_tone, type: Math.round(c.space_type) + 1 }).run(s.spaceIn);
 
   // Balance: in the middle both at full; down, the windows go; up, the input goes. Then a ceiling that leaves anything
   // under 0.9 alone and never reaches 1.
-  const liveTo = Math.min(1, 2 * (1 - c.balance)), loopTo = Math.min(1, 2 * c.balance);
+  const liveTo = Math.min(1, 2 * (1 - v.balance)), loopTo = Math.min(1, 2 * v.balance);
   for (let i = 0; i < n; i++) {
     s.live += (liveTo - s.live) * s.glide;
     s.loop += (loopTo - s.loop) * s.glide;
@@ -1008,7 +1031,7 @@ function process(s, c, input, output, n) {
         const toSide = Math.min(1, Math.SQRT2 * (side === "left" ? Math.cos(angle) : Math.sin(angle)));
         windows += runs[k][side][i] * s.windows[k].gain * toSide;
       }
-      windows += verb[side][i] * c.space_return;
+      windows += verb[side][i] * v.space_return;
       const sum = input[side][i] * s.live + windows * s.loop;
       const a = Math.abs(sum);
       output[side][i] = !Number.isFinite(sum) ? 0 : a <= 0.9 ? sum : Math.sign(sum) * (0.9 + 0.099 * Math.tanh((a - 0.9) / 0.099));
@@ -1060,7 +1083,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v36 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v37 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, worked like a tape deck: one buffer, recording up to 10 minutes, to
     put in front of anything, and one window into it played in grains, which can be cut into slices. The window can
