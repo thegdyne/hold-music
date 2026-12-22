@@ -149,6 +149,7 @@
 
 <style>
 .bare-key .key-label { display: none; }
+.lab-readable .key-label { font-size: 13.5px; letter-spacing: 0.14em; color: #efdcb4; }
 .dim-key { opacity: 0.28; pointer-events: none; }
 </style>
 
@@ -182,12 +183,12 @@
   <div class="panel-row">
     <div class="plate" style="flex: 1;">
       <div class="section-label" id="lockLabel"><span>Slices <span id="lockTitle" style="color: #ffac45; margin-left: 10px;">Editing: All</span></span></div>
-      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-top: 4px;">
-        <div class="transport bare-key" id="countKeys"></div>
-        <div class="transport bare-key" id="sliceKeys"></div>
-        <div class="transport bare-key" id="sliceModes"></div>
+      <div class="transport bare-key" id="sliceKeys" style="padding-top: 6px;"></div>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 10px;">
+        <div class="transport" id="countKeys"></div>
+        <div class="controls" id="lockRow" style="flex: 1;"></div>
+        <div class="transport" id="sliceModes"></div>
       </div>
-      <div class="controls" id="lockRow" style="padding-top: 4px;"></div>
     </div>
   </div>
 
@@ -260,8 +261,8 @@ const c = Lab.controls(Lab.withMods([
   { id: "count_4",     name: "4",  kind: "trigger", cc: 112, help: "Cuts the window into 4 slices. Pressed again, no slices" },
   { id: "count_8",     name: "8",  kind: "trigger", cc: 113, help: "Cuts the window into 8 slices. Pressed again, no slices" },
   { id: "count_16",    name: "16", kind: "trigger", cc: 114, help: "Cuts the window into 16 slices. Pressed again, no slices" },
-  { id: "mute",        name: "Mute", kind: "toggle", def: 0, cc: 115,
-    help: "While it is lit (or held, from a controller), a slice key mutes or unmutes that slice instead of selecting it" },
+  { id: "mute",        name: "Mute", kind: "trigger", cc: 115,
+    help: "Mutes or unmutes the selected slice (with All, every slice). Held, from a controller, slice keys pressed mute or unmute those" },
   { id: "all",         name: "All",  kind: "trigger", cc: 116, help: "Selects every slice: the Slice knobs then change them all" },
   { id: "selected",    name: "Selected", min: -1, max: 15, def: -1 },
 
@@ -412,7 +413,7 @@ const sendLock = k => {
 };
 // The count keys: the one in use lit. A new count starts with every slice plain, unmuted and All selected.
 const countKeys = [2, 4, 8, 16].map((n, i) => {
-  const key = Lab.key(c["count_" + n], { symbol: "n" + n, width: 66, frame: () => (sliceCount() === n ? 1 : 0) });
+  const key = Lab.key(c["count_" + n], { symbol: "n" + n, width: 76, frame: () => (sliceCount() === n ? 1 : 0) });
   c["count_" + n].valueChangedEvent.addListener(() => {
     if (!c["count_" + n].isOn()) return;
     c.slices_1.setScaledValue(sliceCount() === n ? 0 : i + 1);
@@ -428,33 +429,46 @@ c.slices_1.valueChangedEvent.addListener(() => {
 });
 // The slice keys: selected lit amber, muted with a red lamp. Past the count, dim.
 const sliceControls = Array.from({ length: 16 }, (_, k) => Lab.control({ id: "slice_" + k, name: String(k + 1), kind: "trigger",
-  help: "Selects this slice, so the Slice knobs change it. With Mute lit, mutes or unmutes it" }));
+  help: "Selects this slice, so the Slice knobs change it. With Mute held, mutes or unmutes it" }));
 const sliceKeys = sliceControls.map((state, k) => {
-  const key = Lab.key(state, { symbol: "n" + (k + 1), width: 58,
+  const key = Lab.key(state, { symbol: "n" + (k + 1), width: 86,
     frame: () => (selected() === k ? 1 : 0) + ((offBits() >> k) & 1 ? 2 : 0) });
   state.valueChangedEvent.addListener(() => { if (state.isOn()) pressSlice(k); });
   return put("sliceKeys", key);
 });
 function pressSlice(k) {
   if (k >= sliceCount()) return;
-  if (c.mute.isOn()) c.off_1.setScaledValue(offBits() ^ (1 << k));
+  if (c.mute.isOn()) { mutedWhileHeld = true; c.off_1.setScaledValue(offBits() ^ (1 << k)); }
   else c.selected.setScaledValue(selected() === k ? -1 : k);
 }
-const allKey = Lab.key(c.all, { symbol: "all", width: 72, lit: () => selected() < 0 && sliceCount() > 0 });
+// Mute: the selected slice's mute, lit while it is muted. Pressed, it mutes or unmutes it (with All, mutes every slice,
+// or unmutes them all if any is muted). Held, slice keys pressed mute or unmute those instead, Octatrack style.
+let mutedWhileHeld = false;
+const muteLit = () => { const k = selected(); return k >= 0 ? ((offBits() >> k) & 1) === 1 : offBits() !== 0; };
+c.mute.valueChangedEvent.addListener(() => {
+  if (c.mute.isOn()) { mutedWhileHeld = false; return; }
+  if (mutedWhileHeld) return;
+  const k = selected(), n = sliceCount();
+  if (n === 0) return;
+  if (k >= 0) c.off_1.setScaledValue(offBits() ^ (1 << k));
+  else c.off_1.setScaledValue(offBits() ? 0 : (1 << n) - 1);
+});
+const allKey = Lab.key(c.all, { symbol: "all", width: 84, lit: () => selected() < 0 && sliceCount() > 0 });
 c.all.valueChangedEvent.addListener(() => { if (c.all.isOn()) c.selected.setScaledValue(-1); });
-put("sliceModes", Lab.key(c.mute, { symbol: "mute", width: 72 }));
+const muteKey = put("sliceModes", Lab.key(c.mute, { symbol: "mute", width: 84, lit: muteLit }));
 put("sliceModes", allKey);
 function showSlices() {
   const n = sliceCount();
   sliceKeys.forEach((key, k) => { key.show(); key.el.classList.toggle("dim-key", k >= n); });
   allKey.show();
+  muteKey.show();
 }
 c.off_1.valueChangedEvent.addListener(showSlices);
 
 // The Slice knobs: the selected slice's locks, or, with All, every slice's at once.
 const lockKnob = id => put("lockRow", Lab.knob(c[id], { colour: "var(--amber)" }));
 ["lock_chance", "lock_pitch", "lock_level", "lock_retrig"].forEach(lockKnob);
-put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 64 }));
+put("lockRow", Lab.key(c.lock_rev, { symbol: "rev", width: 84 }));
 put("lockLabel", Lab.resets(c, [{ id: "lock_reset", knobs: [] }, { id: "lock_reset_all", knobs: [] }]));
 c.lock_pitch.text = () => { const n = Math.round(c.lock_pitch.getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
 let loading = false;
@@ -531,7 +545,7 @@ const ink = a => `rgba(235, 220, 180, ${a})`;
 const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
 
 // Which sketch this is, shown on the screen. Bump it with every change to this file.
-const SKETCH = "v33";
+const SKETCH = "v34";
 const LIBRARY = (document.querySelector('script[src*="open-starter@"]')?.src.match(/open-starter@([0-9a-f]{7})/) || [, "?"])[1];
 
 // Where the Rossler has been, for the picture of it.
@@ -595,7 +609,7 @@ canvas.addEventListener("pointerdown", e => {
     return;
   }
   const k = sliceAt(p);
-  if (k >= 0 && !c.mute.isOn()) return c.selected.setScaledValue(selected() === k ? -1 : k);
+  if (k >= 0 && !c.mute.isOn() && !e.altKey) return c.selected.setScaledValue(selected() === k ? -1 : k);
   if (k >= 0) {
     painting = { off: !((offBits() >> k) & 1) };
     paint(k);
@@ -869,7 +883,7 @@ function process(s, c, input, output, n) {
     const heard = s.windows.filter(w => w.heard).length;
     tel.headline = heard ? (c.rev >= 0.5 ? "PLAYING BACKWARDS" : "PLAYING") : "PLAYING: LEVEL DOWN";
     tel.hint = !heard ? "Bring up Level to hear the window." : c.slices_1 < 0.5 ? "Speed slows or reverses it without changing its pitch. Slices cuts it into parts you can turn off."
-      : "Click a slice in the close-up to turn it off or on; drag to do several. Grains on, then Cloud, Shimmer and Width, for texture.";
+      : "Pick a slice (its key, or click it here) and set its Chance, Pitch, Level, Retrig and Rev; Mute mutes it. Alt-drag here mutes several.";
   } else {
     tel.headline = "RECORDING";
     tel.hint = "It keeps the last 10 minutes. Rec again or Play stops recording and plays it; Stop holds it.";
@@ -890,7 +904,7 @@ function process(s, c, input, output, n) {
 
 <!-- ===== NOTES =====
   For whoever makes the plugin. Filled in when the sketch is finished.
-  Sketch v33 (shown on the screen, bottom right, with the library commit it loads).
+  Sketch v34 (shown on the screen, bottom right, with the library commit it loads).
   What it is:
     Sloth No More's freeze section on its own, worked like a tape deck: one buffer, recording up to 10 minutes, to
     put in front of anything, and one window into it played in grains, which can be cut into slices. The window can
