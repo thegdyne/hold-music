@@ -26,18 +26,18 @@ double tone (double t) { return 0.3 * std::sin (2.0 * std::numbers::pi * 220.0 *
 double note (double t) { return 0.4 * std::sin (2.0 * std::numbers::pi * 220.0 * t); }
 double silence (double) { return 0.0; }
 
+// Where a control starts. Three functions, not one with `requires` in settingsFrom's lambda: clang 18 (Ubuntu 24.04) crashes on that.
+float startOf (const params::FloatParameter& p) { return p.defaultValue; }
+float startOf (const params::SteppedParameter& p) { return static_cast<float> (p.defaultIndex); }
+float startOf (const params::BoolParameter& p) { return p.defaultValue ? 1.0f : 0.0f; }
+
 // Settings as the plugin reads them: every control at its default, but those in `changed`.
 capsule::Settings settingsFrom (const Values& changed)
 {
     const auto get = [&] (const auto& p) -> float {
         if (const auto found = changed.find (p.id); found != changed.end())
             return found->second;
-        if constexpr (requires { p.defaultIndex; })
-            return static_cast<float> (p.defaultIndex);
-        else if constexpr (requires { p.minimum; })
-            return p.defaultValue;
-        else
-            return p.defaultValue ? 1.0f : 0.0f;
+        return startOf (p);
     };
     return capsule::Capsule::read (get);
 }
