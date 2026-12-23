@@ -29,7 +29,7 @@ unit_tests() {
 }
 
 prove() {   # the new tests fail without the fixes
-    local list="$work/scripts/prove.txt" commit name names=() good=0
+    local list="$work/scripts/prove.txt" commit name names=() good=0 comma='\,'
     [ -f "$list" ] || return 0
     [ "$(cat "$work.proved" 2>/dev/null)" != "$(cat "$list")" ] || return 0
     commit=$(head -n 1 "$list")
@@ -38,7 +38,7 @@ prove() {   # the new tests fail without the fixes
     say "Checking that the ${#names[@]} new tests fail without the fixes ($commit)"
     folder "$home" "$work" "$commit" && unit_tests || { say "PROVE: couldn't build $commit"; return 0; }
     for name in "${names[@]}"; do
-        "$work/Builds/local/Tests" "${name//,/\\,}" >"$work.one" 2>&1   # a comma would be two names to Catch2
+        "$work/Builds/local/Tests" "${name//,/$comma}" >"$work.one" 2>&1   # a comma would be two names to Catch2
         cat "$work.one" >>"$log"
         if grep -q "test cases*:.*failed" "$work.one"; then good=$((good + 1))
         else say "PROVE: doesn't fail without the fix, so it proves nothing: $name"; fi
