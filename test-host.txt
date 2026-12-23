@@ -1,7 +1,138 @@
-==> test-host 88a2fc7, 23 Dec 18:51
+==> test-host fb76ac8, 23 Dec 21:29
 ==> Building the test host
-Previous HEAD position was 6d11337 Play tests and debug sessions into main; a plugin can say how loud it is meant to get; no home folder or user name in the published logs
-HEAD is now at 88a2fc7 auto-test.sh: watches every plugin in ~/src, each on its own <name>-next [skip ci]
-CMake Error: The source directory "~/src/open-starter-auto/tools/play-test" does not exist.
-Specify --help for usage, or press the help button on the CMake GUI.
-==> FAILED: the test host doesn't build
+Previous HEAD position was 88a2fc7 auto-test.sh: watches every plugin in ~/src, each on its own <name>-next [skip ci]
+HEAD is now at fb76ac8 Vintage set, rendered [skip ci]
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: ~/src/open-starter-auto/Builds/play-test
+[0/2] Re-checking globbed directories...
+[1/3] Building CXX object CMakeFiles/PlayTest.dir/Main.cpp.o
+In file included from ~/src/open-starter-auto/tools/play-test/Main.cpp:13:
+In file included from ~/src/open-starter-auto/tools/play-test/Script.h:3:
+In file included from ~/src/open-starter-auto/tools/play-test/Listen.h:3:
+In file included from ~/src/open-starter-auto/tools/play-test/Song.h:3:
+In file included from ~/src/open-starter-auto/JUCE/modules/juce_audio_processors/juce_audio_processors.h:64:
+In file included from ~/src/open-starter-auto/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.h:66:
+In file included from ~/src/open-starter-auto/JUCE/modules/juce_audio_basics/juce_audio_basics.h:114:
+~/src/open-starter-auto/JUCE/modules/juce_audio_basics/audio_play_head/juce_AudioPlayHead.h:57:13: warning: definition of implicit copy constructor for 'AudioPlayHead' is deprecated because it has a user-declared destructor [-Wdeprecated-copy-with-dtor]
+   57 |     virtual ~AudioPlayHead() = default;
+      |             ^
+~/src/open-starter-auto/tools/play-test/Song.h:11:7: note: in implicit copy constructor for 'juce::AudioPlayHead' first required here
+   11 | class Song final : public juce::AudioPlayHead
+      |       ^
+~/src/open-starter-auto/tools/play-test/Rig.h:212:22: note: in implicit copy constructor for 'playtest::Song' first required here
+  212 |         auto ahead = song;
+      |                      ^
+1 warning generated.
+[2/3] Linking CXX executable PlayTest_artefacts/Release/PlayTest
+==> Proving its tests
+Proving the tests on Hold Music 0.1.0
+PROVED  Every plugin: opens, and drums come through
+          drums go in and nothing comes out, with every control as it opens
+PROVED  Every plugin: any sample rate and block size
+          at 96.0 kHz, blocks of 32: silence
+PROVED  Every plugin: play, stop, cycle, jump, tempo, meter
+          going round a one bar cycle: the sound broke (not a number)
+PROVED  Every plugin: each control, end to end
+          Slice 6 Rev Vary, end to end: the sound blew up (over +24 dB)
+PROVED  Every plugin: controls thrown about at once
+          10.0 s in: the sound broke (not a number)
+PROVED  Every plugin: a project saved and opened again
+          not as saved: Edge (Start came back as Window)
+PROVED  Every plugin: a project loaded while it is playing
+          not the same loaded while it plays as opened: Slice All (Off opened, On loaded)
+PROVED  expect no clicks: quiet when there is nothing
+PROVED  expect no clicks: hears one 28 dB under the tone
+          14 jump(s) in the tone: -28 dB at bar 2 beat 3 (2.960 s), -28 dB at bar 1 beat 3 (1.110 s), -28 dB at bar 2 beat 1 (2.220 s), -28 dB at bar 3 beat 1 (4.070 s), -28 dB at bar 4 beat 1 (5.920 s), -28 dB at bar 3 beat 3 (4.810 s)
+PROVED  expect nothing between beats: quiet when there is nothing
+PROVED  expect nothing between beats: hears one 28 dB under the tone
+          sound between beats, up to -34 dB of them, at bar 1 beat 4 (1.480 s)
+ALL PROVED
+==> Playing Bad Channel as installed
+Bad Channel 0.1.0, AudioUnit, 23 Dec 2026 9:29:36pm
+      Every plugin: opens, and drums come through
+PASS  Every plugin: opens, and drums come through
+      Every plugin: any sample rate and block size
+PASS  Every plugin: any sample rate and block size
+      Every plugin: play, stop, cycle, jump, tempo, meter
+PASS  Every plugin: play, stop, cycle, jump, tempo, meter
+      Every plugin: each control, end to end
+PASS  Every plugin: each control, end to end
+      Every plugin: controls thrown about at once
+PASS  Every plugin: controls thrown about at once
+      Every plugin: a project saved and opened again
+FAIL  Every plugin: a project saved and opened again
+        not as saved: Degrade Preset (Old Tape came back as Minimal)
+        note: switches not saved, fine if they are only presses: 4-Track Reset, 8-Bus Reset
+      Every plugin: a project loaded while it is playing
+PASS  Every plugin: a project loaded while it is playing
+        note: turned off: Tape, 8-Bus EQ In; the project is 1 KB
+
+6 passed, 1 failed
+==> Playing Sloth No More as installed
+Sloth No More 0.1.0, AudioUnit, 23 Dec 2026 9:29:43pm
+      Every plugin: opens, and drums come through
+PASS  Every plugin: opens, and drums come through
+      Every plugin: any sample rate and block size
+PASS  Every plugin: any sample rate and block size
+      Every plugin: play, stop, cycle, jump, tempo, meter
+PASS  Every plugin: play, stop, cycle, jump, tempo, meter
+      Every plugin: each control, end to end
+PASS  Every plugin: each control, end to end
+      Every plugin: controls thrown about at once
+PASS  Every plugin: controls thrown about at once
+      Every plugin: a project saved and opened again
+PASS  Every plugin: a project saved and opened again
+        note: switches not saved, fine if they are only presses: Freeze Mod Reset, Output Mod Reset, Kick
+      Every plugin: a project loaded while it is playing
+PASS  Every plugin: a project loaded while it is playing
+        note: turned off: Sloths On; the project is 2 KB
+
+7 passed, 0 failed
+==> Playing Spectral Five as installed
+Spectral Five 0.2.0, AudioUnit, 23 Dec 2026 9:29:51pm
+      Every plugin: opens, and drums come through
+PASS  Every plugin: opens, and drums come through
+      Every plugin: any sample rate and block size
+PASS  Every plugin: any sample rate and block size
+      Every plugin: play, stop, cycle, jump, tempo, meter
+PASS  Every plugin: play, stop, cycle, jump, tempo, meter
+      Every plugin: each control, end to end
+PASS  Every plugin: each control, end to end
+      Every plugin: controls thrown about at once
+FAIL  Every plugin: controls thrown about at once
+        2.6 s in: the sound blew up (over +24 dB)
+      Every plugin: a project saved and opened again
+PASS  Every plugin: a project saved and opened again
+        note: switches not saved, fine if they are only presses: Freeze
+      Every plugin: a project loaded while it is playing
+PASS  Every plugin: a project loaded while it is playing
+        note: turned off: nothing; the project is 1 KB
+
+6 passed, 1 failed
+==> Playing ForeHead Looper as installed
+ForeHead Looper 1.2.0, AudioUnit, 23 Dec 2026 9:29:57pm
+      Every plugin: opens, and drums come through
+PASS  Every plugin: opens, and drums come through
+      Every plugin: any sample rate and block size
+PASS  Every plugin: any sample rate and block size
+      Every plugin: play, stop, cycle, jump, tempo, meter
+PASS  Every plugin: play, stop, cycle, jump, tempo, meter
+      Every plugin: each control, end to end
+PASS  Every plugin: each control, end to end
+      Every plugin: controls thrown about at once
+PASS  Every plugin: controls thrown about at once
+      Every plugin: a project saved and opened again
+PASS  Every plugin: a project saved and opened again
+        note: switches not saved, fine if they are only presses: C1 Trig, C3 Trig, C4 Trig, H3 Reset Knobs, Trig 1, Trig 3, Clear, H1 Reset Mods, H3 Reset Mods, Rec, Fine
+      Every plugin: a project loaded while it is playing
+PASS  Every plugin: a project loaded while it is playing
+        note: turned off: Dly Wet On, Rev Wet On, H1 Loop, Slip Wet On; the project is 5 KB
+
+7 passed, 0 failed
+==> ALL PASSED: fb76ac8 Vintage set, rendered [skip ci]
