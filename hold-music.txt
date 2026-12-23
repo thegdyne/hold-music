@@ -1,8 +1,9 @@
-==> hold-music a250962, 23 Dec 18:31
-Previous HEAD position was 8e596c0 The standalone app on Linux starts at 48000 Hz and 512 samples, not 8000 and 16
-HEAD is now at a250962 Each copy has its own seed; library from open-starter 88a2fc7; auto-test.sh watches every plugin
+==> hold-music 7d90954, 23 Dec 18:44
+Previous HEAD position was a250962 Each copy has its own seed; library from open-starter 88a2fc7; auto-test.sh watches every plugin
+HEAD is now at 7d90954 auto-test.sh: the test host from open-starter main; no home folder or user name in the published logs
 ==> Building the test host
-HEAD is now at b8f621f Play tests: the load test turns off what is on as the plugin opens, and says what it saw
+Previous HEAD position was b8f621f Play tests: the load test turns off what is on as the plugin opens, and says what it saw
+HEAD is now at 6d11337 Play tests and debug sessions into main; a plugin can say how loud it is meant to get; no home folder or user name in the published logs
 -- Configuring juceaide
 -- Building juceaide
 -- Exporting juceaide
@@ -12,64 +13,27 @@ HEAD is now at b8f621f Play tests: the load test turns off what is on as the plu
 -- Generating done (0.0s)
 -- Build files have been written to: /Users/garethmillar/src/open-starter-auto/Builds/play-test
 [0/2] Re-checking globbed directories...
-ninja: no work to do.
-HEAD is now at a250962 Each copy has its own seed; library from open-starter 88a2fc7; auto-test.sh watches every plugin
+[1/3] Building CXX object CMakeFiles/PlayTest.dir/Main.cpp.o
+In file included from /Users/garethmillar/src/open-starter-auto/tools/play-test/Main.cpp:13:
+In file included from /Users/garethmillar/src/open-starter-auto/tools/play-test/Script.h:3:
+In file included from /Users/garethmillar/src/open-starter-auto/tools/play-test/Listen.h:3:
+In file included from /Users/garethmillar/src/open-starter-auto/tools/play-test/Song.h:3:
+In file included from /Users/garethmillar/src/open-starter-auto/JUCE/modules/juce_audio_processors/juce_audio_processors.h:64:
+In file included from /Users/garethmillar/src/open-starter-auto/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.h:66:
+In file included from /Users/garethmillar/src/open-starter-auto/JUCE/modules/juce_audio_basics/juce_audio_basics.h:114:
+/Users/garethmillar/src/open-starter-auto/JUCE/modules/juce_audio_basics/audio_play_head/juce_AudioPlayHead.h:57:13: warning: definition of implicit copy constructor for 'AudioPlayHead' is deprecated because it has a user-declared destructor [-Wdeprecated-copy-with-dtor]
+   57 |     virtual ~AudioPlayHead() = default;
+      |             ^
+/Users/garethmillar/src/open-starter-auto/tools/play-test/Song.h:11:7: note: in implicit copy constructor for 'juce::AudioPlayHead' first required here
+   11 | class Song final : public juce::AudioPlayHead
+      |       ^
+/Users/garethmillar/src/open-starter-auto/tools/play-test/Rig.h:212:22: note: in implicit copy constructor for 'playtest::Song' first required here
+  212 |         auto ahead = song;
+      |                      ^
+1 warning generated.
+[2/3] Linking CXX executable PlayTest_artefacts/Release/PlayTest
+HEAD is now at 7d90954 auto-test.sh: the test host from open-starter main; no home folder or user name in the published logs
 ==> Building the unit tests
--- Version: 0.1.0
--- CMake version: 4.5.1
--- CMAKE_BUILD_TYPE: Release
--- Compiler: AppleClang 21.0.0.21000401
--- System: Darwin arm64
--- Generator: Ninja
--- CPM: Adding package Catch2@3.8.1 (v3.8.1)
--- Configuring juceaide
--- Building juceaide
--- Exporting juceaide
--- Testing juceaide
--- Finished setting up juceaide
--- Building CLAP with CLAP_CXX_STANDARD=17
--- CLAP version: 1.2.7
--- Creating CLAP Pamplejuce_CLAP from Pamplejuce
--- Setting Misbehaviour handler level to 'Ignore'
--- Setting Checking handler level to 'Minimal'
--- Setting event resolution to 0 samples (no sample-accurate automation)
--- Setting "Always split block" to OFF
--- Setting "Use JUCE parameter ranges" to OFF
--- Copy After Build
--- Configuring done (1.8s)
--- Generating done (0.2s)
--- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
-[0/2] Re-checking globbed directories...
-[1/18] Building CXX object CMakeFiles/Tests.dir/tests/DeckClock.cpp.o
-[2/18] Building CXX object CMakeFiles/Tests.dir/tests/ArchitectureDocs.cpp.o
-[3/18] Building CXX object CMakeFiles/Tests.dir/tests/StateData.cpp.o
-[4/18] Building CXX object CMakeFiles/Tests.dir/tests/EditorBurst.cpp.o
-[5/18] Building CXX object CMakeFiles/Tests.dir/tests/PluginBasics.cpp.o
-[6/18] Building CXX object CMakeFiles/Tests.dir/tests/StateAndLatency.cpp.o
-[7/18] Building CXX object CMakeFiles/Tests.dir/tests/MidiThreads.cpp.o
-[8/18] Building CXX object CMakeFiles/Tests.dir/tests/PluginFoundation.cpp.o
-[9/18] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
-[10/18] Building CXX object CMakeFiles/Tests.dir/tests/MidiLearn.cpp.o
-[11/18] Building CXX object CMakeFiles/Tests.dir/tests/TypedValues.cpp.o
-[12/18] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
-[13/18] Building CXX object CMakeFiles/Tests.dir/source/capsules/hold-music/tests/HoldMusic.cpp.o
-[14/18] Building CXX object CMakeFiles/Tests.dir/tests/WebParameterSync.cpp.o
-[15/18] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
-[16/18] Building CXX object CMakeFiles/Tests.dir/source/PluginProcessor.cpp.o
-[17/18] Linking CXX executable Tests
-==> Unit tests
-Randomness seeded to: 4124685318
-===============================================================================
-All tests passed (234203 assertions in 189 test cases)
-
-Filters: [.write-controls-doc] [.write-controls-doc]
-Randomness seeded to: 2190385878
-===============================================================================
-All tests passed (2 assertions in 1 test case)
-
-==> docs/CONTROLS.md is up to date
-==> Building and installing the plugin
-==> Building a250962 Each copy has its own seed; library from open-starter 88a2fc7; auto-test.sh watches every plugin
 -- Version: 0.1.0
 -- CMake version: 4.5.1
 -- CMAKE_BUILD_TYPE: Release
@@ -95,15 +59,54 @@ All tests passed (2 assertions in 1 test case)
 -- Generating done (0.2s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
 [0/2] Re-checking globbed directories...
-[1/7] Building VST3 manifest helper for Pamplejuce
+[1/3] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
+[2/3] Linking CXX executable Tests
+==> Unit tests
+Randomness seeded to: 1057796459
+===============================================================================
+All tests passed (234203 assertions in 189 test cases)
+
+Filters: [.write-controls-doc] [.write-controls-doc]
+Randomness seeded to: 576494954
+===============================================================================
+All tests passed (2 assertions in 1 test case)
+
+==> docs/CONTROLS.md is up to date
+==> Building and installing the plugin
+==> Building 7d90954 auto-test.sh: the test host from open-starter main; no home folder or user name in the published logs
+-- Version: 0.1.0
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (1.8s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[1/6] Building VST3 manifest helper for Pamplejuce
 -- Configuring done (0.1s)
 -- Generating done (0.0s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local/vst3_helpers/Pamplejuce
 ninja: no work to do.
-[2/7] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
-[3/7] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginProcessor.cpp.o
-[4/7] Linking CXX static library "Pamplejuce_artefacts/Release/libHold Music_SharedCode.a"
-[5/7] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/MacOS/Hold Music"
+[2/6] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
+[3/6] Linking CXX static library "Pamplejuce_artefacts/Release/libHold Music_SharedCode.a"
+[4/6] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/MacOS/Hold Music"
 /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Hold Music.component: code has no resources but signature indicates they must be present
 -- Replacing invalid signature with ad-hoc signature
 /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Hold Music.component: replacing existing signature
@@ -118,7 +121,7 @@ ninja: no work to do.
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Resources/AppIcon.icns
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Info.plist
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/PkgInfo
-[6/7] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/MacOS/Hold Music"
+[5/6] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/MacOS/Hold Music"
 /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: code has no resources but signature indicates they must be present
 -- Replacing invalid signature with ad-hoc signature
 /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: replacing existing signature
@@ -144,8 +147,8 @@ creating /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefac
 ==> Building the test host
 [0/2] Re-checking globbed directories...
 ninja: no work to do.
-==> Playing Hold Music, installed 23 Dec 18:33, 4 script(s) of its own
-Hold Music 0.1.0, AudioUnit, 23 Dec 2026 6:33:11pm
+==> Playing Hold Music, installed 23 Dec 18:46, 4 script(s) of its own
+Hold Music 0.1.0, AudioUnit, 23 Dec 2026 6:46:26pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -223,4 +226,4 @@ PASS  Speed 0.5: every beat heard is on a beat
 
 36 passed, 0 failed
 ==> ALL PASSED
-==> ALL PASSED: a250962 Each copy has its own seed; library from open-starter 88a2fc7; auto-test.sh watches every plugin
+==> ALL PASSED: 7d90954 auto-test.sh: the test host from open-starter main; no home folder or user name in the published logs
