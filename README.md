@@ -74,8 +74,8 @@ next bar.
 
 ## The controls
 
-- **Input:** the level going in, with a **Mute** and a meter.
-- **Transport:** **SYNC**, **REC**, **STOP**, **PLAY**, **REV**, **RTZ** (back to the loop's start) and **EJECT** (empties the
+- **Input:** the level going in, with a meter. Double-click it for 0 dB.
+- **Transport:** **SYNC**, **IN MUTE** (silences the input, so it isn't heard or recorded), **REC**, **STOP**, **PLAY**, **REV**, **RTZ** (back to the loop's start) and **EJECT** (empties the
   buffer and records again). Space plays and stops, R records.
 - **SYNC** keeps the loop in time with your DAW through starts, stops, cycles and tempo changes. When your DAW stops, so does the
   loop, and it plays again from its bar when your DAW does. Off, the loop is free: it runs from your first hit to the hit you let go on.

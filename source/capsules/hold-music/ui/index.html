@@ -158,7 +158,7 @@ const send = { name: "FX Send", min: 0, max: 1, unit: "%",
 
 const c = Lab.controls(Lab.withMods([
   { id: "input_level", name: "Input",     min: -24,  max: 12,  def: 0,    unit: "dB", cc: 28, help: "How loud the input is going into the buffer" },
-  { id: "input_mute",  name: "Mute",      kind: "toggle", def: 0, cc: 116, help: "Silences the input. The windows carry on" },
+  { id: "input_mute",  name: "Mute",      kind: "toggle", def: 0, cc: 116, help: "Silences the input: you don't hear it and it isn't recorded. The loop carries on" },
 
   // The window: all of the buffer to start
   { id: "position_1",  ...position, def: 0,    cc: 21 },
@@ -256,7 +256,7 @@ for (const w of [1]) {
   c["pan_" + w].text = () => { const p = Math.round(c["pan_" + w].getScaledValue() * 100); return p === 0 ? "C" : (p < 0 ? "L " : "R ") + Math.abs(p); };
 }
 
-put("input", Lab.input(c));
+put("input", Lab.input(c, { mute: false, size: 48 }));
 const out = put("output", Lab.output());
 put("fineButton", Lab.fineButton(c.fine));
 put("ccButton", Lab.ccSwitch());
@@ -312,7 +312,7 @@ for (const w of [1]) {
 }
 
 // The slice deck's page, from the library (deck.js): the transport with SYNC, and the Slices section.
-const transport = Lab.deck.transport(c, document.getElementById("transport"), { sync: true, sound: !!plugin });
+const transport = Lab.deck.transport(c, document.getElementById("transport"), { sync: true, inputMute: true, sound: !!plugin });
 const deckSlices = Lab.deck.slices(c, document.getElementById("slices"), { sound: !!plugin });
 const { locks, count: sliceCount, offBits, selected, pick, addOrTake } = deckSlices;
 const isChosen = k => selected() >= 0 && deckSlices.editing().includes(k);
@@ -765,6 +765,10 @@ if (plugin) {
       hint = "It keeps the last 10 minutes. Rec again or Play stops recording and plays it; Stop holds it.";
     }
     if (on && !last?.on) loopedAt = performance.now();
+    if (!on && c.input_mute.isOn() && performance.now() >= ejectedUntil) {
+      headline = "RECORDING SILENCE: INPUT MUTED";
+      hint = "Press IN MUTE to let the sound in.";
+    }
     last = { on, headline, hint, wave: live.wave, zoom: live.zoom, wholeFrom: p[0], wholeTo: p[1], zoomFrom: p[2], zoomTo: p[3], recorded,
       first: 1 - recorded / BUFFER, focus: 0, edge: Math.round(c.edge.getScaledValue()), speeds: [speed],
       grain: Math.round(c.grain_1.getScaledValue() * 1000), windows: [fw],
