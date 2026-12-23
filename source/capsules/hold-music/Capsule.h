@@ -353,7 +353,7 @@ public:
         send ("drift", shownDrift);       // the Rossler's x and y
         send ("mark", shownMark);         // Rec's start: armed, waiting for a hit, where it is (s into the buffer)
         send ("beats", shownBeats);       // SYNC: recording on to the bar, the host playing, the loop's beats (0: free), a
-                                          // bar's, and where in its bar it starts
+                                          // bar's, where in its bar it starts, and how long it will be
         send ("wave", shownWave);
         send ("zoom", shownZoom);
     }
@@ -631,6 +631,7 @@ private:
         put (shownBeats[2], r.beats);
         put (shownBeats[3], r.barBeats);
         put (shownBeats[4], r.beatInBar);
+        put (shownBeats[5], r.waitingBeats);
         debugValues[12].store (r.begin * bufferSeconds, std::memory_order_relaxed);
         debugValues[13].store (r.size * bufferSeconds, std::memory_order_relaxed);
         debugValues[14].store (r.recorded, std::memory_order_relaxed);
@@ -757,7 +758,7 @@ private:
     Values<4> shownPicture { 0.0f, 600.0f, 0.0f, 600.0f };
     Values<2> shownDrift {};
     Values<3> shownMark {};
-    Values<5> shownBeats {};
+    Values<6> shownBeats {};
     std::array<std::atomic<double>, 15> debugValues {};
     static constexpr std::size_t debugTimes = 25;
     std::array<std::atomic<double>, debugTimes> debugTime {};

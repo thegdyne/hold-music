@@ -660,7 +660,7 @@ if (plugin) {
     // Places come in seconds into the buffer (finer than parts of it would arrive); the screen works in parts.
     const [beginS, sizeS, headS, heard, frozen, recorded, speed, ejected] = live.reading, p = live.picture.map(s => s / BUFFER);
     const [begin, size, head] = [beginS / BUFFER, sizeS / BUFFER, headS / BUFFER];
-    const mark = live.mark || [0, 0, BUFFER], [toBar, following, beats, bar, beatInBar] = live.beats || [0, 0, 0, 4, 0];
+    const mark = live.mark || [0, 0, BUFFER], [toBar, following, beats, bar, beatInBar, waitingBeats] = live.beats || [0, 0, 0, 4, 0, 0];
     transport.host(following > 0.5);
     // The screen says EJECTED for about a tenth of a second after an Eject.
     if (ejects !== null && ejected !== ejects) ejectedUntil = performance.now() + 110;
@@ -682,14 +682,14 @@ if (plugin) {
       else if (fw.heard && beats > 0 && following < 0.5)
         hint = "Logic is stopped: the loop plays on. It starts again on its bar when Logic does.";
     } else if (toBar > 0.5) {
-      headline = "RECORDING TO THE BAR";
-      hint = "It records on to the bar line, then loops in time with Logic.";
+      headline = "RECORDING ON TO " + barsAndBeats(waitingBeats, bar || 4).toUpperCase();
+      hint = "Then it loops in time with Logic.";
     } else if (mark[0] > 0.5 && mark[1] > 0.5) {
       headline = "RECORDING: WAITING FOR A HIT";
       hint = "The loop will start on your first hit. Press Rec again on the downbeat to end it there and play it.";
     } else if (mark[0] > 0.5) {
       headline = "RECORDING FROM THE FIRST HIT";
-      hint = c.sync.isOn() && following > 0.5 ? "In time with Logic: press Rec again near the end of the last bar. The loop is whole bars."
+      hint = c.sync.isOn() && following > 0.5 ? "In time with Logic: press Rec again near the end. The loop is the nearest of 1, 2, 4, 8, 16 or 32 bars."
         : "The loop starts at the marker. Press Rec again on the downbeat to end it there and play it.";
     } else {
       headline = "RECORDING";
