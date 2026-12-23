@@ -26,18 +26,18 @@ double tone (double t) { return 0.3 * std::sin (2.0 * std::numbers::pi * 220.0 *
 double note (double t) { return 0.4 * std::sin (2.0 * std::numbers::pi * 220.0 * t); }
 double silence (double) { return 0.0; }
 
+// Where a control starts. Three functions, not one with `requires` in settingsFrom's lambda: clang 18 (Ubuntu 24.04) crashes on that.
+float startOf (const params::FloatParameter& p) { return p.defaultValue; }
+float startOf (const params::SteppedParameter& p) { return static_cast<float> (p.defaultIndex); }
+float startOf (const params::BoolParameter& p) { return p.defaultValue ? 1.0f : 0.0f; }
+
 // Settings as the plugin reads them: every control at its default, but those in `changed`.
 capsule::Settings settingsFrom (const Values& changed)
 {
     const auto get = [&] (const auto& p) -> float {
         if (const auto found = changed.find (p.id); found != changed.end())
             return found->second;
-        if constexpr (requires { p.defaultIndex; })
-            return static_cast<float> (p.defaultIndex);
-        else if constexpr (requires { p.minimum; })
-            return p.defaultValue;
-        else
-            return p.defaultValue ? 1.0f : 0.0f;
+        return startOf (p);
     };
     return capsule::Capsule::read (get);
 }
@@ -229,6 +229,23 @@ TEST_CASE ("Hold Music: Speed slows the window without changing its pitch, backw
         const auto heard = rig.play (3.0, silence);
         INFO ("speed " << speed);
         CHECK (purity (heard, 220.0, 24000) > 0.9);
+    }
+}
+
+TEST_CASE ("Hold Music: at the lowest rate and shortest block an audio device can give it, it records, loops and stays sane", "[capsule]")
+{
+    Rig rig { { { "balance", 100.0f }, { "count_8", 0.0f }, { "send_1", 50.0f } }, 8000.0 };
+    CHECK (allSane (rig.play (3.0, note, 16)));
+    rig.values["rec"] = 0.0f;
+    rig.play (0.3, silence, 16);
+    rig.press ("count_8");
+    for (const auto speed : { 1.0f, 0.5f, -1.0f })
+    {
+        CAPTURE (speed);
+        rig.values["speed_1"] = speed;
+        const auto heard = rig.play (2.0, silence, 16);
+        CHECK (allSane (heard));
+        CHECK (loudness (heard, 4000) > 0.05);
     }
 }
 
