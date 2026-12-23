@@ -1,0 +1,603 @@
+==> spectral-five b945da8, 23 Dec 18:34
+Preparing worktree (detached HEAD b945da8)
+HEAD is now at b945da8 0.2.0: a freeze outlives the host preparing again; an hour's tail; library from open-starter 88a2fc7
+HEAD is now at b945da8 0.2.0: a freeze outlives the host preparing again; an hour's tail; library from open-starter 88a2fc7
+Cloning into '/Users/garethmillar/src/spectral-five-auto/JUCE'...
+Cloning into '/Users/garethmillar/src/spectral-five-auto/cmake'...
+Cloning into '/Users/garethmillar/src/spectral-five-auto/modules/clap-juce-extensions'...
+Cloning into '/Users/garethmillar/src/spectral-five-auto/modules/melatonin_inspector'...
+Submodule path 'JUCE': checked out '620b879ef7aaba832c5a36d9040ac54ed29025c1'
+Submodule path 'cmake': checked out '5d75b1f77180c181fc0a85d8d80d7d34341fda51'
+Submodule path 'modules/clap-juce-extensions': checked out 'c1a5ad025f95d01e03267857fa8276ebeed16500'
+Submodule 'clap-libs/clap' (https://github.com/free-audio/clap.git) registered for path 'modules/clap-juce-extensions/clap-libs/clap'
+Submodule 'clap-libs/clap-helpers' (https://github.com/free-audio/clap-helpers.git) registered for path 'modules/clap-juce-extensions/clap-libs/clap-helpers'
+Cloning into '/Users/garethmillar/src/spectral-five-auto/modules/clap-juce-extensions/clap-libs/clap'...
+Cloning into '/Users/garethmillar/src/spectral-five-auto/modules/clap-juce-extensions/clap-libs/clap-helpers'...
+Submodule path 'modules/clap-juce-extensions/clap-libs/clap': checked out '29ffcc273be7c7c651f6c9953b99e69700e2387a'
+Submodule path 'modules/clap-juce-extensions/clap-libs/clap-helpers': checked out 'a61bcdf0ecc2c8db1e80bfe8bf9cb7e8d9fd2bbc'
+Submodule path 'modules/melatonin_inspector': checked out '9c483f865854d83fe9873e1c20e3fd772f695f80'
+==> Building the test host
+HEAD is now at b8f621f Play tests: the load test turns off what is on as the plugin opens, and says what it saw
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/garethmillar/src/open-starter-auto/Builds/play-test
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+==> Checking that the 1 new tests fail without the fixes (ea23c8b)
+Previous HEAD position was b945da8 0.2.0: a freeze outlives the host preparing again; an hour's tail; library from open-starter 88a2fc7
+HEAD is now at ea23c8b Test: a freeze outlives the host preparing again. It fails without the fix that follows
+-- Version: 0.1.0
+-- The C compiler identification is AppleClang 21.0.0.21000401
+-- The CXX compiler identification is AppleClang 21.0.0.21000401
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+-- Performing Test HAVE_FLAG__ffile_prefix_map__Users_garethmillar_src_spectral_five_auto_Builds_local__deps_catch2_src__
+-- Performing Test HAVE_FLAG__ffile_prefix_map__Users_garethmillar_src_spectral_five_auto_Builds_local__deps_catch2_src__ - Success
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (10.2s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/garethmillar/src/spectral-five-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[1/193] Generating juce_binarydata_PluginUI/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData8.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData9.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData10.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData11.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData12.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData13.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData14.cpp, juce_binarydata_PluginUI/JuceLibraryCode/PluginUI.h
+[2/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/generators/catch_generator_exception.cpp.o
+[3/193] Generating juce_binarydata_TestPage/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_TestPage/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_TestPage/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_TestPage/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_TestPage/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_TestPage/JuceLibraryCode/TestPage.h
+[4/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData1.cpp.o
+[5/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData2.cpp.o
+[6/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData3.cpp.o
+[7/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData4.cpp.o
+[8/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData5.cpp.o
+[9/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData6.cpp.o
+[10/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData7.cpp.o
+[11/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData8.cpp.o
+[12/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData9.cpp.o
+[13/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData10.cpp.o
+[14/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData11.cpp.o
+[15/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData12.cpp.o
+[16/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/benchmark/catch_chronometer.cpp.o
+[17/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData13.cpp.o
+[18/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/benchmark/detail/catch_benchmark_function.cpp.o
+[19/193] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData14.cpp.o
+[20/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/generators/catch_generators.cpp.o
+[21/193] Building CXX object CMakeFiles/TestPage.dir/juce_binarydata_TestPage/JuceLibraryCode/BinaryData1.cpp.o
+[22/193] Building CXX object CMakeFiles/TestPage.dir/juce_binarydata_TestPage/JuceLibraryCode/BinaryData2.cpp.o
+[23/193] Building CXX object CMakeFiles/TestPage.dir/juce_binarydata_TestPage/JuceLibraryCode/BinaryData3.cpp.o
+[24/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/benchmark/detail/catch_run_for_at_least.cpp.o
+[25/193] Building CXX object CMakeFiles/TestPage.dir/juce_binarydata_TestPage/JuceLibraryCode/BinaryData5.cpp.o
+[26/193] Building CXX object CMakeFiles/TestPage.dir/juce_binarydata_TestPage/JuceLibraryCode/BinaryData4.cpp.o
+[27/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/generators/catch_generators_random.cpp.o
+[28/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/benchmark/detail/catch_analyse.cpp.o
+[29/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_automake.cpp.o
+[30/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/benchmark/detail/catch_stats.cpp.o
+[31/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_registrars.cpp.o
+[32/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_event_listener.cpp.o
+[33/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_streaming_base.cpp.o
+[34/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_common_base.cpp.o
+[35/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_compact.cpp.o
+[36/193] Generating juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData8.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData9.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData12.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData13.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/CapsulePage.h
+[37/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_multi.cpp.o
+[38/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData2.cpp.o
+[39/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_cumulative_base.cpp.o
+[40/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_sonarqube.cpp.o
+[41/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_junit.cpp.o
+[42/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_tap.cpp.o
+[43/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData3.cpp.o
+[44/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData4.cpp.o
+[45/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData5.cpp.o
+[46/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/interfaces/catch_interfaces_capture.cpp.o
+[47/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_helpers.cpp.o
+[48/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp.o
+[49/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData9.cpp.o
+[50/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_console.cpp.o
+[51/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp.o
+[52/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData12.cpp.o
+[53/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp.o
+[54/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/interfaces/catch_interfaces_registry_hub.cpp.o
+[55/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/interfaces/catch_interfaces_generatortracker.cpp.o
+[56/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_json.cpp.o
+[57/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/interfaces/catch_interfaces_exception.cpp.o
+[58/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_teamcity.cpp.o
+[59/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/interfaces/catch_interfaces_config.cpp.o
+[60/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/reporters/catch_reporter_xml.cpp.o
+[61/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/interfaces/catch_interfaces_reporter.cpp.o
+[62/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/interfaces/catch_interfaces_reporter_factory.cpp.o
+[63/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/interfaces/catch_interfaces_testcase.cpp.o
+[64/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_approx.cpp.o
+[65/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_assertion_result.cpp.o
+[66/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_tag_alias_autoregistrar.cpp.o
+[67/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_get_random_seed.cpp.o
+[68/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_registry_hub.cpp.o
+[69/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_totals.cpp.o
+[70/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_message.cpp.o
+[71/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_timer.cpp.o
+[72/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_translate_exception.cpp.o
+[73/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData13.cpp.o
+[74/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_tostring.cpp.o
+[75/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData8.cpp.o
+[76/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_version.cpp.o
+[77/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_assertion_handler.cpp.o
+[78/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_test_spec.cpp.o
+[79/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_case_insensitive_comparisons.cpp.o
+[80/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_context.cpp.o
+[81/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_test_case_info.cpp.o
+[82/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_config.cpp.o
+[83/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_errno_guard.cpp.o
+[84/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/catch_session.cpp.o
+[85/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_debug_console.cpp.o
+[86/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_debugger.cpp.o
+[87/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_decomposer.cpp.o
+[88/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_enforce.cpp.o
+[89/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_console_colour.cpp.o
+[90/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_getenv.cpp.o
+[91/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_floating_point_helpers.cpp.o
+[92/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_enum_values_registry.cpp.o
+[93/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_exception_translator_registry.cpp.o
+[94/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_leak_detector.cpp.o
+[95/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_message_info.cpp.o
+[96/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_polyfills.cpp.o
+[97/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_fatal_condition_handler.cpp.o
+[98/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_output_redirect.cpp.o
+[99/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_random_number_generator.cpp.o
+[100/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_lazy_expr.cpp.o
+[101/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_parse_numbers.cpp.o
+[102/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_jsonwriter.cpp.o
+[103/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_clara.cpp.o
+[104/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_istream.cpp.o
+[105/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_list.cpp.o
+[106/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_random_seed_generation.cpp.o
+[107/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_source_line_info.cpp.o
+[108/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_reporter_spec_parser.cpp.o
+[109/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_singletons.cpp.o
+[110/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_section.cpp.o
+[111/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_reusable_string_stream.cpp.o
+[112/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_startup_exception_registry.cpp.o
+[113/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_test_case_info_hasher.cpp.o
+[114/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_stdstreams.cpp.o
+[115/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_stringref.cpp.o
+[116/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_reporter_registry.cpp.o
+[117/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_test_registry.cpp.o
+[118/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_test_failure_exception.cpp.o
+[119/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_tag_alias_registry.cpp.o
+[120/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_string_manip.cpp.o
+[121/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_uncaught_exceptions.cpp.o
+[122/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_run_context.cpp.o
+[123/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_commandline.cpp.o
+[124/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_test_spec_parser.cpp.o
+[125/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_test_case_tracker.cpp.o
+[126/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_textflow.cpp.o
+[127/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_wildcard_pattern.cpp.o
+[128/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_test_case_registry_impl.cpp.o
+[129/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp.o
+[130/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/matchers/catch_matchers.cpp.o
+[131/193] Linking CXX static library libPluginUI.a
+[132/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/matchers/catch_matchers_container_properties.cpp.o
+[133/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/matchers/catch_matchers_predicate.cpp.o
+[134/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/internal/catch_xmlwriter.cpp.o
+[135/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/matchers/catch_matchers_exception.cpp.o
+[136/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/matchers/catch_matchers_floating_point.cpp.o
+[137/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/matchers/catch_matchers_quantifiers.cpp.o
+[138/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/matchers/catch_matchers_templated.cpp.o
+[139/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/matchers/internal/catch_matchers_impl.cpp.o
+[140/193] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData7.cpp.o
+[141/193] Linking CXX static library libCapsulePage.a
+[142/193] Building CXX object _deps/catch2-build/src/CMakeFiles/Catch2.dir/catch2/matchers/catch_matchers_string.cpp.o
+[143/193] Building CXX object CMakeFiles/Tests.dir/tests/Catch2Main.cpp.o
+[144/193] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
+In file included from /Users/garethmillar/src/spectral-five-auto/tests/Library.cpp:8:
+/Users/garethmillar/src/spectral-five-auto/tests/../source/library/rumination-lab/sound/Freeze.h:242:20: warning: declaration shadows a field of 'rumination::Freeze' [-Wshadow]
+  242 |         const auto begin = shownBegin(), length = shownLength();
+      |                    ^
+/Users/garethmillar/src/spectral-five-auto/tests/../source/library/rumination-lab/sound/Freeze.h:342:12: note: previous declaration is here
+  342 |     double begin = 0.0, length = 1.0, join = 1.0, head = 0.0, old = -1.0, fade = 1.0;
+      |            ^
+/Users/garethmillar/src/spectral-five-auto/tests/../source/library/rumination-lab/sound/Freeze.h:242:42: warning: declaration shadows a field of 'rumination::Freeze' [-Wshadow]
+  242 |         const auto begin = shownBegin(), length = shownLength();
+      |                                          ^
+/Users/garethmillar/src/spectral-five-auto/tests/../source/library/rumination-lab/sound/Freeze.h:342:25: note: previous declaration is here
+  342 |     double begin = 0.0, length = 1.0, join = 1.0, head = 0.0, old = -1.0, fade = 1.0;
+      |                         ^
+2 warnings generated.
+[145/193] Building CXX object CMakeFiles/Tests.dir/tests/ArchitectureDocs.cpp.o
+[146/193] Building CXX object CMakeFiles/Tests.dir/tests/PageFiles.cpp.o
+[147/193] Building CXX object CMakeFiles/Tests.dir/tests/PluginBasics.cpp.o
+[148/193] Building CXX object CMakeFiles/Tests.dir/tests/PluginFoundation.cpp.o
+[149/193] Building CXX object CMakeFiles/Tests.dir/tests/EditorBurst.cpp.o
+[150/193] Building CXX object CMakeFiles/Tests.dir/tests/MidiThreads.cpp.o
+[151/193] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
+[152/193] Building CXX object CMakeFiles/Tests.dir/tests/StateAndLatency.cpp.o
+[153/193] Building CXX object CMakeFiles/Tests.dir/tests/MidiLearn.cpp.o
+[154/193] Building CXX object CMakeFiles/Tests.dir/source/capsules/spectral-five/tests/SpectralFive.cpp.o
+[155/193] Building CXX object CMakeFiles/Tests.dir/modules/melatonin_inspector/melatonin_inspector.cpp.o
+[156/193] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_Sheenbidi.c.o
+[157/193] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_2.c.o
+[158/193] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_3.c.o
+[159/193] Building CXX object CMakeFiles/Tests.dir/tests/TypedValues.cpp.o
+[160/193] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_1.c.o
+[161/193] Building CXX object CMakeFiles/Tests.dir/tests/WebParameterSync.cpp.o
+[162/193] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
+[163/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_core/juce_core_CompilationTime.cpp.o
+[164/193] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_libpng.c.o
+[165/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_2.cpp.o
+[166/193] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_core/juce_core_zlib.c.o
+[167/193] Building CXX object CMakeFiles/Tests.dir/source/PluginProcessor.cpp.o
+[168/193] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_lunasvg.c.o
+[169/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_events/juce_events.mm.o
+[170/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_ara.cpp.o
+[171/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_lv2_libs.cpp.o
+[172/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_data_structures/juce_data_structures.mm.o
+[173/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_5.cpp.o
+[174/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_4.cpp.o
+[175/193] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o
+[176/193] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o
+[177/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_3.cpp.o
+[178/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_utils/juce_audio_utils.mm.o
+[179/193] Linking CXX static library libTestPage.a
+[180/193] Linking CXX static library _deps/catch2-build/src/libCatch2.a
+[181/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_processors/juce_audio_processors.mm.o
+[182/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.mm.o
+[183/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_basics/juce_audio_basics.mm.o
+[184/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_extra/juce_gui_extra.mm.o
+[185/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics.mm.o
+[186/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_formats/juce_audio_formats.mm.o
+[187/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_core/juce_core.mm.o
+[188/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_dsp/juce_dsp.mm.o
+[189/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_devices/juce_audio_devices.mm.o
+[190/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o
+[191/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics.mm.o
+[192/193] Linking CXX executable Tests
+Filters: "A freeze goes on sounding when the host changes its buffer size or restarts its audio"
+Randomness seeded to: 2648708224
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Tests is a Catch2 v3.8.1 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+A freeze goes on sounding when the host changes its buffer size or restarts its
+audio
+-------------------------------------------------------------------------------
+/Users/garethmillar/src/spectral-five-auto/source/capsules/spectral-five/tests/SpectralFive.cpp:135
+...............................................................................
+
+/Users/garethmillar/src/spectral-five-auto/source/capsules/spectral-five/tests/SpectralFive.cpp:148: FAILED:
+  CHECK( rig.loudest (4800) > 0.5f * before )
+with expansion:
+  0.0f > 0.250405788f
+
+===============================================================================
+test cases: 1 | 1 failed
+assertions: 3 | 2 passed | 1 failed
+
+==> PROVE: 1 of 1 fail without the fixes, as they should
+Previous HEAD position was ea23c8b Test: a freeze outlives the host preparing again. It fails without the fix that follows
+HEAD is now at b945da8 0.2.0: a freeze outlives the host preparing again; an hour's tail; library from open-starter 88a2fc7
+==> Building the unit tests
+-- Version: 0.2.0
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (1.7s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/garethmillar/src/spectral-five-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[1/96] Generating juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData8.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData9.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData12.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData13.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData14.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData15.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData16.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData17.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData18.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData19.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData20.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData21.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData22.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData23.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData24.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData25.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData26.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData27.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData28.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData29.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData30.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData31.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData32.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData33.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData34.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData35.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData36.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData37.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData38.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData39.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData40.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData41.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData42.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData43.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData44.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData45.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/CapsulePage.h
+[2/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp.o
+[3/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData4.cpp.o
+[4/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData7.cpp.o
+[5/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData9.cpp.o
+[6/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData5.cpp.o
+[7/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp.o
+[8/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData8.cpp.o
+[9/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp.o
+[10/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData14.cpp.o
+[11/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData13.cpp.o
+[12/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData12.cpp.o
+[13/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData15.cpp.o
+[14/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData16.cpp.o
+[15/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData18.cpp.o
+[16/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData17.cpp.o
+[17/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData23.cpp.o
+[18/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData20.cpp.o
+[19/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData19.cpp.o
+[20/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData27.cpp.o
+[21/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData21.cpp.o
+[22/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData22.cpp.o
+[23/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData28.cpp.o
+[24/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData26.cpp.o
+[25/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData24.cpp.o
+[26/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData25.cpp.o
+[27/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData29.cpp.o
+[28/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData30.cpp.o
+[29/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData31.cpp.o
+[30/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData34.cpp.o
+[31/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData36.cpp.o
+[32/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData33.cpp.o
+[33/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData35.cpp.o
+[34/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData32.cpp.o
+[35/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData41.cpp.o
+[36/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData44.cpp.o
+[37/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData43.cpp.o
+[38/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData42.cpp.o
+[39/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData40.cpp.o
+[40/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData45.cpp.o
+[41/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData38.cpp.o
+[42/94] Building CXX object CMakeFiles/Tests.dir/tests/Catch2Main.cpp.o
+[43/94] Building CXX object CMakeFiles/Tests.dir/tests/ArchitectureDocs.cpp.o
+[44/94] Building CXX object CMakeFiles/Tests.dir/tests/EditorBurst.cpp.o
+[45/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp.o
+[46/94] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
+[47/94] Building CXX object CMakeFiles/Tests.dir/tests/PageFiles.cpp.o
+[48/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData39.cpp.o
+[49/94] Building CXX object CMakeFiles/Tests.dir/tests/MidiLearn.cpp.o
+[50/94] Building CXX object CMakeFiles/Tests.dir/tests/MidiThreads.cpp.o
+[51/94] Building CXX object CMakeFiles/Tests.dir/tests/PluginBasics.cpp.o
+[52/94] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData37.cpp.o
+[53/94] Linking CXX static library libCapsulePage.a
+[54/94] Building CXX object CMakeFiles/Tests.dir/source/capsules/spectral-five/tests/SpectralFive.cpp.o
+[55/94] Building CXX object CMakeFiles/Tests.dir/modules/melatonin_inspector/melatonin_inspector.cpp.o
+[56/94] Building CXX object CMakeFiles/Tests.dir/tests/PluginFoundation.cpp.o
+[57/94] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
+[58/94] Building CXX object CMakeFiles/Tests.dir/tests/StateAndLatency.cpp.o
+[59/94] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_Sheenbidi.c.o
+[60/94] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_2.c.o
+[61/94] Building CXX object CMakeFiles/Tests.dir/tests/WebParameterSync.cpp.o
+[62/94] Building CXX object CMakeFiles/Tests.dir/tests/TypedValues.cpp.o
+[63/94] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_3.c.o
+[64/94] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_1.c.o
+[65/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_2.cpp.o
+[66/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_core/juce_core_CompilationTime.cpp.o
+[67/94] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
+[68/94] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_core/juce_core_zlib.c.o
+[69/94] Building CXX object CMakeFiles/Tests.dir/source/PluginProcessor.cpp.o
+[70/94] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_libpng.c.o
+[71/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_data_structures/juce_data_structures.mm.o
+[72/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_5.cpp.o
+[73/94] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_lunasvg.c.o
+[74/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_ara.cpp.o
+[75/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_4.cpp.o
+[76/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_lv2_libs.cpp.o
+[77/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_events/juce_events.mm.o
+[78/94] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o
+[79/94] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o
+[80/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_3.cpp.o
+[81/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_utils/juce_audio_utils.mm.o
+[82/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_processors/juce_audio_processors.mm.o
+[83/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.mm.o
+[84/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_extra/juce_gui_extra.mm.o
+[85/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_basics/juce_audio_basics.mm.o
+[86/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics.mm.o
+[87/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_formats/juce_audio_formats.mm.o
+[88/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_core/juce_core.mm.o
+[89/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_dsp/juce_dsp.mm.o
+[90/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_devices/juce_audio_devices.mm.o
+[91/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o
+[92/94] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics.mm.o
+[93/94] Linking CXX executable Tests
+==> Unit tests
+Randomness seeded to: 3393745093
+===============================================================================
+All tests passed (139925 assertions in 120 test cases)
+
+Filters: [.write-controls-doc] [.write-controls-doc]
+Randomness seeded to: 2718939102
+===============================================================================
+All tests passed (2 assertions in 1 test case)
+
+==> docs/CONTROLS.md is up to date
+==> Building and installing the plugin
+==> Building b945da8 0.2.0: a freeze outlives the host preparing again; an hour's tail; library from open-starter 88a2fc7
+-- Version: 0.2.0
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (1.7s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/garethmillar/src/spectral-five-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[1/66] Building CXX object modules/clap-juce-extensions/CMakeFiles/clap_juce_extensions.dir/src/extensions/clap-juce-extensions.cpp.o
+[2/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_2.c.o
+[3/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_Sheenbidi.c.o
+[4/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_3.c.o
+[5/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_1.c.o
+[6/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libpng.c.o
+[7/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core_CompilationTime.cpp.o
+[8/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core_zlib.c.o
+[9/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_2.cpp.o
+[10/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_lunasvg.c.o
+[11/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_ara.cpp.o
+[12/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_lv2_libs.cpp.o
+[13/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_events/juce_events.mm.o
+[14/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors/juce_audio_processors.mm.o
+[15/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_5.cpp.o
+[16/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_data_structures/juce_data_structures.mm.o
+[17/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_4.cpp.o
+[18/66] Building CXX object CMakeFiles/Pamplejuce.dir/modules/melatonin_inspector/melatonin_inspector.cpp.o
+[19/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o
+[20/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_extra/juce_gui_extra.mm.o
+[21/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o
+[22/66] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
+[23/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_3.cpp.o
+[24/66] Linking CXX static library modules/clap-juce-extensions/libclap_juce_extensions.a
+[25/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.mm.o
+[26/66] Copying OS X Content 'Pamplejuce_artefacts/Release/AU/Spectral Five.component/Contents/Resources/AppIcon.icns'
+[27/66] Copying OS X Content 'Pamplejuce_artefacts/Release/VST3/Spectral Five.vst3/Contents/Resources/AppIcon.icns'
+[28/66] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginProcessor.cpp.o
+[29/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_basics/juce_audio_basics.mm.o
+[30/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics.mm.o
+[31/66] Building VST3 manifest helper for Pamplejuce
+-- The CXX compiler identification is AppleClang 21.0.0.21000401
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/garethmillar/src/spectral-five-auto/Builds/local/vst3_helpers/Pamplejuce
+[1/2] Building CXX object CMakeFiles/vst3_helper.dir/Users/garethmillar/src/spectral-five-auto/JUCE/modules/juce_audio_plugin_client/VST3/juce_VST3ManifestHelper.cpp.o
+[2/2] Linking CXX executable vst3_helper
+[32/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_utils/juce_audio_utils.mm.o
+[33/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core.mm.o
+[34/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_dsp/juce_dsp.mm.o
+[35/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats.mm.o
+[36/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_devices/juce_audio_devices.mm.o
+[37/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o
+[38/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics.mm.o
+[39/66] Linking CXX static library "Pamplejuce_artefacts/Release/libSpectral Five_SharedCode.a"
+[40/66] Generating Pamplejuce_artefacts/JuceLibraryCode/Pamplejuce_AU/PkgInfo
+[41/66] Generating Pamplejuce_artefacts/JuceLibraryCode/Pamplejuce_VST3/PkgInfo
+[42/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
+[43/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
+[44/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
+[45/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
+[46/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
+[47/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
+[48/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
+[49/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
+[50/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
+[51/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
+[52/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
+[53/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
+[54/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
+[55/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
+[56/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
+[57/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
+[58/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
+[59/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
+[60/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
+[61/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
+[62/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
+[63/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
+[64/66] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Spectral Five.component/Contents/MacOS/Spectral Five"
+/Users/garethmillar/src/spectral-five-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Spectral Five.component: code has no resources but signature indicates they must be present
+-- Replacing invalid signature with ad-hoc signature
+/Users/garethmillar/src/spectral-five-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Spectral Five.component: replacing existing signature
+-- Destination /Users/garethmillar/Library/Audio/Plug-Ins/Components/Spectral Five.component exists, overwriting
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Spectral Five.component
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Spectral Five.component/Contents
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Spectral Five.component/Contents/_CodeSignature
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Spectral Five.component/Contents/_CodeSignature/CodeResources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Spectral Five.component/Contents/MacOS
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Spectral Five.component/Contents/MacOS/Spectral Five
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Spectral Five.component/Contents/Resources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Spectral Five.component/Contents/Resources/AppIcon.icns
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Spectral Five.component/Contents/Info.plist
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Spectral Five.component/Contents/PkgInfo
+[65/66] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Spectral Five.vst3/Contents/MacOS/Spectral Five"
+/Users/garethmillar/src/spectral-five-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Spectral Five.vst3: code has no resources but signature indicates they must be present
+-- Replacing invalid signature with ad-hoc signature
+/Users/garethmillar/src/spectral-five-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Spectral Five.vst3: replacing existing signature
+removing moduleinfo.json
+creating /Users/garethmillar/src/spectral-five-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Spectral Five.vst3/Contents/Resources/moduleinfo.json
+/Users/garethmillar/src/spectral-five-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Spectral Five.vst3: a sealed resource is missing or invalid
+-- Replacing invalid signature with ad-hoc signature
+/Users/garethmillar/src/spectral-five-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Spectral Five.vst3: replacing existing signature
+-- Destination /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3 exists, overwriting
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3/Contents
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3/Contents/_CodeSignature
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3/Contents/_CodeSignature/CodeResources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3/Contents/MacOS
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3/Contents/MacOS/Spectral Five
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3/Contents/Resources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3/Contents/Resources/AppIcon.icns
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3/Contents/Resources/moduleinfo.json
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3/Contents/Info.plist
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3/Contents/PkgInfo
+==> Installed /Users/garethmillar/Library/Audio/Plug-Ins/Components/Spectral Five.component
+==> Installed /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Spectral Five.vst3
+==> Running auval aumf Spc5 Rmlb (try 1)
+==> PASS. Quit and reopen your DAW to load the new build.
+==> Play tests
+==> Building the test host
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+==> Playing Spectral Five, installed 23 Dec 18:37, 0 script(s) of its own
+Spectral Five 0.2.0, AudioUnit, 23 Dec 2026 6:37:19pm
+      Every plugin: opens, and drums come through
+PASS  Every plugin: opens, and drums come through
+      Every plugin: any sample rate and block size
+PASS  Every plugin: any sample rate and block size
+      Every plugin: play, stop, cycle, jump, tempo, meter
+PASS  Every plugin: play, stop, cycle, jump, tempo, meter
+      Every plugin: each control, end to end
+PASS  Every plugin: each control, end to end
+      Every plugin: controls thrown about at once
+FAIL  Every plugin: controls thrown about at once
+        2.6 s in: the sound blew up (over +24 dB)
+      Every plugin: a project saved and opened again
+PASS  Every plugin: a project saved and opened again
+        note: switches not saved, fine if they are only presses: Freeze
+      Every plugin: a project loaded while it is playing
+PASS  Every plugin: a project loaded while it is playing
+        note: turned off: nothing; the project is 1 KB
+
+6 passed, 1 failed
+==> Playing what failed again, at normal speed, for the log
+==> Send this: /Users/garethmillar/Desktop/spectral-five-play-tests-20261223-183719.zip
+==> FAILED: play tests
