@@ -1,6 +1,6 @@
-==> hold-music ae5c1e7, 23 Dec 13:27
-Previous HEAD position was 4cd1c04 README: macOS only for 0.1.0 [package]
-HEAD is now at ae5c1e7 Tests: a form clang 18 can compile, for Linux. Nothing in the plugin changes
+==> hold-music 8e596c0, 23 Dec 13:41
+Previous HEAD position was ae5c1e7 Tests: a form clang 18 can compile, for Linux. Nothing in the plugin changes
+HEAD is now at 8e596c0 The standalone app on Linux starts at 48000 Hz and 512 samples, not 8000 and 16
 ==> Building the test host
 HEAD is now at b8f621f Play tests: the load test turns off what is on as the plugin opens, and says what it saw
 -- Configuring juceaide
@@ -13,7 +13,7 @@ HEAD is now at b8f621f Play tests: the load test turns off what is on as the plu
 -- Build files have been written to: /Users/garethmillar/src/open-starter-auto/Builds/play-test
 [0/2] Re-checking globbed directories...
 ninja: no work to do.
-HEAD is now at ae5c1e7 Tests: a form clang 18 can compile, for Linux. Nothing in the plugin changes
+HEAD is now at 8e596c0 The standalone app on Linux starts at 48000 Hz and 512 samples, not 8000 and 16
 ==> Building the unit tests
 -- Version: 0.1.0
 -- CMake version: 4.5.1
@@ -37,25 +37,25 @@ HEAD is now at ae5c1e7 Tests: a form clang 18 can compile, for Linux. Nothing in
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
 -- Configuring done (1.7s)
--- Generating done (0.1s)
+-- Generating done (0.2s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
 [0/2] Re-checking globbed directories...
 [1/4] Building CXX object CMakeFiles/Tests.dir/source/capsules/hold-music/tests/HoldMusic.cpp.o
 [2/4] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
 [3/4] Linking CXX executable Tests
 ==> Unit tests
-Randomness seeded to: 3590950795
+Randomness seeded to: 1040192257
 ===============================================================================
-All tests passed (234173 assertions in 183 test cases)
+All tests passed (234180 assertions in 184 test cases)
 
 Filters: [.write-controls-doc] [.write-controls-doc]
-Randomness seeded to: 2393068896
+Randomness seeded to: 3684610561
 ===============================================================================
 All tests passed (2 assertions in 1 test case)
 
 ==> docs/CONTROLS.md is up to date
 ==> Building and installing the plugin
-==> Building ae5c1e7 Tests: a form clang 18 can compile, for Linux. Nothing in the plugin changes
+==> Building 8e596c0 The standalone app on Linux starts at 48000 Hz and 512 samples, not 8000 and 16
 -- Version: 0.1.0
 -- CMake version: 4.5.1
 -- CMAKE_BUILD_TYPE: Release
@@ -78,7 +78,7 @@ All tests passed (2 assertions in 1 test case)
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
 -- Configuring done (1.7s)
--- Generating done (0.2s)
+-- Generating done (0.1s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
 [0/2] Re-checking globbed directories...
 [1/6] Building VST3 manifest helper for Pamplejuce
@@ -129,8 +129,8 @@ creating /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefac
 ==> Building the test host
 [0/2] Re-checking globbed directories...
 ninja: no work to do.
-==> Playing Hold Music, installed 23 Dec 13:28, 4 script(s) of its own
-Hold Music 0.1.0, AudioUnit, 23 Dec 2026 1:28:50pm
+==> Playing Hold Music, installed 23 Dec 13:42, 4 script(s) of its own
+Hold Music 0.1.0, AudioUnit, 23 Dec 2026 1:42:44pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -208,4 +208,4 @@ PASS  Speed 0.5: every beat heard is on a beat
 
 36 passed, 0 failed
 ==> ALL PASSED
-==> ALL PASSED: ae5c1e7 Tests: a form clang 18 can compile, for Linux. Nothing in the plugin changes
+==> ALL PASSED: 8e596c0 The standalone app on Linux starts at 48000 Hz and 512 samples, not 8000 and 16
