@@ -344,6 +344,9 @@ const nothingSent = () => at0("send_1") && at0("send_1_mod") && !(sliced() && lo
 const noReturn = () => at0("space_return") && at0("space_return_mod");
 const all = (ids, f) => Object.fromEntries(ids.map(id => [id, f]));
 let showing = 0;
+// Rec marking a loop, or a project opening, moves Position and Size: nobody turned them, so their notes stay quiet then.
+let loopedAt = -1e9;
+const turned = () => performance.now() - loopedAt > 800;
 const showWorking = () => {
   working.show();
   document.getElementById("grainPresets").classList.toggle("idle-ctrl", heardAsRecorded());
@@ -370,8 +373,8 @@ const working = Lab.working(c, {
   },
   notes: {
     speed_1: () => steppedNow() ? "In time with Logic, Speed moves in steps that keep the beat: 0, 0.25, 0.5, 1 and 2, either way." : "",
-    size_1: () => last?.on && inTime() ? "On the beat, Size moves in whole bars, then beats, up to what was recorded." : "",
-    position_1: () => last?.on && inTime() ? "On the beat, Position moves a beat at a time, as far as what was recorded." : ""
+    size_1: () => turned() && last?.on && inTime() ? "On the beat, Size moves in whole bars, then beats, up to what was recorded." : "",
+    position_1: () => turned() && last?.on && inTime() ? "On the beat, Position moves a beat at a time, as far as what was recorded." : ""
   }
 });
 // What was said about one state goes when the transport leaves it.
@@ -753,6 +756,7 @@ if (plugin) {
       headline = "RECORDING";
       hint = "It keeps the last 10 minutes. Rec again or Play stops recording and plays it; Stop holds it.";
     }
+    if (on && !last?.on) loopedAt = performance.now();
     last = { on, headline, hint, wave: live.wave, zoom: live.zoom, wholeFrom: p[0], wholeTo: p[1], zoomFrom: p[2], zoomTo: p[3], recorded,
       first: 1 - recorded / BUFFER, focus: 0, edge: Math.round(c.edge.getScaledValue()), speeds: [speed],
       grain: Math.round(c.grain_1.getScaledValue() * 1000), windows: [fw],
