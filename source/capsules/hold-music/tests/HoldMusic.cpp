@@ -553,6 +553,115 @@ TEST_CASE ("Hold Music: SYNC, with the host playing: Rec marks whole bars, in ti
     CHECK (std::abs (shown["reading"][2] - shown["reading"][0] - 0.5f) < 0.002f);
 }
 
+// Four bars from 2 s, playing in time at 11 s, the host playing.
+namespace
+{
+Rig fourBarsInTime (float sync = 1.0f)
+{
+    Rig rig { { { "sync", sync }, { "balance", 100.0f }, { "rec", 0.0f }, { "play", 0.0f } } };
+    rig.hostPlaying = true;
+    rig.play (1.9, hitsFrom (2.0));
+    rig.values["rec"] = 1.0f;
+    rig.play (7.9, hitsFrom (2.0));
+    rig.values["rec"] = 0.0f;
+    rig.play (1.2, hitsFrom (2.0));
+    return rig;
+}
+
+float loudest (const std::vector<float>& sound, double from, double to)
+{
+    auto most = 0.0f;
+    for (auto i = static_cast<std::size_t> (from * 48000.0); i < std::min (sound.size(), static_cast<std::size_t> (to * 48000.0)); ++i)
+        most = std::max (most, std::abs (sound[i]));
+    return most;
+}
+}
+
+TEST_CASE ("Hold Music: the host's Stop is Stop, and its Play plays again from the loop's bar, its first hit whole", "[capsule]")
+{
+    auto rig = fourBarsInTime();
+    CHECK (rig.at ("play") == 1.0f);
+    rig.hostPlaying = false;
+    const auto stopped = rig.play (1.0, silence);   // to 12 s, a bar line
+    CHECK (rig.at ("play") == 0.0f);
+    CHECK (rig.at ("rec") == 0.0f);
+    CHECK (loudest (stopped, 0.2, 1.0) < 1e-4f);
+
+    rig.hostPlaying = true;
+    const auto again = rig.play (1.0, silence);
+    CHECK (rig.at ("play") == 1.0f);
+    CHECK (loudest (again, 0.0, 0.008) > 0.8f * loudest (again, 0.5, 0.508));   // the first hit is as loud as the second
+
+    // Kept with a project saved while stopped.
+    rig.hostPlaying = false;
+    rig.play (0.5, silence);
+    std::vector<std::uint8_t> kept;
+    rig.capsule->saveData (kept);
+    Rig opened { rig.values };
+    opened.capsule->loadData (kept);
+    opened.play (0.1, silence);
+    CHECK (opened.at ("play") == 0.0f);
+    opened.hostPlaying = true;
+    CHECK (loudest (opened.play (1.0, silence), 0.0, 1.0) > 0.2f);
+    CHECK (opened.at ("play") == 1.0f);
+
+    // Opened into a plugin that was recording, as it is when new: that isn't Rec let go of.
+    Rig fresh;
+    fresh.play (0.1, silence);
+    fresh.values = rig.values;
+    fresh.capsule->loadData (kept);
+    CHECK (loudest (fresh.play (1.0, silence), 0.0, 1.0) < 1e-4f);
+    CHECK (fresh.at ("play") == 0.0f);
+}
+
+TEST_CASE ("Hold Music: stopped by hand, the host's Play leaves it stopped; and played by hand with the host stopped, it plays", "[capsule]")
+{
+    auto rig = fourBarsInTime();
+    rig.press ("stop");
+    rig.hostPlaying = false;
+    rig.play (0.2, silence);
+    rig.hostPlaying = true;
+    rig.play (0.5, silence);
+    CHECK (rig.at ("play") == 0.0f);
+
+    rig.hostPlaying = false;
+    rig.play (0.1, silence);
+    rig.values["play"] = 1.0f;
+    CHECK (loudest (rig.play (1.0, silence), 0.0, 1.0) > 0.2f);
+    CHECK (rig.at ("play") == 1.0f);
+
+    // SYNC off: the host's Stop is nothing to it.
+    auto freely = fourBarsInTime (0.0f);
+    freely.hostPlaying = false;
+    freely.play (0.5, silence);
+    CHECK (freely.at ("play") == 1.0f);
+}
+
+TEST_CASE ("Hold Music: the host stopped while Rec is on ends the take on the bars it has, and holds it until Play", "[capsule]")
+{
+    Rig rig { { { "sync", 1.0f }, { "balance", 100.0f }, { "rec", 0.0f }, { "play", 0.0f } } };
+    rig.hostPlaying = true;
+    const auto hits = hitsFrom (2.0);
+    rig.play (1.9, hits);
+    rig.values["rec"] = 1.0f;
+    rig.play (5.1, hits);   // to 7 s: two bars and a half
+    rig.hostPlaying = false;
+    const auto stopped = rig.play (1.0, silence);
+    CHECK (rig.at ("rec") == 0.0f);
+    CHECK (rig.at ("play") == 0.0f);
+    CHECK (loudest (stopped, 0.2, 1.0) < 1e-4f);
+
+    rig.hostPlaying = true;
+    CHECK (loudest (rig.play (1.0, silence), 0.0, 1.0) < 1e-4f);
+    CHECK (rig.at ("rec") == 0.0f);
+    CHECK (rig.at ("play") == 0.0f);
+    rig.values["play"] = 1.0f;
+    CHECK (loudest (rig.play (1.0, silence), 0.0, 1.0) > 0.2f);
+    std::map<std::string, std::vector<float>> shown;
+    rig.capsule->live ([&] (const char* name, std::span<const float> list) { shown[name] = { list.begin(), list.end() }; });
+    CHECK (std::abs (shown["beats"][2] - 8.0f) < 0.001f);
+}
+
 TEST_CASE ("Hold Music: SYNC with the host stopped marks on hits, as SYNC off", "[capsule]")
 {
     Rig rig { { { "sync", 1.0f }, { "balance", 100.0f }, { "rec", 0.0f }, { "play", 0.0f } } };
