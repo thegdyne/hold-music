@@ -1,9 +1,9 @@
-==> hold-music 8a243b8, 23 Dec 11:02
-Previous HEAD position was fd9b5ca GitHub builds every branch and plays the play tests; tests for fixes 8, 9 and 11, which fail until the fixes
-HEAD is now at 8a243b8 Play tests for a project loaded into a copy at work; auto-test.sh also tests the library and the test host
+==> hold-music ddc6ee4, 23 Dec 11:24
+Previous HEAD position was 8a243b8 Play tests for a project loaded into a copy at work; auto-test.sh also tests the library and the test host
+HEAD is now at ddc6ee4 auto-test.sh: what a test that proves nothing saw
 ==> Building the test host
-Previous HEAD position was 956c7e4 Play tests: click checks, reported only, and --prove
-HEAD is now at 24df27e Play tests: a project loaded into a plugin that is recording or playing; save and load as script steps
+Previous HEAD position was 24df27e Play tests: a project loaded into a plugin that is recording or playing; save and load as script steps
+HEAD is now at b8f621f Play tests: the load test turns off what is on as the plugin opens, and says what it saw
 -- Configuring juceaide
 -- Building juceaide
 -- Exporting juceaide
@@ -33,7 +33,7 @@ In file included from /Users/garethmillar/src/open-starter-auto/JUCE/modules/juc
 1 warning generated.
 [2/3] Linking CXX executable PlayTest_artefacts/Release/PlayTest
 ==> Checking that the 5 new tests fail without the fixes (fd9b5ca)
-Previous HEAD position was 8a243b8 Play tests for a project loaded into a copy at work; auto-test.sh also tests the library and the test host
+Previous HEAD position was ddc6ee4 auto-test.sh: what a test that proves nothing saw
 HEAD is now at fd9b5ca GitHub builds every branch and plays the play tests; tests for fixes 8, 9 and 11, which fail until the fixes
 -- Version: 0.1.0
 -- CMake version: 4.5.1
@@ -56,31 +56,35 @@ HEAD is now at fd9b5ca GitHub builds every branch and plays the play tests; test
 -- Setting "Always split block" to OFF
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
--- Configuring done (1.8s)
--- Generating done (0.2s)
+-- Configuring done (1.6s)
+-- Generating done (0.1s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
 [0/2] Re-checking globbed directories...
 [1/70] Generating juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData8.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData9.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData12.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData13.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData14.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData15.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData16.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData17.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData18.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData19.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData20.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData21.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData22.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData23.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData24.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData25.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData26.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData27.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData28.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData29.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData30.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData31.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData32.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData33.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData34.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData35.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData36.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData37.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData38.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData39.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData40.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData41.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData42.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData43.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData44.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData45.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData46.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData47.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData48.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/CapsulePage.h
-[2/20] Building CXX object CMakeFiles/Tests.dir/tests/BeforeClock.cpp.o
-[3/20] Building CXX object CMakeFiles/Tests.dir/tests/ArchitectureDocs.cpp.o
-[4/20] Building CXX object CMakeFiles/Tests.dir/tests/DeckClock.cpp.o
-[5/20] Building CXX object CMakeFiles/Tests.dir/tests/StateData.cpp.o
-[6/20] Building CXX object CMakeFiles/Tests.dir/tests/PluginBasics.cpp.o
-[7/20] Building CXX object CMakeFiles/Tests.dir/tests/StateAndLatency.cpp.o
-[8/20] Building CXX object CMakeFiles/Tests.dir/tests/MidiThreads.cpp.o
-[9/20] Building CXX object CMakeFiles/Tests.dir/tests/EditorBurst.cpp.o
-[10/20] Building CXX object CMakeFiles/Tests.dir/tests/PluginFoundation.cpp.o
-[11/20] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
-[12/20] Building CXX object CMakeFiles/Tests.dir/tests/MidiLearn.cpp.o
-[13/20] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
-[14/20] Building CXX object CMakeFiles/Tests.dir/tests/TypedValues.cpp.o
-[15/20] Building CXX object CMakeFiles/Tests.dir/source/capsules/hold-music/tests/HoldMusic.cpp.o
-[16/20] Building CXX object CMakeFiles/Tests.dir/tests/WebParameterSync.cpp.o
-[17/20] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
-[18/20] Building CXX object CMakeFiles/Tests.dir/source/PluginProcessor.cpp.o
-[19/20] Linking CXX executable Tests
+[2/24] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp.o
+[3/24] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp.o
+[4/24] Linking CXX static library libCapsulePage.a
+[5/24] Building CXX object CMakeFiles/Tests.dir/tests/BeforeClock.cpp.o
+[6/24] Building CXX object CMakeFiles/Tests.dir/tests/DeckClock.cpp.o
+[7/24] Building CXX object CMakeFiles/Tests.dir/tests/PageFiles.cpp.o
+[8/24] Building CXX object CMakeFiles/Tests.dir/tests/ArchitectureDocs.cpp.o
+[9/24] Building CXX object CMakeFiles/Tests.dir/tests/EditorBurst.cpp.o
+[10/24] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
+[11/24] Building CXX object CMakeFiles/Tests.dir/tests/PluginBasics.cpp.o
+[12/24] Building CXX object CMakeFiles/Tests.dir/tests/StateAndLatency.cpp.o
+[13/24] Building CXX object CMakeFiles/Tests.dir/tests/PluginFoundation.cpp.o
+[14/24] Building CXX object CMakeFiles/Tests.dir/tests/MidiThreads.cpp.o
+[15/24] Building CXX object CMakeFiles/Tests.dir/tests/MidiLearn.cpp.o
+[16/24] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
+[17/24] Building CXX object CMakeFiles/Tests.dir/tests/StateData.cpp.o
+[18/24] Building CXX object CMakeFiles/Tests.dir/source/capsules/hold-music/tests/HoldMusic.cpp.o
+[19/24] Building CXX object CMakeFiles/Tests.dir/tests/TypedValues.cpp.o
+[20/24] Building CXX object CMakeFiles/Tests.dir/tests/WebParameterSync.cpp.o
+[21/24] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
+[22/24] Building CXX object CMakeFiles/Tests.dir/source/PluginProcessor.cpp.o
+[23/24] Linking CXX executable Tests
 Filters: "Hold Music: a project loaded into a copy that is recording keeps its loop: its place\, its length and its sound"
-Randomness seeded to: 3396627326
+Randomness seeded to: 4206123964
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Tests is a Catch2 v3.8.1 host application.
@@ -147,7 +151,7 @@ test cases:  1 | 1 failed
 assertions: 16 | 9 passed | 7 failed
 
 Filters: "Hold Music: with SYNC\, Hold End keeps the loop's end still and moves its start in whole 1\, 2\, 4 bars"
-Randomness seeded to: 1438316984
+Randomness seeded to: 2229423071
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Tests is a Catch2 v3.8.1 host application.
@@ -220,7 +224,7 @@ test cases:  1 |  0 passed |  1 failed
 assertions: 26 | 15 passed | 11 failed
 
 Filters: "Hold Music: stopped by the host\, it says whether the host's Play plays it again or it waits for Play"
-Randomness seeded to: 2040013472
+Randomness seeded to: 3290619150
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Tests is a Catch2 v3.8.1 host application.
@@ -290,7 +294,7 @@ assertions: 6 | 6 failed
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
 -- Configuring done (1.7s)
--- Generating done (0.2s)
+-- Generating done (0.1s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
 [0/2] Re-checking globbed directories...
 [1/7] Building VST3 manifest helper for Pamplejuce
@@ -338,18 +342,19 @@ creating /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefac
 ==> Installed /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3
 ==> Running auval aumf HoMu Rmlb (try 1)
 ==> PASS. Quit and reopen your DAW to load the new build.
-Hold Music 0.1.0, AudioUnit, 23 Dec 2026 11:03:34am
+Hold Music 0.1.0, AudioUnit, 23 Dec 2026 11:25:17am
       Every plugin: a project loaded while it is playing
-PASS  Every plugin: a project loaded while it is playing
+FAIL  Every plugin: a project loaded while it is playing
+        not the same loaded while it plays as opened: Size (100.0000000 opened, 87.2384644 loaded), Position (0.0000000 opened, 12.4662104 loaded)
+        note: turned off: Rec, Sync; the project is 494 KB
       Loaded while it records another take: the saved loop is there, whole, and in time
 FAIL  Loaded while it records another take: the saved loop is there, whole, and in time
-        loading.txt:22  expect loop 4 bars: heard 2 bar(s), and beat 16 was followed by beat 9 at bar 10 beat 1
+        loading.txt:22  expect loop 4 bars: heard 1 bar(s), and beat 15 was followed by beat 12 at bar 9 beat 4
 
-1 passed, 1 failed
-==> PROVE: doesn't fail without the fix, so it proves nothing: Every plugin: a project loaded while it is playing
-==> PROVE: 4 of 5 fail without the fixes, as they should
+0 passed, 2 failed
+==> PROVE: 5 of 5 fail without the fixes, as they should
 Previous HEAD position was fd9b5ca GitHub builds every branch and plays the play tests; tests for fixes 8, 9 and 11, which fail until the fixes
-HEAD is now at 8a243b8 Play tests for a project loaded into a copy at work; auto-test.sh also tests the library and the test host
+HEAD is now at ddc6ee4 auto-test.sh: what a test that proves nothing saw
 ==> Building the unit tests
 -- Version: 0.1.0
 -- CMake version: 4.5.1
@@ -372,7 +377,7 @@ HEAD is now at 8a243b8 Play tests for a project loaded into a copy at work; auto
 -- Setting "Always split block" to OFF
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
--- Configuring done (1.8s)
+-- Configuring done (1.7s)
 -- Generating done (0.2s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
 [0/2] Re-checking globbed directories...
@@ -381,31 +386,31 @@ HEAD is now at 8a243b8 Play tests for a project loaded into a copy at work; auto
 [3/24] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp.o
 [4/24] Linking CXX static library libCapsulePage.a
 [5/24] Building CXX object CMakeFiles/Tests.dir/tests/BeforeClock.cpp.o
-[6/24] Building CXX object CMakeFiles/Tests.dir/tests/PageFiles.cpp.o
-[7/24] Building CXX object CMakeFiles/Tests.dir/tests/DeckClock.cpp.o
+[6/24] Building CXX object CMakeFiles/Tests.dir/tests/DeckClock.cpp.o
+[7/24] Building CXX object CMakeFiles/Tests.dir/tests/PageFiles.cpp.o
 [8/24] Building CXX object CMakeFiles/Tests.dir/tests/ArchitectureDocs.cpp.o
-[9/24] Building CXX object CMakeFiles/Tests.dir/tests/PluginBasics.cpp.o
-[10/24] Building CXX object CMakeFiles/Tests.dir/tests/EditorBurst.cpp.o
+[9/24] Building CXX object CMakeFiles/Tests.dir/tests/MidiThreads.cpp.o
+[10/24] Building CXX object CMakeFiles/Tests.dir/tests/PluginBasics.cpp.o
 [11/24] Building CXX object CMakeFiles/Tests.dir/tests/StateAndLatency.cpp.o
-[12/24] Building CXX object CMakeFiles/Tests.dir/tests/MidiThreads.cpp.o
-[13/24] Building CXX object CMakeFiles/Tests.dir/tests/PluginFoundation.cpp.o
-[14/24] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
+[12/24] Building CXX object CMakeFiles/Tests.dir/tests/PluginFoundation.cpp.o
+[13/24] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
+[14/24] Building CXX object CMakeFiles/Tests.dir/tests/EditorBurst.cpp.o
 [15/24] Building CXX object CMakeFiles/Tests.dir/tests/MidiLearn.cpp.o
 [16/24] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
 [17/24] Building CXX object CMakeFiles/Tests.dir/tests/StateData.cpp.o
-[18/24] Building CXX object CMakeFiles/Tests.dir/tests/WebParameterSync.cpp.o
-[19/24] Building CXX object CMakeFiles/Tests.dir/tests/TypedValues.cpp.o
-[20/24] Building CXX object CMakeFiles/Tests.dir/source/capsules/hold-music/tests/HoldMusic.cpp.o
+[18/24] Building CXX object CMakeFiles/Tests.dir/source/capsules/hold-music/tests/HoldMusic.cpp.o
+[19/24] Building CXX object CMakeFiles/Tests.dir/tests/WebParameterSync.cpp.o
+[20/24] Building CXX object CMakeFiles/Tests.dir/tests/TypedValues.cpp.o
 [21/24] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
 [22/24] Building CXX object CMakeFiles/Tests.dir/source/PluginProcessor.cpp.o
 [23/24] Linking CXX executable Tests
 ==> Unit tests
-Randomness seeded to: 649184030
+Randomness seeded to: 2416097630
 ===============================================================================
 All tests passed (233531 assertions in 183 test cases)
 
 ==> Building and installing the plugin
-==> Building 8a243b8 Play tests for a project loaded into a copy at work; auto-test.sh also tests the library and the test host
+==> Building ddc6ee4 auto-test.sh: what a test that proves nothing saw
 -- Version: 0.1.0
 -- CMake version: 4.5.1
 -- CMAKE_BUILD_TYPE: Release
@@ -480,8 +485,8 @@ creating /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefac
 ==> Building the test host
 [0/2] Re-checking globbed directories...
 ninja: no work to do.
-==> Playing Hold Music, installed 23 Dec 11:05, 4 script(s) of its own
-Hold Music 0.1.0, AudioUnit, 23 Dec 2026 11:05:22am
+==> Playing Hold Music, installed 23 Dec 11:27, 4 script(s) of its own
+Hold Music 0.1.0, AudioUnit, 23 Dec 2026 11:27:03am
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -497,6 +502,7 @@ PASS  Every plugin: a project saved and opened again
         note: switches not saved, fine if they are only presses: RTZ, Fine, Stop, Eject, Space Reset, Slice Invert, Mix Reset, Cut into 8, Reset Slice, Space Reset Mod
       Every plugin: a project loaded while it is playing
 PASS  Every plugin: a project loaded while it is playing
+        note: turned off: Rec, Sync; the project is 494 KB
       Clicks: a tone, the loop coming round
 PASS  Clicks: a tone, the loop coming round
       Clicks: a tone, slices on and off
@@ -558,4 +564,4 @@ PASS  Speed 0.5: every beat heard is on a beat
 
 36 passed, 0 failed
 ==> ALL PASSED
-==> ALL PASSED: 8a243b8 Play tests for a project loaded into a copy at work; auto-test.sh also tests the library and the test host
+==> ALL PASSED: ddc6ee4 auto-test.sh: what a test that proves nothing saw
