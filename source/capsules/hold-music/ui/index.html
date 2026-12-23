@@ -678,7 +678,7 @@ if (plugin) {
       hint = !fw.heard ? "Bring up Level to hear the window." : sliceCount() === 0 ? "Speed slows or reverses it without changing its pitch. Slices cuts it into parts you can turn off."
         : "Pick a slice (its key, or click it here) and set its Chance, Pitch, Level, Retrig and Rev; Mute mutes it. Alt-drag here mutes several.";
       if (fw.heard && c.sync.isOn() && !(beats > 0))
-        hint = "SYNC is on, but Logic wasn't playing all through this part, so it has no beats: it plays free.";
+        hint = "SYNC is on, but Logic wasn't playing for most of this part, so it has no beats: it plays free.";
       else if (fw.heard && beats > 0 && following < 0.5)
         hint = "Logic is stopped: the loop plays on. It starts again on its bar when Logic does.";
     } else if (toBar > 0.5) {
