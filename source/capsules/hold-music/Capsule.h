@@ -51,7 +51,7 @@ inline constexpr double bufferSeconds = 600.0;
 
 // The debug log (writeDebug): off in every build that ships. Set true to build one that writes
 // ~/Desktop/hold-music-debug.csv while that file exists.
-inline constexpr bool debugLog = false;
+inline constexpr bool debugLog = true;
 inline constexpr int slots = rumination::Deck::slots;
 
 // The Reset buttons: the knobs each one moves, as on the page. Knobs go back to where they start, attenuverters to 0.
