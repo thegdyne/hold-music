@@ -1,6 +1,6 @@
-==> hold-music 9564163, 23 Dec 13:07
-Previous HEAD position was 99867e1 Gain: the loop up to 36 dB louder after it is recorded, saturating softly, with its MOD [package]
-HEAD is now at 9564163 Tight, Normal and Smooth sit under the Grain knob, with a bracket to its name [package]
+==> hold-music 4cd1c04, 23 Dec 13:14
+Previous HEAD position was 9564163 Tight, Normal and Smooth sit under the Grain knob, with a bracket to its name [package]
+HEAD is now at 4cd1c04 README: macOS only for 0.1.0 [package]
 ==> Building the test host
 HEAD is now at b8f621f Play tests: the load test turns off what is on as the plugin opens, and says what it saw
 -- Configuring juceaide
@@ -13,7 +13,7 @@ HEAD is now at b8f621f Play tests: the load test turns off what is on as the plu
 -- Build files have been written to: /Users/garethmillar/src/open-starter-auto/Builds/play-test
 [0/2] Re-checking globbed directories...
 ninja: no work to do.
-HEAD is now at 9564163 Tight, Normal and Smooth sit under the Grain knob, with a bracket to its name [package]
+HEAD is now at 4cd1c04 README: macOS only for 0.1.0 [package]
 ==> Building the unit tests
 -- Version: 0.1.0
 -- CMake version: 4.5.1
@@ -40,28 +40,21 @@ HEAD is now at 9564163 Tight, Normal and Smooth sit under the Grain knob, with a
 -- Generating done (0.2s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
 [0/2] Re-checking globbed directories...
-[1/54] Generating juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData8.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData9.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData12.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData13.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData14.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData15.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData16.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData17.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData18.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData19.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData20.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData21.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData22.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData23.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData24.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData25.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData26.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData27.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData28.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData29.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData30.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData31.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData32.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData33.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData34.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData35.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData36.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData37.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData38.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData39.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData40.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData41.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData42.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData43.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData44.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData45.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData46.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData47.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData48.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/CapsulePage.h
-[2/8] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp.o
-[3/8] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp.o
-[4/8] Linking CXX static library libCapsulePage.a
-[5/8] Building CXX object CMakeFiles/Tests.dir/tests/PageFiles.cpp.o
-[6/8] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
-[7/8] Linking CXX executable Tests
+[1/3] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
+[2/3] Linking CXX executable Tests
 ==> Unit tests
-Randomness seeded to: 2201275187
+Randomness seeded to: 230137070
 ===============================================================================
 All tests passed (234173 assertions in 183 test cases)
 
 Filters: [.write-controls-doc] [.write-controls-doc]
-Randomness seeded to: 3085681876
+Randomness seeded to: 1195742565
 ===============================================================================
 All tests passed (2 assertions in 1 test case)
 
 ==> docs/CONTROLS.md is up to date
-==> Logic is open: waiting for it to be quit before installing
-==> Logic is open: waiting for it to be quit before installing
 ==> Building and installing the plugin
-==> Building 9564163 Tight, Normal and Smooth sit under the Grain knob, with a bracket to its name [package]
+==> Building 4cd1c04 README: macOS only for 0.1.0 [package]
 -- Version: 0.1.0
 -- CMake version: 4.5.1
 -- CMAKE_BUILD_TYPE: Release
@@ -84,17 +77,32 @@ All tests passed (2 assertions in 1 test case)
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
 -- Configuring done (1.7s)
--- Generating done (0.1s)
+-- Generating done (0.2s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
 [0/2] Re-checking globbed directories...
 [1/6] Building VST3 manifest helper for Pamplejuce
--- Configuring done (0.0s)
+-- Configuring done (0.1s)
 -- Generating done (0.0s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local/vst3_helpers/Pamplejuce
 ninja: no work to do.
 [2/6] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
 [3/6] Linking CXX static library "Pamplejuce_artefacts/Release/libHold Music_SharedCode.a"
-[4/6] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/MacOS/Hold Music"
+[4/6] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/MacOS/Hold Music"
+/Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Hold Music.component: code has no resources but signature indicates they must be present
+-- Replacing invalid signature with ad-hoc signature
+/Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Hold Music.component: replacing existing signature
+-- Destination /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component exists, overwriting
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/_CodeSignature
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/_CodeSignature/CodeResources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/MacOS
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/MacOS/Hold Music
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Resources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Resources/AppIcon.icns
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Info.plist
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/PkgInfo
+[5/6] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/MacOS/Hold Music"
 /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: code has no resources but signature indicates they must be present
 -- Replacing invalid signature with ad-hoc signature
 /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: replacing existing signature
@@ -112,21 +120,6 @@ creating /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefac
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources/moduleinfo.json
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Info.plist
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/PkgInfo
-[5/6] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/MacOS/Hold Music"
-/Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Hold Music.component: code has no resources but signature indicates they must be present
--- Replacing invalid signature with ad-hoc signature
-/Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Hold Music.component: replacing existing signature
--- Destination /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component exists, overwriting
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/_CodeSignature
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/_CodeSignature/CodeResources
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/MacOS
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/MacOS/Hold Music
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Resources
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Resources/AppIcon.icns
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Info.plist
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/PkgInfo
 ==> Installed /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component
 ==> Installed /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3
 ==> Running auval aumf HoMu Rmlb (try 1)
@@ -135,8 +128,8 @@ creating /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefac
 ==> Building the test host
 [0/2] Re-checking globbed directories...
 ninja: no work to do.
-==> Playing Hold Music, installed 23 Dec 13:11, 4 script(s) of its own
-Hold Music 0.1.0, AudioUnit, 23 Dec 2026 1:11:15pm
+==> Playing Hold Music, installed 23 Dec 13:15, 4 script(s) of its own
+Hold Music 0.1.0, AudioUnit, 23 Dec 2026 1:15:50pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -241,18 +234,14 @@ PASS  Speed 0.5: every beat heard is on a beat
 -- Generating done (0.2s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/package
 [0/2] Re-checking globbed directories...
-[1/57] Building VST3 manifest helper for Pamplejuce
--- Configuring done (0.0s)
+[1/7] Building VST3 manifest helper for Pamplejuce
+-- Configuring done (0.1s)
 -- Generating done (0.0s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/package/vst3_helpers/Pamplejuce
 ninja: no work to do.
-[2/57] Generating juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData8.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData9.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData12.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData13.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData14.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData15.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData16.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData17.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData18.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData19.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData20.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData21.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData22.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData23.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData24.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData25.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData26.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData27.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData28.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData29.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData30.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData31.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData32.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData33.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData34.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData35.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData36.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData37.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData38.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData39.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData40.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData41.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData42.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData43.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData44.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData45.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData46.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData47.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData48.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/CapsulePage.h
-[3/11] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp.o
-[4/11] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp.o
-[5/11] Linking CXX static library libCapsulePage.a
-[6/11] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
-[7/11] Linking CXX static library "Pamplejuce_artefacts/Release/libHold Music_SharedCode.a"
-[8/11] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/MacOS/Hold Music"
+[2/7] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
+[3/7] Linking CXX static library "Pamplejuce_artefacts/Release/libHold Music_SharedCode.a"
+[4/7] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/MacOS/Hold Music"
 /Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/AU/Hold Music.component: code object is not signed at all
 -- Replacing invalid signature with ad-hoc signature
 /Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/AU/Hold Music.component: replacing existing signature
@@ -267,7 +256,7 @@ ninja: no work to do.
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Resources/AppIcon.icns
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Info.plist
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/PkgInfo
-[9/11] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/MacOS/Hold Music"
+[5/7] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/MacOS/Hold Music"
 /Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: code object is not signed at all
 -- Replacing invalid signature with ad-hoc signature
 /Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: replacing existing signature
@@ -285,9 +274,9 @@ creating /Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artef
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources/moduleinfo.json
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Info.plist
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/PkgInfo
-[10/11] Linking CXX executable "Pamplejuce_artefacts/Release/Standalone/Hold Music.app/Contents/MacOS/Hold Music"
+[6/7] Linking CXX executable "Pamplejuce_artefacts/Release/Standalone/Hold Music.app/Contents/MacOS/Hold Music"
 Builds/package/zip/AU/Hold Music.component: replacing existing signature
 Builds/package/zip/VST3/Hold Music.vst3: replacing existing signature
 Builds/package/zip/Standalone/Hold Music.app: replacing existing signature
-PACKAGED: /Users/garethmillar/Desktop/Hold Music-0.1.0-macOS.zip, 128M, 0be93b4b3a7df3bea68ef486cb60de017b96af32e420f4f5913cfcf0af249285
-==> ALL PASSED: 9564163 Tight, Normal and Smooth sit under the Grain knob, with a bracket to its name [package]
+PACKAGED: /Users/garethmillar/Desktop/Hold Music-0.1.0-macOS.zip, 128M, 1eb3ac3b22adec1ab0d8d65dd3462835e741727bdb3a21b12e890c8a6c00e75d
+==> ALL PASSED: 4cd1c04 README: macOS only for 0.1.0 [package]
