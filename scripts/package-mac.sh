@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Builds the macOS release zip on this Mac, Apple Silicon and Intel, as .github/workflows/build_and_test.yml does, and
-# checks what is in it. It installs nothing new and publishes nothing.
+# checks what is in it. The build leaves that same version installed. It publishes nothing.
 #
 # Usage: scripts/package-mac.sh [folder to put it in: the Desktop]
 
@@ -30,7 +30,7 @@ main() {
         codesign --force --deep --sign - "$build/zip/$kind"
         codesign --verify --deep "$build/zip/$kind"
         binary="$build/zip/$kind/Contents/MacOS/$PRODUCT_NAME"
-        lipo "$binary" -verify_arch arm64 x86_64 || { echo "error: $kind isn't for both kinds of Mac" >&2; exit 1; }
+        case "$(lipo -archs "$binary")" in "x86_64 arm64" | "arm64 x86_64") ;; *) false ;; esac || { echo "error: $kind isn't for both kinds of Mac" >&2; exit 1; }
     done
     (cd "$build/zip" && zip -qry "$zip" .)
     echo "PACKAGED: $zip, $(du -h "$zip" | cut -f1), $(shasum -a 256 "$zip" | cut -d' ' -f1)"
