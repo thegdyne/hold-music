@@ -1,6 +1,6 @@
-==> open-starter 8addc9e, 23 Dec 12:25
-Previous HEAD position was 8118a43 The before-clock copies go: the clock is signed off. SYNC's help says DAW, not Logic
-HEAD is now at 8addc9e Lab.input: a size, Mute left out where the transport has it, 0 dB on a double-click; the transport's IN MUTE
+==> open-starter 30a0e9b, 23 Dec 12:46
+Previous HEAD position was 8addc9e Lab.input: a size, Mute left out where the transport has it, 0 dB on a double-click; the transport's IN MUTE
+HEAD is now at 30a0e9b Deck: boost, a gain on the window that saturates softly
 ==> Building the library's unit tests
 -- Version: 0.2.0
 -- CMake version: 4.5.1
@@ -23,15 +23,17 @@ HEAD is now at 8addc9e Lab.input: a size, Mute left out where the transport has 
 -- Setting "Always split block" to OFF
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
--- Configuring done (1.6s)
+-- Configuring done (1.7s)
 -- Generating done (0.2s)
 -- Build files have been written to: /Users/garethmillar/src/open-starter-next-auto/Builds/local
 [0/2] Re-checking globbed directories...
-[1/3] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
-[2/3] Linking CXX executable Tests
+[1/5] Building CXX object CMakeFiles/Tests.dir/tests/DeckClock.cpp.o
+[2/5] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
+[3/5] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
+[4/5] Linking CXX executable Tests
 ==> Unit tests
-Randomness seeded to: 1481627357
+Randomness seeded to: 214527737
 ===============================================================================
 All tests passed (608489 assertions in 160 test cases)
 
-==> ALL PASSED: 8addc9e Lab.input: a size, Mute left out where the transport has it, 0 dB on a double-click; the transport's IN MUTE
+==> ALL PASSED: 30a0e9b Deck: boost, a gain on the window that saturates softly
