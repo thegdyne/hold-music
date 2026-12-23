@@ -22,20 +22,20 @@ include(JUCEDefaults)
 # PROJECT_NAME is the internal CMake target name (no spaces). It appears only in build
 # output (Pamplejuce_artefacts, Pamplejuce_VST3), never in a host, so it stays.
 set(PROJECT_NAME "Pamplejuce")
-# What DAWs display, and the bundle file names (Plugin Starter.vst3).
-set(PRODUCT_NAME "Plugin Starter")
+# What DAWs display, and the bundle file names (Hold Music.vst3).
+set(PRODUCT_NAME "Hold Music")
 set(COMPANY_NAME "Rumination Lab")
 # Also the CLAP id.
-set(BUNDLE_ID "com.ruminationlab.pluginstarter")
+set(BUNDLE_ID "com.ruminationlab.holdmusic")
 # Four characters each. The manufacturer code is the company's, the same for every plugin.
 # The plugin code must differ from every other plugin of the company's (Time Looper is TmLp).
 set(PLUGIN_MANUFACTURER_CODE "Rmlb")
-set(PLUGIN_CODE "Pstr")
+set(PLUGIN_CODE "HoMu")
 
 # The capsule this plugin builds: its folder, with the fixed file names Parameters.h, Capsule.h,
 # midi-map.json, ui/ and tests/ (source/capsules/example/Capsule.h). The only line to
 # change for another capsule.
-set(CAPSULE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/source/capsules/example")
+set(CAPSULE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/source/capsules/hold-music")
 
 # Change me! Set the plugin formats you want built
 # Valid choices: AAX Unity VST VST3 AU AUv3 Standalone
@@ -129,6 +129,14 @@ target_include_directories(SharedCode INTERFACE "${CAPSULE_DIR}")
 # The default MIDI CC map, generated from the capsule's midi-map.json (validated at configure time).
 include("${CMAKE_CURRENT_SOURCE_DIR}/midi/MidiMap.cmake")
 plugin_midi_map(SharedCode "${CAPSULE_DIR}/midi-map.json" "${CMAKE_CURRENT_BINARY_DIR}/generated")
+
+# The build number: the date and time (UTC) of the commit, for the nameplate's hover text. In a header that only the
+# editor includes, so a new commit doesn't compile everything again. Empty when there is no git.
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env TZ=UTC0 git log -1 --date=format-local:%y%m%d.%H%M --format=%cd
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE BUILD_NUMBER OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/BuildNumber.h"
+    CONTENT "#pragma once\ninline constexpr const char* buildNumber = \"${BUILD_NUMBER}\";\n")
+target_include_directories(SharedCode INTERFACE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 
 # The page in the plugin's window: the framework's files, and the capsule's whole ui/ folder with
 # the page/ folder of each library it uses (source/library/<name>/page/).

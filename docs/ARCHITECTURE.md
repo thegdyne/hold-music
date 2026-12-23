@@ -12,7 +12,7 @@ in every capsule, all in namespace `capsule`: its parameter lists (`Parameters.h
 (`midi-map.json`), its page or its controls, with its images and fonts (`ui/`), and its own tests (`tests/`). Everything else
 in `source/` is the framework. `CAPSULE_DIR` in CMakeLists.txt picks the capsule: it is on the
 include path, so the framework includes `<Capsule.h>` and `<Parameters.h>` by name, and CMake
-builds only that capsule's sources, `ui/` folder, map and tests. There is one capsule, `example`.
+builds only that capsule's sources, `ui/` folder, map and tests. Here it is `hold-music`; `example` is the starter's own.
 
 ## Signal path
 
@@ -37,13 +37,24 @@ state validation and the values it hands the capsule's `read` from those lists, 
 `params/MidiMap.h` checks them against the capsule's `midi-map.json` at compile time. A capsule can have up to
 512 parameters (`MidiLearn::maxControls`); `"cc": null` in the map means no default CC.
 
+`params/Resets.h` is the standard Reset buttons: each puts a list of knobs back to their defaults, or
+sends attenuverters to 0. The capsule keeps a `params::Resets`, feeds it the buttons once a block and
+passes its moves out through `takeMoves`; `params::withResets` adds the buttons to `notSaved`. The page's
+`Lab.resets` does the same on a click.
+
+Modulation and the input stage are library blocks (`source/library/rumination-lab/sound/Modulation.h`,
+`Input.h`): a capsule uses them in `process` and sends their readings to its page through `live`.
+
 ## Optional extras
 
 A capsule can have more than `read`, `prepare` and `process`; the list is in a comment in
 `PluginProcessor.cpp` ("What a capsule may have"). Leaving one out costs nothing. One with
 `setTempo` is given the host's tempo before each `process`, when the host has one. One with
+`setHostTime` is given all the host says about time (`engine/HostTime.h`: playing, tempo, place, bar, meter,
+cycle), each part only if the host gave it; the library's `Clock.h` takes it from there. One with
 `takeMoves` is asked after each `process` which parameters it wants set, and the plugin sets them
-as it does for a CC.
+as it does for a CC. One with `saveData` and `loadData` keeps data of its own with the project
+(see State).
 
 ## State
 
@@ -52,6 +63,11 @@ plus the learned MIDI mappings. `setStateInformation` rejects the whole state, k
 current values, if the tag or schema version differs, a parameter appears twice, or a value
 is not a finite number in range. Unknown parameter ids are dropped. Controls in the capsule's
 optional `notSaved` list (a record button, triggers) are neither saved nor loaded.
+
+A capsule with `saveData` and `loadData` keeps data of its own with the project (Hold Music's
+frozen audio): `engine/StateData.h` puts it after the parameters' XML, as the tag `RLDT`, its size
+and the data compressed. `loadData` gets it back, or nothing if the state has none, with
+processing suspended. A build without it reads the XML as before and ignores what follows.
 
 ## MIDI
 
@@ -63,7 +79,8 @@ audio thread, and `takeLearned` on a 10 ms message-thread timer.
 A capsule whose page shows one control for several parameters lists them in `midiShared`, with the
 stepped parameter that picks between them in `midiSelector`: a CC for any of them then moves the
 one that is picked. While a capsule's `midiFine` parameter (a bool) is on, CCs move knobs finely
-(`MidiLearn::turn`).
+(`MidiLearn::turn`): 12 times finer, or finer still where the capsule's `midiFineBy (id)` says (Hold Music: Position
+and Size a fixed time a step, however long the recording).
 
 ## UI
 

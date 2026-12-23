@@ -1,20 +1,34 @@
 // The shared sound blocks (source/library/), on their own. The example capsule uses none of them,
 // so this is what builds and runs them here.
 
+#include "../source/library/rumination-lab/sound/Breakup.h"
+#include "../source/library/rumination-lab/sound/Buffer.h"
 #include "../source/library/rumination-lab/sound/Capacitors.h"
+#include "../source/library/rumination-lab/sound/Deck.h"
 #include "../source/library/rumination-lab/sound/Drive.h"
 #include "../source/library/rumination-lab/sound/Echo.h"
+#include "../source/library/rumination-lab/sound/Freeze.h"
+#include "../source/library/rumination-lab/sound/Input.h"
 #include "../source/library/rumination-lab/sound/Looper.h"
 #include "../source/library/rumination-lab/sound/Lorenz.h"
+#include "../source/library/rumination-lab/sound/Modulation.h"
+#include "../source/library/rumination-lab/sound/Onset.h"
 #include "../source/library/rumination-lab/sound/Reverb.h"
+#include "../source/library/rumination-lab/sound/Rossler.h"
+#include "../source/library/rumination-lab/sound/Sloths.h"
+#include "../source/library/rumination-lab/sound/Spaces.h"
 #include "../source/library/rumination-lab/sound/Slip.h"
 #include "../source/library/rumination-lab/sound/SpectralNodes.h"
+#include "../source/library/rumination-lab/sound/Window.h"
 #include "engine/DryDelay.h"
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
+#include <cstdint>
 #include <memory>
+#include <vector>
 
 namespace
 {
@@ -255,4 +269,1719 @@ TEST_CASE ("Library: the spectral gate shuts, and the freeze holds after the sou
         }
         CHECK (shut.peak < 0.01f);
     }
+}
+
+namespace
+{
+// Two notes a fifth apart, one on each side.
+rumination::Frame chord (int i)
+{
+    const auto t = static_cast<float> (i) / 48000.0f;
+    return { 0.5f * std::sin (6.2831853f * 220.0f * t), 0.5f * std::sin (6.2831853f * 330.0f * t) };
+}
+
+// How much of a sine at hz is in what came out, 0 to 1 for a sine of amplitude 0.5. Measured in tenths of a second
+// and averaged, because each time the loop comes round the phase starts again.
+struct Tone
+{
+    double hz, s = 0.0, c = 0.0, n = 0.0, total = 0.0, windows = 0.0;
+    void add (float sample, int i)
+    {
+        const auto phase = 6.283185307179586 * hz * static_cast<double> (i) / 48000.0;
+        s += sample * std::sin (phase);
+        c += sample * std::cos (phase);
+        if (++n < 4800.0)
+            return;
+        total += 4.0 * std::sqrt (s * s + c * c) / n;
+        windows += 1.0;
+        s = c = n = 0.0;
+    }
+    double amount() const { return windows > 0.0 ? total / windows : 0.0; }
+};
+}
+
+TEST_CASE ("Library: freeze loops what was just played, each side its own, and the joins don't click", "[library]")
+{
+    rumination::Freeze freeze;
+    freeze.prepare (rate, 4.0, 2);
+    rumination::Freeze::Settings settings { .on = false, .position = 0.75, .length = 0.5 };
+    int i = 0;
+    for (; i < 2 * second; ++i)
+    {
+        freeze.set (settings);
+        const auto out = freeze.tick (chord (i));
+        CHECK (std::abs (out.left) < 1e-9f);
+    }
+    settings.on = true;
+    Tone left220 { 220.0 }, left330 { 330.0 }, right330 { 330.0 };
+    auto biggestJump = 0.0f, last = 0.0f;
+    for (int k = 0; k < 3 * second; ++k, ++i)
+    {
+        freeze.set (settings);
+        const auto out = freeze.tick ({});   // silence in: only the loop can be heard
+        if (k > second / 10)
+        {
+            biggestJump = std::max (biggestJump, std::abs (out.left - last));
+            left220.add (out.left, i);
+            left330.add (out.left, i);
+            right330.add (out.right, i);
+        }
+        last = out.left;
+    }
+    CHECK (left220.amount() > 0.3);
+    CHECK (left330.amount() < 0.05);
+    CHECK (right330.amount() > 0.3);
+    CHECK (biggestJump < 0.05f);   // a sine of 0.5 at 220 Hz moves 0.014 a sample; a click is ten times that
+}
+
+TEST_CASE ("Library: freeze at 30 s stereo copies out before the spare is recorded over", "[library]")
+{
+    rumination::Freeze freeze;
+    freeze.prepare (rate, 30.0, 2);
+    rumination::Freeze::Settings settings { .on = false, .position = 0.0, .length = 30.0 };
+    for (int i = 0; i < 31 * second; ++i)
+    {
+        freeze.set (settings);
+        freeze.tick ({ 0.5f, -0.5f });
+    }
+    settings.on = true;
+    Heard wrong;
+    // Silence goes in for longer than the buffer: a copy that hadn't finished would loop it.
+    for (int i = 0; i < 40 * second; ++i)
+    {
+        freeze.set (settings);
+        const auto out = freeze.tick ({});
+        if (i > second)
+        {
+            wrong.add (out.left < 0.49f ? 1.0f : 0.0f);
+            wrong.add (out.right > -0.49f ? 1.0f : 0.0f);
+            wrong.add (out);
+        }
+    }
+    CHECK (wrong.sensible);
+    CHECK (wrong.peak <= 0.75f);   // the joins add up to 0.71 of each side at most, and never 1 (a wrong sample)
+}
+
+TEST_CASE ("Library: Onset hears each hit once, within a few ms of its start", "[library]")
+{
+    rumination::Onset onset;
+    onset.prepare (rate);
+    // A hit every half second: 0.6 of a 180 Hz tone dying away, over a quiet hum that never counts.
+    std::vector<int> heard;
+    for (int i = 0; i < 4 * second; ++i)
+    {
+        const auto since = i % (second / 2);
+        const auto t = static_cast<double> (since) / rate;
+        const auto level = 0.6 * std::exp (-t * 12.0) * std::sin (2.0 * 3.141592653589793 * 180.0 * t) + 0.01 * std::sin (i * 0.05);
+        if (onset.tick (level, 0.5))
+            heard.push_back (i);
+    }
+    REQUIRE (heard.size() == 8);
+    for (std::size_t k = 0; k < heard.size(); ++k)
+        CHECK (heard[k] - static_cast<int> (k) * (second / 2) < static_cast<int> (0.003 * rate));
+}
+
+TEST_CASE ("Library: freeze snaps the loop's start to a hit, and restart sends the playhead back", "[library]")
+{
+    rumination::Freeze freeze;
+    freeze.prepare (rate, 4.0, 2);
+    // 2 s in: silence, a hit at 1.3 s, silence.
+    const auto hitAt = static_cast<int> (1.3 * rate);
+    rumination::Freeze::Settings settings { .on = false, .position = 0.6, .length = 0.5, .snap = true };
+    for (int i = 0; i < 2 * second; ++i)
+    {
+        freeze.set (settings);
+        const auto t = static_cast<double> (i - hitAt) / rate;
+        const auto v = i >= hitAt ? static_cast<float> (0.8 * std::exp (-t * 20.0) * std::sin (2.0 * 3.141592653589793 * 200.0 * t)) : 0.0f;
+        freeze.tick ({ v, v });
+    }
+    CHECK (freeze.takeHit());
+    CHECK_FALSE (freeze.takeHit());
+    settings.on = true;
+    freeze.set (settings);
+    // Position 0.6 of the 2 s recorded starts the loop at 3.2 s of the 4 s buffer; the hit is at 3.3 s, 6 ms earlier.
+    const auto begin = freeze.shownBegin() * 4.0;
+    CHECK (std::abs (begin - (3.3 - rumination::Onset::reactsWithin)) < 0.004);
+
+    settings.snap = false;
+    freeze.set (settings);
+    for (int i = 0; i < 3 * second / 10; ++i)
+        freeze.tick ({});
+    CHECK (std::abs (freeze.shownBegin() * 4.0 - 3.2) < 0.002);   // the loop slides back to where Position puts it
+    CHECK (freeze.shownHead() - freeze.shownBegin() > 0.05);   // the head carried on: about 0.4 s into the loop
+    freeze.restart();
+    for (int i = 0; i < second / 50; ++i)   // 20 ms: one join
+        freeze.tick ({});
+    CHECK (freeze.shownHead() - freeze.shownBegin() < 0.008);
+}
+
+TEST_CASE ("Library: freeze from the newest sound: Position 0 ends the loop at the freeze, and never squeezes it", "[library]")
+{
+    rumination::Freeze freeze;
+    freeze.prepare (rate, 30.0, 2);
+    rumination::Freeze::Settings settings { .on = false, .position = 0.0, .length = 1.0, .fromNewest = true };
+    for (int i = 0; i < 10 * second; ++i)   // 10 s recorded: a burst at 9.5 s
+    {
+        freeze.set (settings);
+        const auto loud = i >= static_cast<int> (9.5 * rate) && i < static_cast<int> (9.6 * rate) ? 0.8f : 0.0f;
+        freeze.tick ({ loud, loud });
+    }
+    settings.on = true;
+    freeze.set (settings);
+    CHECK (std::abs (freeze.shownBegin() * 30.0 - 29.0) < 0.001);   // the last second
+    CHECK (std::abs (freeze.shownLength() * 30.0 - 1.0) < 0.001);
+    settings.position = 1.0;
+    freeze.set (settings);
+    for (int i = 0; i < second / 2; ++i)
+        freeze.tick ({});
+    CHECK (std::abs (freeze.shownBegin() * 30.0 - 20.0) < 0.01);   // as far back as was recorded, still 1 s long
+    CHECK (std::abs (freeze.shownLength() * 30.0 - 1.0) < 0.001);
+    settings.length = 30.0;
+    freeze.set (settings);
+    for (int i = 0; i < second / 2; ++i)
+        freeze.tick ({});
+    CHECK (std::abs (freeze.shownLength() * 30.0 - 10.0) < 0.01);   // all that was recorded, whatever Position says
+
+    // The close-up around a short loop sees the burst; the whole buffer's waveform is too coarse to place it.
+    settings.length = 1.0;
+    settings.position = 0.0;
+    freeze.set (settings);
+    for (int i = 0; i < second / 2; ++i)
+        freeze.tick ({});
+    const auto around = freeze.zoomAround();
+    const auto from = around.first, to = around.second;
+    CHECK (std::abs (from * 30.0 - 28.75) < 0.01);
+    CHECK (std::abs (to * 30.0 - 30.0) < 0.01);
+    std::array<float, rumination::Freeze::columns> close {};
+    freeze.zoom (close, from, to, true);
+    const auto at = [&] (double seconds) { return close[static_cast<std::size_t> ((seconds - from * 30.0) / ((to - from) * 30.0) * 200.0)]; };
+    CHECK (at (29.55) > 0.5f);   // the burst, 9.5 to 9.6 s into the 10 recorded: 29.5 to 29.6 s of the buffer
+    CHECK (at (29.2) < 0.01f);
+}
+
+TEST_CASE ("Library: freeze clear fades a playing loop out, empties the buffer and waits for Freeze to be let go", "[library]")
+{
+    rumination::Freeze freeze;
+    freeze.prepare (rate, 4.0, 2);
+    rumination::Freeze::Settings settings { .on = false, .position = 0.0, .length = 4.0 };
+    for (int i = 0; i < 2 * second; ++i)
+    {
+        freeze.set (settings);
+        freeze.tick (chord (i));
+    }
+    settings.on = true;
+    for (int i = 0; i < second / 2; ++i)
+    {
+        freeze.set (settings);
+        freeze.tick ({});
+    }
+    freeze.clear();
+    auto biggestJump = 0.0f, last = 0.0f, after = 0.0f;
+    for (int i = 0; i < second; ++i)   // Freeze still held: it stays cleared
+    {
+        freeze.set (settings);
+        const auto out = freeze.tick ({});
+        biggestJump = std::max (biggestJump, std::abs (out.left - last));
+        last = out.left;
+        if (i > second / 4)   // the fade is 15 ms a step down: gone by 0.14 s
+            after = std::max (after, std::abs (out.left));
+    }
+    CHECK (biggestJump < 0.05f);
+    CHECK (after < 1e-9f);
+    CHECK_FALSE (freeze.isOn());
+    CHECK_FALSE (freeze.isClearing());
+    std::array<float, rumination::Freeze::columns> peaks {};
+    freeze.wave (peaks, false);
+    CHECK (*std::max_element (peaks.begin(), peaks.end()) < 1e-9f);
+
+    settings.on = false;   // let go, then a new freeze of a new sound
+    for (int i = 0; i < second; ++i)
+    {
+        freeze.set (settings);
+        freeze.tick (chord (i));
+    }
+    settings.on = true;
+    auto heard = 0.0f;
+    for (int i = 0; i < 2 * second; ++i)   // the loop is what was recorded since the clear: silence, then the chord
+    {
+        freeze.set (settings);
+        heard = std::max (heard, std::abs (freeze.tick ({}).left));
+    }
+    CHECK (freeze.isOn());
+    CHECK (heard > 0.1f);
+}
+
+TEST_CASE ("Library: freeze Size of the room is never dead, and peaks show every hit in a close-up", "[library]")
+{
+    rumination::Freeze freeze;
+    freeze.prepare (rate, 30.0, 2);
+    rumination::Freeze::Settings settings { .on = false, .position = 0.0, .length = 1.0, .sizeOfRoom = true };
+    for (int i = 0; i < 30 * second; ++i)   // a 10 ms hit every half second
+    {
+        freeze.set (settings);
+        const auto v = i % (second / 2) < second / 100 ? 0.8f : 0.0f;
+        freeze.tick ({ v, v });
+    }
+    settings.on = true;
+    freeze.set (settings);
+    CHECK (std::abs (freeze.shownLength() * 30.0 - 30.0) < 0.001);
+    const auto settle = [&] { freeze.set (settings); for (int i = 0; i < second; ++i) freeze.tick ({}); };
+    settings.position = 0.9;
+    settle();
+    CHECK (std::abs (freeze.shownBegin() * 30.0 - 27.0) < 0.01);
+    CHECK (std::abs (freeze.shownLength() * 30.0 - 3.0) < 0.01);   // Size full: to the newest sound
+    settings.length = 0.5;
+    settle();
+    CHECK (std::abs (freeze.shownLength() * 30.0 - 1.52) < 0.01);   // half of the 3 s left, past the shortest
+    settings.length = 0.0;
+    settle();
+    CHECK (std::abs (freeze.shownLength() - rumination::Freeze::shortest / 30.0) < 1e-4);
+
+    std::array<float, 800> close {};
+    freeze.peaks (close, 0.5, 0.5 + 1.0 / 30.0, true);   // one second, from 15 s: hits at 15 and 15.5 s
+    CHECK (close[0] > 0.7f);
+    CHECK (close[400] > 0.7f);
+    CHECK (close[200] < 1e-6f);
+    CHECK (close[600] < 1e-6f);
+}
+
+namespace
+{
+// A buffer of `seconds`, `recorded` seconds of the chord in it, frozen; then what a window gives, `listen` seconds of it.
+struct Played
+{
+    Tone left220 { 220.0 }, left440 { 440.0 }, right330 { 330.0 };
+    float biggestJump = 0.0f;
+    bool sensible = true;
+};
+Played playWindow (rumination::Window::Settings settings, double listen, double seconds = 4.0, double recorded = 2.0)
+{
+    auto buffer = std::make_unique<rumination::Buffer>();
+    buffer->prepare (rate, seconds, 2);
+    rumination::Window window;
+    window.prepare (rate);
+    int i = 0;
+    for (; i < static_cast<int> (recorded * rate); ++i)
+    {
+        buffer->set (false);
+        buffer->record (chord (i));
+    }
+    Played heard;
+    auto last = 0.0f;
+    for (int k = 0; k < static_cast<int> (listen * rate); ++k, ++i)
+    {
+        buffer->set (true);
+        window.set (settings, *buffer);
+        buffer->record ({});   // silence in: only the window can be heard
+        const auto out = window.tick (*buffer);
+        heard.sensible = heard.sensible && std::isfinite (out.left) && std::abs (out.left) < 1.0f;
+        if (k > second / 5)
+        {
+            heard.biggestJump = std::max (heard.biggestJump, std::abs (out.left - last));
+            heard.left220.add (out.left, i);
+            heard.left440.add (out.left, i);
+            heard.right330.add (out.right, i);
+        }
+        last = out.left;
+    }
+    return heard;
+}
+}
+
+TEST_CASE ("Library: a window plays the frozen buffer as recorded, each side its own, without clicks going round", "[library]")
+{
+    const auto heard = playWindow ({ .position = 0.0, .size = 1.0, .semitones = 0.0, .speed = 1.0, .grain = 0.1 }, 3.0);
+    CHECK (heard.sensible);
+    CHECK (heard.left220.amount() > 0.3);
+    CHECK (heard.left440.amount() < 0.05);
+    CHECK (heard.right330.amount() > 0.3);
+    CHECK (heard.biggestJump < 0.05f);
+}
+
+TEST_CASE ("Library: a window is a loop of exactly its length: nothing past its end is heard, and the join doesn't click", "[library]")
+{
+    // Half-second notes, 220, 330, 440 and 550 Hz over and over; the window is the first two, cut mid-cycle.
+    const auto note = [] (int i) {
+        const auto hz = std::array { 220.0, 330.0, 440.0, 550.0 }[static_cast<std::size_t> (i / (second / 2)) % 4];
+        const auto v = static_cast<float> (0.5 * std::sin (6.283185307179586 * hz * static_cast<double> (i) / rate));
+        return rumination::Frame { v, v };
+    };
+    auto buffer = std::make_unique<rumination::Buffer>();
+    buffer->prepare (rate, 4.0, 2);
+    rumination::Window window;
+    window.prepare (rate);
+    for (int i = 0; i < 4 * second; ++i)
+    {
+        buffer->set (false);
+        buffer->record (note (i));
+    }
+    buffer->set (true);
+    const auto least = rumination::Window::shortest * rate;   // Size 0; the window is one second, the first two notes
+    const rumination::Window::Settings settings { .position = 0.0, .size = (rate - least) / (4.0 * rate - least), .speed = 1.0, .grain = 0.1 };
+    window.set (settings, *buffer);
+    Tone tone440 { 440.0 }, tone220 { 220.0 };
+    auto biggestJump = 0.0f, last = 0.0f;
+    for (int i = 0; i < 4 * second; ++i)
+    {
+        buffer->record ({});
+        const auto out = window.tick (*buffer);
+        if (i > second)
+        {
+            biggestJump = std::max (biggestJump, std::abs (out.left - last));
+            tone440.add (out.left, i);
+            tone220.add (out.left, i);
+        }
+        last = out.left;
+    }
+    CHECK (std::abs (window.shownLength (*buffer) * 4.0 - 1.0) < 0.002);
+    CHECK (tone220.amount() > 0.2);
+    CHECK (tone440.amount() < 0.02);   // the third note, just past the end, is never heard
+    CHECK (biggestJump < 0.08f);
+}
+
+TEST_CASE ("Library: a window's transport: stopped it fades out and holds still, played it starts again from its start", "[library]")
+{
+    auto buffer = std::make_unique<rumination::Buffer>();
+    buffer->prepare (rate, 4.0, 2);
+    rumination::Window window;
+    window.prepare (rate);
+    for (int i = 0; i < 4 * second; ++i)
+    {
+        buffer->set (false);
+        buffer->record (chord (i));
+    }
+    buffer->set (true);
+    rumination::Window::Settings settings { .position = 0.25, .size = 0.5 };
+    const auto run = [&] (double seconds) {
+        auto loudest = 0.0f, last = 0.0f, jump = 0.0f;
+        for (int i = 0; i < static_cast<int> (seconds * rate); ++i)
+        {
+            window.set (settings, *buffer);
+            buffer->record ({});
+            const auto out = window.tick (*buffer);
+            if (i > second * 3 / 10)   // the fade is 15 ms a step: gone by 0.3 s
+                loudest = std::max (loudest, std::abs (out.left));
+            jump = std::max (jump, std::abs (out.left - last));
+            last = out.left;
+        }
+        return std::pair { loudest, jump };
+    };
+    run (1.3);
+    settings.playing = false;
+    const auto [stopped, stopJump] = run (0.5);
+    CHECK (stopped < 1e-6f);
+    CHECK (stopJump < 0.05f);
+    const auto heldAt = window.shownHead (*buffer);
+    run (0.5);
+    CHECK (std::abs (window.shownHead (*buffer) - heldAt) < 1e-12);   // stopped, it doesn't move on
+    settings.playing = true;
+    window.set (settings, *buffer);
+    buffer->record ({});
+    window.tick (*buffer);
+    CHECK (std::abs (window.shownHead (*buffer) - window.shownBegin (*buffer)) < 2.0 / (4.0 * rate));   // from its start
+    const auto [playing, playJump] = run (0.5);
+    CHECK (playing > 0.2f);
+    CHECK (playJump < 0.05f);
+}
+
+TEST_CASE ("Library: a frozen buffer saved with a project comes back frozen, at another rate, playing as it was", "[library]")
+{
+    auto buffer = std::make_unique<rumination::Buffer>();
+    buffer->prepare (rate, 4.0, 2);
+    rumination::Buffer::Saved saved;
+    for (int i = 0; i < 2 * second; ++i)
+    {
+        buffer->set (false);
+        buffer->record (chord (i));
+    }
+    buffer->set (true);
+    REQUIRE (buffer->saved (saved));   // at once: what isn't copied aside yet is read where it was recorded
+    for (int i = 0; i < second; ++i)
+        buffer->record ({});
+    rumination::Buffer::Saved later;
+    REQUIRE (buffer->saved (later));
+    CHECK (later.samples == saved.samples);   // and the same once it is
+    CHECK (saved.channels == 2);
+    CHECK (saved.samples.size() == static_cast<std::size_t> (2 * second * 2));
+
+    // Opened again at 44.1 kHz: frozen, two seconds of it, and the window plays the chord at its pitch.
+    const auto other = 44100.0;
+    auto again = std::make_unique<rumination::Buffer>();
+    again->prepare (other, 4.0, 2);
+    again->restore (saved);
+    CHECK (again->isOn());
+    CHECK (std::abs (again->recordedSeconds() - 2.0) < 0.001);
+    rumination::Window window;
+    window.prepare (other);
+    Tone left220 { 220.0 * rate / other }, right330 { 330.0 * rate / other }, left440 { 440.0 * rate / other };
+    for (int i = 0; i < 2 * static_cast<int> (other); ++i)
+    {
+        window.set ({ .position = 0.0, .size = 1.0 }, *again);
+        again->record ({});
+        const auto out = window.tick (*again);
+        if (i > static_cast<int> (other) / 5)
+        {
+            left220.add (out.left, i);
+            right330.add (out.right, i);
+            left440.add (out.left, i);
+        }
+    }
+    CHECK (left220.amount() > 0.3);
+    CHECK (right330.amount() > 0.3);
+    CHECK (left440.amount() < 0.05);
+
+    // Not frozen, there is nothing to save.
+    again->set (false);
+    CHECK_FALSE (again->saved (saved));
+}
+
+TEST_CASE ("Library: the Clean engine stretches a held chord without beating, at any speed, forwards and backwards", "[library]")
+{
+    // Purity: how much of what comes out is the 220 Hz note, 1 being all of it. Grains sprayed at random give about
+    // 0.4; lined up they should give the note itself.
+    for (const auto speed : { 0.5, 0.25, 0.0, 1.5, 2.0, -0.5 })
+    {
+        auto buffer = std::make_unique<rumination::Buffer>();
+        buffer->prepare (rate, 4.0, 2);
+        for (int i = 0; i < 4 * second; ++i)
+        {
+            buffer->set (false);
+            buffer->record (chord (i));
+        }
+        buffer->set (true);
+        rumination::Window window;
+        window.prepare (rate);
+        Tone note { 220.0 };
+        auto energy = 0.0;
+        for (int i = 0; i < 3 * second; ++i)
+        {
+            window.set ({ .position = 0.0, .size = 1.0, .speed = speed }, *buffer);
+            buffer->record ({});
+            const auto out = window.tick (*buffer);
+            if (i > second / 5)
+            {
+                note.add (out.left, i);
+                energy += static_cast<double> (out.left) * out.left;
+            }
+        }
+        const auto rms = std::sqrt (energy / (2.8 * second)), amplitude = note.amount() * 0.5;
+        INFO ("speed " << speed);
+        CHECK (amplitude * amplitude / 2.0 / (rms * rms) > 0.95);
+    }
+}
+
+TEST_CASE ("Library: the Clean engine plays each hit once and on time, slower or faster", "[library]")
+{
+    // A drum every half second; at Speed s each should come every 0.5 / s seconds, within 2 ms, and only once.
+    const auto drum = [] (int i) {
+        const auto t = static_cast<double> (i % (second / 2)) / rate;
+        const auto v = static_cast<float> (0.8 * std::min (1.0, t / 0.0005) * std::exp (-t * 12.0) * std::sin (6.283185307179586 * 70.0 * t));
+        return rumination::Frame { v, v };
+    };
+    for (const auto speed : { 0.5, 0.25, 0.75, 1.5 })
+    {
+        auto buffer = std::make_unique<rumination::Buffer>();
+        buffer->prepare (rate, 5.0, 2);
+        for (int i = 0; i < 4 * second; ++i)
+        {
+            buffer->set (false);
+            buffer->record (drum (i));
+        }
+        buffer->set (true);
+        rumination::Window window;
+        window.prepare (rate);
+        std::vector<float> out;
+        for (int i = 0; i < 6 * second; ++i)
+        {
+            window.set ({ .position = 0.0, .size = 1.0, .speed = speed }, *buffer);
+            buffer->record ({});
+            out.push_back (window.tick (*buffer).left);
+        }
+        // A hit: sound after 20 ms of quiet, reaching 0.3 within 5 ms.
+        std::vector<double> hits;
+        auto quiet = 0;
+        for (std::size_t i = 0; i < out.size(); ++i)
+        {
+            if (std::abs (out[i]) < 0.05f)
+            {
+                ++quiet;
+                continue;
+            }
+            if (quiet > second / 50 && *std::max_element (out.begin() + static_cast<std::ptrdiff_t> (i), out.begin() + static_cast<std::ptrdiff_t> (std::min (out.size(), i + 240)), [] (float a, float b) { return std::abs (a) < std::abs (b); }) > 0.3f)
+                hits.push_back (static_cast<double> (i) / rate);
+            quiet = 0;
+        }
+        INFO ("speed " << speed);
+        REQUIRE (hits.size() == static_cast<std::size_t> (std::floor (6.0 * speed / 0.5 - 1e-9)));
+        for (std::size_t k = 0; k < hits.size(); ++k)
+            CHECK (std::abs (hits[k] - static_cast<double> (k + 1) * 0.5 / speed) < 0.002);
+    }
+}
+
+TEST_CASE ("Library: a window's speed is apart from its pitch: slower, held and backwards keep the pitch", "[library]")
+{
+    for (const auto speed : { 0.5, 0.0, -1.0, 2.0 })
+    {
+        const auto heard = playWindow ({ .position = 0.0, .size = 1.0, .semitones = 0.0, .speed = speed, .grain = 0.1 }, 2.0);
+        INFO ("speed " << speed);
+        CHECK (heard.sensible);
+        CHECK (heard.left220.amount() > 0.2);
+        CHECK (heard.left440.amount() < 0.05);
+    }
+    const auto up = playWindow ({ .position = 0.0, .size = 1.0, .semitones = 12.0, .speed = 0.5, .grain = 0.1 }, 2.0);
+    CHECK (up.left440.amount() > 0.2);   // an octave up at half speed
+    CHECK (up.left220.amount() < 0.05);
+}
+
+namespace
+{
+// How much of a window's left side is the 220 Hz note, 1 being all of it, over `seconds` after the first fifth; and how
+// loud it is (RMS), and its right side's.
+struct Pure
+{
+    double purity = 0.0, loudness = 0.0, right = 0.0;
+};
+Pure purityOf (rumination::Window::Settings settings, double seconds = 3.0, double hz = 220.0)
+{
+    auto buffer = std::make_unique<rumination::Buffer>();
+    buffer->prepare (rate, 4.0, 2);
+    for (int i = 0; i < 4 * second; ++i)
+    {
+        buffer->set (false);
+        buffer->record (chord (i));
+    }
+    buffer->set (true);
+    rumination::Window window;
+    window.prepare (rate);
+    Tone note { hz };
+    auto energy = 0.0, rightEnergy = 0.0;
+    const auto counted = static_cast<int> ((seconds - 0.2) * rate);
+    for (int i = 0; i < static_cast<int> (seconds * rate); ++i)
+    {
+        window.set (settings, *buffer);
+        buffer->record ({});
+        const auto out = window.tick (*buffer);
+        if (i >= static_cast<int> (seconds * rate) - counted)
+        {
+            note.add (out.left, i);
+            energy += static_cast<double> (out.left) * out.left;
+            rightEnergy += static_cast<double> (out.right) * out.right;
+        }
+    }
+    const auto rms = std::sqrt (energy / counted), amplitude = note.amount() * 0.5;
+    return { amplitude * amplitude / 2.0 / std::max (1e-12, rms * rms), rms, std::sqrt (rightEnergy / counted) };
+}
+}
+
+TEST_CASE ("Library: Grains on, at Cloud, Shimmer and Width 0, a window is as clean as with Grains off, at any grain size", "[library]")
+{
+    for (const auto grain : { 0.01, 0.03, 0.1, 0.5 })
+        for (const auto speed : { 1.0, 0.5, -0.5, 0.0, 2.0 })
+        {
+            const auto heard = purityOf ({ .speed = speed, .grain = grain, .grains = true });
+            INFO ("grain " << grain << " speed " << speed);
+            CHECK (heard.purity > 0.95);
+            CHECK (std::abs (heard.loudness - 0.354) < 0.06);   // the note's own level, 0.5 peak
+        }
+}
+
+TEST_CASE ("Library: pitched up, a window doesn't alias", "[library]")
+{
+    // A 10 kHz note two octaves up is 40 kHz, above what can be played: read through the filter, little of its
+    // fold-back at 8 kHz is heard.
+    auto buffer = std::make_unique<rumination::Buffer>();
+    buffer->prepare (rate, 4.0, 2);
+    for (int i = 0; i < 4 * second; ++i)
+    {
+        buffer->set (false);
+        const auto v = static_cast<float> (0.5 * std::sin (6.283185307179586 * 10000.0 * i / rate) + 0.5 * std::sin (6.283185307179586 * 220.0 * i / rate));
+        buffer->record ({ v, v });
+    }
+    buffer->set (true);
+    rumination::Window window;
+    window.prepare (rate);
+    Tone folded { 8000.0 }, wanted { 880.0 };
+    for (int i = 0; i < 2 * second; ++i)
+    {
+        window.set ({ .semitones = 24.0, .speed = 0.5 }, *buffer);
+        buffer->record ({});
+        const auto out = window.tick (*buffer);
+        if (i > second / 5)
+        {
+            folded.add (out.left, i);
+            wanted.add (out.left, i);
+        }
+    }
+    CHECK (wanted.amount() > 0.2);
+    CHECK (folded.amount() < 0.03 * wanted.amount());   // 30 dB down
+}
+
+TEST_CASE ("Library: Cloud, Shimmer and Width keep a window about as loud, and Width moves it across", "[library]")
+{
+    const auto clean = purityOf ({ .grains = true });
+    for (const auto cloud : { 0.2, 0.5, 1.0 })
+    {
+        const auto heard = purityOf ({ .grains = true, .cloud = cloud });
+        INFO ("cloud " << cloud);
+        CHECK (heard.loudness > 0.6 * clean.loudness);
+        CHECK (heard.loudness < 1.5 * clean.loudness);
+    }
+    const auto shimmer = purityOf ({ .grains = true, .shimmer = 1.0 });
+    CHECK (shimmer.loudness > 0.6 * clean.loudness);
+    CHECK (shimmer.purity < 0.9);   // it is heard
+    const auto wide = purityOf ({ .grains = true, .width = 1.0 });
+    CHECK (wide.loudness > 0.6 * clean.loudness);
+    CHECK (wide.loudness < 1.5 * clean.loudness);
+    CHECK (std::abs (wide.loudness / wide.right - clean.loudness / clean.right) > 0.0);   // left and right no longer move as one
+    const auto ignored = purityOf ({ .grains = false, .cloud = 1.0, .shimmer = 1.0, .width = 1.0 });
+    CHECK (ignored.purity > 0.95);   // Grains off: none of them
+}
+
+TEST_CASE ("Library: an off slice is never heard, its neighbours are, and the cuts don't click", "[library]")
+{
+    // Quarter-second notes, 220, 330, 440 and 550 Hz; the window is one second of them, in four slices, the second off.
+    const auto note = [] (int i) {
+        const auto hz = std::array { 220.0, 330.0, 440.0, 550.0 }[static_cast<std::size_t> (i / (second / 4)) % 4];
+        const auto v = static_cast<float> (0.5 * std::sin (6.283185307179586 * hz * static_cast<double> (i) / rate));
+        return rumination::Frame { v, v };
+    };
+    for (const auto speed : { 1.0, 0.5, -1.0 })
+        for (const auto grains : { false, true })
+        {
+            auto buffer = std::make_unique<rumination::Buffer>();
+            buffer->prepare (rate, 4.0, 2);
+            for (int i = 0; i < second; ++i)
+            {
+                buffer->set (false);
+                buffer->record (note (i));
+            }
+            buffer->set (true);
+            rumination::Window window;
+            window.prepare (rate);
+            Tone t220 { 220.0 }, t330 { 330.0 }, t440 { 440.0 }, t550 { 550.0 };
+            auto jump = 0.0f, last = 0.0f;
+            for (int i = 0; i < 4 * second; ++i)
+            {
+                window.set ({ .speed = speed, .grains = grains, .slices = 4, .off = 0b0010 }, *buffer);
+                buffer->record ({});
+                const auto out = window.tick (*buffer);
+                if (i > second / 2)
+                {
+                    for (auto* t : { &t220, &t330, &t440, &t550 })
+                        t->add (out.left, i);
+                    jump = std::max (jump, std::abs (out.left - last));
+                }
+                last = out.left;
+            }
+            INFO ("speed " << speed << " grains " << grains);
+            CHECK (t330.amount() < 0.02);
+            CHECK (t220.amount() > 0.05);
+            CHECK (t440.amount() > 0.05);
+            CHECK (t550.amount() > 0.05);
+            CHECK (jump < 0.08f);
+        }
+}
+
+TEST_CASE ("Library: RTZ sends a window back to its start, forwards or backwards, without a click", "[library]")
+{
+    for (const auto speed : { 1.0, 0.5, -1.0 })
+    {
+        auto buffer = std::make_unique<rumination::Buffer>();
+        buffer->prepare (rate, 4.0, 2);
+        for (int i = 0; i < 4 * second; ++i)
+        {
+            buffer->set (false);
+            buffer->record (chord (i));
+        }
+        buffer->set (true);
+        rumination::Window window;
+        window.prepare (rate);
+        rumination::Window::Settings settings { .size = 1.0, .speed = speed };
+        auto jump = 0.0f, last = 0.0f;
+        for (int i = 0; i < 2 * second; ++i)
+        {
+            if (i == second)
+                settings.restarts = 1;
+            window.set (settings, *buffer);
+            buffer->record ({});
+            const auto out = window.tick (*buffer);
+            if (i > second / 5)
+                jump = std::max (jump, std::abs (out.left - last));
+            last = out.left;
+            if (i == second)
+            {
+                const auto from = speed < 0.0 ? window.shownBegin (*buffer) + window.shownLength (*buffer) : window.shownBegin (*buffer);
+                INFO ("speed " << speed);
+                CHECK (std::abs (window.shownHead (*buffer) - from) < 4.0 / (4.0 * rate));   // a sample or two on
+            }
+        }
+        INFO ("speed " << speed);
+        CHECK (jump < 0.08f);
+    }
+}
+
+namespace
+{
+// Eight notes of an eighth of a second, a second in all, frozen; a window of all of it, in four slices of two notes.
+// Then what comes out, `seconds` of it, with the settings of slice 0 to 3 given.
+std::vector<float> slicedNotes (const std::array<rumination::Window::Slice, 4>& slices, double seconds, double speed = 1.0,
+                                std::vector<float>* sent = nullptr)
+{
+    auto buffer = std::make_unique<rumination::Buffer>();
+    buffer->prepare (rate, 4.0, 2);
+    for (int i = 0; i < second; ++i)
+    {
+        const auto hz = std::array { 220.0, 247.0, 277.0, 294.0, 330.0, 370.0, 415.0, 440.0 }[static_cast<std::size_t> (i / (second / 8))];
+        const auto v = static_cast<float> (0.5 * std::sin (6.283185307179586 * hz * static_cast<double> (i) / rate));
+        buffer->set (false);
+        buffer->record ({ v, v });
+    }
+    buffer->set (true);
+    rumination::Window window;
+    window.prepare (rate);
+    for (int k = 0; k < 4; ++k)
+        window.slice (k, slices[static_cast<std::size_t> (k)]);
+    std::vector<float> out;
+    for (int i = 0; i < static_cast<int> (seconds * rate); ++i)
+    {
+        window.set ({ .speed = speed, .slices = 4 }, *buffer);
+        buffer->record ({});
+        out.push_back (window.tick (*buffer).left);
+        if (sent != nullptr)
+            sent->push_back (window.sent().left);
+    }
+    return out;
+}
+
+// How much of a note is in sound[from, to) seconds, as Tone measures it.
+double noteIn (const std::vector<float>& sound, double hz, double from, double to)
+{
+    Tone tone { hz };
+    const auto first = static_cast<int> (std::lround (from * rate)), count = static_cast<int> (std::lround ((to - from) * rate));
+    for (auto i = first; i < first + count; ++i)
+        tone.add (sound[static_cast<std::size_t> (i)], i);
+    return tone.amount();
+}
+}
+
+TEST_CASE ("Library: a slice's own Pitch, Level, Reverse and Retrig, and nothing else changes", "[library]")
+{
+    std::array<rumination::Window::Slice, 4> slices {};
+    slices[0].retrig = 2;          // 220 then 220: 247 never heard
+    slices[1].reverse = true;      // 294 then 277
+    slices[2].semitones = 12.0;    // 330 and 370 an octave up
+    slices[3].level = 0.5;         // 415 and 440 at half
+    const auto out = slicedNotes (slices, 3.0);
+    for (const auto pass : { 1.0, 2.0 })
+    {
+        INFO ("pass at " << pass);
+        CHECK (noteIn (out, 220.0, pass + 0.135, pass + 0.235) > 0.6);   // the first note again where the second was
+        CHECK (noteIn (out, 247.0, pass + 0.135, pass + 0.235) < 0.15);   // 220 alone measures about 0.1 here
+        CHECK (noteIn (out, 294.0, pass + 0.26, pass + 0.36) > 0.6);     // reversed: the second note first
+        CHECK (noteIn (out, 277.0, pass + 0.385, pass + 0.485) > 0.6);
+        CHECK (noteIn (out, 660.0, pass + 0.51, pass + 0.61) > 0.6);     // an octave up
+        CHECK (noteIn (out, 330.0, pass + 0.51, pass + 0.61) < 0.1);
+        const auto half = noteIn (out, 415.0, pass + 0.76, pass + 0.86);
+        CHECK (half > 0.4);
+        CHECK (half < 0.6);
+    }
+}
+
+TEST_CASE ("Library: Nudge moves where a slot starts: late, the one before plays on; early, it cuts in", "[library]")
+{
+    std::array<rumination::Window::Slice, 4> late {}, early {};
+    late[1].nudge = 0.5;      // slot 1 (277, 294) starts at 0.375: 277 heard where 294 was
+    early[2].nudge = -0.5;    // slot 2 (330, 370) starts at 0.375: 330 heard where 294 was
+    const auto outLate = slicedNotes (late, 3.0), outEarly = slicedNotes (early, 3.0);
+    for (const auto pass : { 1.0, 2.0 })
+    {
+        INFO ("pass at " << pass);
+        CHECK (noteIn (outLate, 277.0, pass + 0.385, pass + 0.485) > 0.6);
+        CHECK (noteIn (outLate, 277.0, pass + 0.26, pass + 0.36) > 0.6);   // slot 0 playing on, into what follows
+        CHECK (noteIn (outEarly, 330.0, pass + 0.385, pass + 0.485) > 0.6);
+        CHECK (noteIn (outEarly, 294.0, pass + 0.385, pass + 0.485) < 0.15);
+        CHECK (noteIn (outEarly, 370.0, pass + 0.51, pass + 0.61) > 0.6);     // its second note an eighth on
+    }
+}
+
+TEST_CASE ("Library: following, a window plays where it is told, catches up when it is a little out, and cuts when it is far", "[library][clock]")
+{
+    auto buffer = std::make_unique<rumination::Buffer>();
+    buffer->prepare (rate, 4.0, 2);
+    for (int i = 0; i < second; ++i)
+    {
+        buffer->set (false);
+        buffer->record (chord (i));
+    }
+    buffer->set (true);
+    rumination::Window window;
+    window.prepare (rate);
+    rumination::Window::Settings s;
+    s.follow = true;
+    s.start = 3.0 * rate + 1000.0;
+    s.length = 40000.0;
+    // Told every 32 samples, `out` samples from where it is going: where it is after half a second, from where it should be.
+    const auto offAfter = [&] (double out) {
+        const auto from = window.shownHead (*buffer) * 4.0 * rate - s.start + out;
+        for (int i = 0; i < second / 2; ++i)
+        {
+            if (i % 32 == 0)
+            {
+                s.place = std::fmod (from + i + s.length, s.length);
+                window.set (s, *buffer);
+            }
+            buffer->record ({});
+            window.tick (*buffer);
+        }
+        const auto head = window.shownHead (*buffer) * 4.0 * rate - s.start;
+        return std::abs (std::remainder (head - (from + second / 2.0), s.length));
+    };
+    window.set (s, *buffer);
+    buffer->record ({});
+    window.tick (*buffer);
+    CHECK (std::abs (window.shownBegin (*buffer) * 4.0 * rate - s.start) < 0.01);
+    CHECK (std::abs (window.shownLength (*buffer) * 4.0 * rate - s.length) < 0.01);
+    CHECK (offAfter (0.0) < 1.0);
+    CHECK (offAfter (300.0) < 2.0);      // 6 ms out: it catches up
+    CHECK (offAfter (12000.0) < 1.0);    // a quarter of a second: it goes there
+}
+
+TEST_CASE ("Library: Vary moves a slice by a new roll each time round, within its amount, and leaves the others alone", "[library]")
+{
+    std::array<rumination::Window::Slice, 4> slices {};
+    slices[1].reverseVary = 0.5;   // 277 then 294, or the other way
+    slices[3].levelVary = 0.5;     // 415 and 440 at 50 to 100%
+    const auto out = slicedNotes (slices, 21.0);
+    const auto plain = slicedNotes ({}, 21.0);
+    int backwards = 0;
+    double least = 1.0, most = 0.0;
+    for (int pass = 1; pass <= 20; ++pass)
+    {
+        const auto at = static_cast<double> (pass);
+        INFO ("pass " << pass);
+        CHECK (std::abs (noteIn (out, 220.0, at + 0.02, at + 0.12) - noteIn (plain, 220.0, at + 0.02, at + 0.12)) < 0.02);
+        CHECK (std::abs (noteIn (out, 330.0, at + 0.52, at + 0.62) - noteIn (plain, 330.0, at + 0.52, at + 0.62)) < 0.02);
+        const auto forwards = noteIn (out, 277.0, at + 0.26, at + 0.36), reversed = noteIn (out, 294.0, at + 0.26, at + 0.36);
+        CHECK (std::max (forwards, reversed) > 0.6);
+        backwards += reversed > forwards ? 1 : 0;
+        const auto level = noteIn (out, 440.0, at + 0.885, at + 0.985);
+        least = std::min (least, level);
+        most = std::max (most, level);
+    }
+    CHECK (backwards >= 4);
+    CHECK (backwards <= 16);
+    CHECK (least > 0.45);
+    CHECK (most < 1.02);
+    CHECK (most - least > 0.1);   // it moves
+}
+
+TEST_CASE ("Library: Pitch Vary is whole semitones from 1 up, and a detune below", "[library]")
+{
+    for (const auto vary : { 0.3, 2.0 })
+    {
+        std::array<rumination::Window::Slice, 4> slices {};
+        slices[2].pitchVary = vary;   // 330 and 370
+        const auto out = slicedNotes (slices, 21.0);
+        INFO ("vary " << vary);
+        int moved = 0;
+        for (int pass = 1; pass <= 20; ++pass)
+        {
+            const auto at = static_cast<double> (pass) + 0.51;
+            auto best = 0.0, bestCents = 0.0;
+            for (double cents = -250.0; cents <= 250.0; cents += 5.0)
+            {
+                const auto hz = 330.0 * std::exp2 (cents / 1200.0), heard = noteIn (out, hz, at, at + 0.1);
+                if (heard > best)
+                {
+                    best = heard;
+                    bestCents = cents;
+                }
+            }
+            CHECK (std::abs (bestCents) <= vary * 100.0 + 5.0);
+            if (vary >= 1.0)
+                CHECK (std::min (std::fmod (std::abs (bestCents), 100.0), 100.0 - std::fmod (std::abs (bestCents), 100.0)) <= 20.0);   // a whole semitone, as near as 0.1 s measures
+            moved += std::abs (bestCents) > 2.0 ? 1 : 0;
+        }
+        CHECK (moved >= 5);
+    }
+}
+
+TEST_CASE ("Library: Grains on at 0.0427 s, with nothing else, is Grains off sample for sample", "[library]")
+{
+    auto buffer = std::make_unique<rumination::Buffer>();
+    buffer->prepare (rate, 4.0, 2);
+    for (int i = 0; i < second; ++i)
+    {
+        const auto at = static_cast<double> (i) / rate;
+        const auto v = static_cast<float> (0.3 * std::sin (6.283185307179586 * 220.0 * at) + (std::fmod (at, 0.25) < 0.004 ? 0.4 : 0.0));
+        buffer->set (false);
+        buffer->record ({ v, v });
+    }
+    buffer->set (true);
+    rumination::Window off, on;
+    off.prepare (rate);
+    on.prepare (rate);
+    auto most = 0.0f;
+    for (int i = 0; i < 2 * second; ++i)
+    {
+        off.set ({ .semitones = 7.0, .speed = 0.5 }, *buffer);
+        on.set ({ .semitones = 7.0, .speed = 0.5, .grain = 0.0427, .grains = true }, *buffer);
+        buffer->record ({});
+        most = std::max (most, std::abs (off.tick (*buffer).left - on.tick (*buffer).left));
+    }
+    CHECK (most == 0.0f);
+}
+
+TEST_CASE ("Library: a slice's Send sends only it, as loud as it is heard, and nothing else changes", "[library]")
+{
+    std::array<rumination::Window::Slice, 4> slices {};
+    slices[1].send = 1.0;   // 277 and 294
+    slices[3].send = 0.5;   // 415 and 440
+    std::vector<float> sent;
+    const auto out = slicedNotes (slices, 3.0, 1.0, &sent);
+    const auto plain = slicedNotes ({}, 3.0);
+    auto most = 0.0f;
+    for (std::size_t i = 0; i < out.size(); ++i)
+        most = std::max (most, std::abs (out[i] - plain[i]));
+    CHECK (most < 1e-6f);   // what is heard is as it was
+    for (const auto pass : { 1.0, 2.0 })
+    {
+        INFO ("pass at " << pass);
+        CHECK (noteIn (sent, 277.0, pass + 0.26, pass + 0.36) > 0.6);
+        CHECK (noteIn (sent, 220.0, pass + 0.01, pass + 0.11) < 0.02);
+        CHECK (noteIn (sent, 330.0, pass + 0.51, pass + 0.61) < 0.02);
+        const auto half = noteIn (sent, 440.0, pass + 0.885, pass + 0.985);
+        CHECK (half > 0.45);   // a whole note measures 1
+        CHECK (half < 0.55);
+    }
+}
+
+TEST_CASE ("Library: a slice's Chance is rolled each time round: never at 0, always at 1, sometimes at a half", "[library]")
+{
+    std::array<rumination::Window::Slice, 4> slices {};
+    slices[1].chance = 0.0;
+    slices[2].chance = 0.5;
+    const auto out = slicedNotes (slices, 41.0);
+    auto heard = 0;
+    for (int pass = 1; pass < 41; ++pass)
+    {
+        CHECK (noteIn (out, 277.0, pass + 0.26, pass + 0.36) < 0.05);
+        CHECK (noteIn (out, 220.0, pass + 0.01, pass + 0.11) > 0.6);
+        heard += noteIn (out, 330.0, pass + 0.51, pass + 0.61) > 0.5 ? 1 : 0;
+    }
+    CHECK (heard > 8);
+    CHECK (heard < 32);
+}
+
+TEST_CASE ("Library: a buffer holds 10 minutes of stereo, its window is Position then a part of the rest, and clear forgets", "[library]")
+{
+    auto buffer = std::make_unique<rumination::Buffer>();
+    buffer->prepare (rate, 600.0, 2);
+    CHECK (buffer->length() == static_cast<std::size_t> (600.0 * rate));
+    for (int i = 0; i < 10 * second; ++i)
+    {
+        buffer->set (false);
+        buffer->record (chord (i));
+    }
+    CHECK (std::abs (buffer->recordedSeconds() - 10.0) < 0.001);
+    buffer->set (true);
+    rumination::Window window;
+    window.prepare (rate);
+    window.set ({ .position = 0.5, .size = 0.5 }, *buffer);
+    for (int i = 0; i < second; ++i)
+    {
+        buffer->record ({});
+        window.tick (*buffer);
+    }
+    // Ten seconds were frozen, at the end of the ten minutes: Position halfway is 595 s, and half of the 5 s left.
+    CHECK (std::abs (window.shownBegin (*buffer) * 600.0 - 595.0) < 0.01);
+    CHECK (std::abs (window.shownLength (*buffer) * 600.0 - 2.52) < 0.01);
+
+    buffer->clear();
+    buffer->set (true);   // Freeze still held: it stays cleared until it is let go
+    CHECK_FALSE (buffer->isOn());
+    CHECK (buffer->recordedSeconds() == 0.0);
+    std::array<float, 800> peaks {};
+    buffer->peaks (peaks, 0.0, 1.0);
+    CHECK (*std::max_element (peaks.begin(), peaks.end()) < 1e-9f);
+    buffer->set (false);
+    buffer->set (true);
+    CHECK (buffer->isOn());
+}
+
+TEST_CASE ("Library: freeze with nothing recorded is safe, and preparing again the same way keeps the loop", "[library]")
+{
+    rumination::Freeze freeze;
+    freeze.prepare (rate);
+    Heard empty;
+    for (int i = 0; i < second; ++i)
+    {
+        freeze.set ({ .on = true, .position = 1.0, .length = 0.04 }, { .position = 0.5, .octaves = -2.0, .semitones = 30.0 });
+        empty.add (freeze.tick ({}));
+    }
+    CHECK (empty.sensible);
+    CHECK (empty.peak < 1e-9f);
+
+    freeze.prepare (rate);
+    for (int i = 0; i < second; ++i)
+    {
+        freeze.set ({ .on = false, .position = 0.5, .length = 1.0 });
+        freeze.tick (chord (i));
+    }
+    for (int i = 0; i < second / 10; ++i)
+    {
+        freeze.set ({ .on = true, .position = 0.5, .length = 1.0 });
+        freeze.tick ({});
+    }
+    freeze.prepare (rate);   // the host changed its buffer size
+    Heard kept;
+    for (int i = 0; i < second / 2; ++i)
+    {
+        freeze.set ({ .on = true, .position = 0.5, .length = 1.0 });
+        kept.add (freeze.tick ({}));
+    }
+    CHECK (kept.peak > 0.3f);
+    CHECK (freeze.isOn());
+    CHECK (std::abs (freeze.where().length - 1.0) < 1e-9);
+
+    freeze.prepare (rate, 8.0);
+    CHECK_FALSE (freeze.isOn());
+    CHECK (std::abs (freeze.bufferSeconds() - 8.0) < 1e-9);
+}
+
+TEST_CASE ("Library: modulation pushed past an end turns back", "[library]")
+{
+    CHECK (std::abs (rumination::turnBack (1.2, 0.0, 1.0) - 0.8) < 1e-9);
+    CHECK (std::abs (rumination::turnBack (-0.25, 0.0, 1.0) - 0.25) < 1e-9);
+    CHECK (std::abs (rumination::turnBackTime (8.0, 0.04, 4.0) - 2.0) < 1e-9);
+    CHECK (rumination::isSane (1.0));
+    CHECK_FALSE (rumination::isSane (std::bit_cast<double> (std::uint64_t { 0x7ff0000000000000 })));   // infinity, made from its bits: fast maths has none
+}
+
+TEST_CASE ("Library: the sloths wander, stay in bounds, and two seeds go their own ways", "[library]")
+{
+    rumination::Sloths one, two;
+    one.start (1);
+    two.start (2);
+    std::array<double, 3> lowest { 1.0, 1.0, 1.0 }, highest { -1.0, -1.0, -1.0 };
+    auto apart = 0.0;
+    for (int i = 0; i < 6000; ++i)
+    {
+        one.advance (0.01, 1.5);
+        two.advance (0.01, 1.5);
+        for (std::size_t k = 0; k < 3; ++k)
+        {
+            const auto x = one.signals().x[k];
+            lowest[k] = std::min (lowest[k], x);
+            highest[k] = std::max (highest[k], x);
+            CHECK (std::abs (one.signals().y[k]) <= 1.0);
+            CHECK (std::abs (one.signals().z[k]) <= 1.0);
+            apart = std::max (apart, std::abs (x - two.signals().x[k]));
+        }
+    }
+    for (std::size_t k = 0; k < 3; ++k)
+        CHECK (highest[k] - lowest[k] > 0.5);
+    CHECK (apart > 0.5);
+
+    const auto before = one.signals().x[0];
+    one.kick();
+    CHECK (std::abs (one.signals().x[0] + before) < 1e-12);
+}
+
+TEST_CASE ("Library: the break-up leaves a delay alone up to its line, and breaks it past it", "[library]")
+{
+    const auto played = [] (double ms) {
+        rumination::Breakup breakup;
+        breakup.prepare (rate, 7);
+        breakup.set (ms);
+        breakup.jump();
+        auto changed = 0.0f;
+        for (int i = 0; i < second / 2; ++i)
+        {
+            const auto in = chord (i).left;
+            changed = std::max (changed, std::abs (static_cast<float> (breakup.tick (in)) - in));
+        }
+        return changed;
+    };
+    CHECK (played (rumination::Breakup::lineMs * 0.9) < 0.001f);
+    CHECK (played (rumination::Breakup::lineMs * 2.0) > 0.05f);
+}
+
+namespace
+{
+inline constexpr params::FloatParameter timeKnob { "time", "Time", 20.0f, 1500.0f, 375.0f, 0.3f, "ms", 1 };
+inline constexpr params::FloatParameter levelKnob { "level", "Level", 0.0f, 100.0f, 50.0f, 1.0f, "%", 1 };
+inline constexpr params::FloatParameter timeMod { "time_mod", "Time Mod", -100.0f, 100.0f, 0.0f, 1.0f, "%", 1 };
+inline constexpr params::FloatParameter levelMod { "level_mod", "Level Mod", -100.0f, 100.0f, 0.0f, 1.0f, "%", 1 };
+}
+
+TEST_CASE ("Library: the Rossler loops smoothly through its whole range, at about the turns a second it is given", "[library]")
+{
+    rumination::Rossler rossler;
+    auto lowestX = 1.0, highestX = -1.0, lowestY = 1.0, highestY = -1.0, biggestStep = 0.0;
+    auto lastX = rossler.outX(), lastY = rossler.outY();
+    auto crossings = 0;
+    for (int i = 0; i < 20000; ++i)   // 20 s in 1 ms steps, at 0.5 turns a second
+    {
+        rossler.advance (0.001, 0.5);
+        const auto x = rossler.outX(), y = rossler.outY();
+        lowestX = std::min (lowestX, x);
+        highestX = std::max (highestX, x);
+        lowestY = std::min (lowestY, y);
+        highestY = std::max (highestY, y);
+        biggestStep = std::max ({ biggestStep, std::abs (x - lastX), std::abs (y - lastY) });
+        crossings += lastX < 0.0 && x >= 0.0 ? 1 : 0;
+        lastX = x;
+        lastY = y;
+    }
+    CHECK (lowestX >= -1.0);
+    CHECK (highestX <= 1.0);
+    CHECK (highestX - lowestX > 1.0);
+    CHECK (highestY - lowestY > 1.0);
+    CHECK (biggestStep < 0.01);   // no jumps
+    CHECK (crossings >= 7);   // about 10 turns in 20 s
+    CHECK (crossings <= 13);
+    const auto plane = rumination::planeOf (rossler);
+    CHECK (std::abs (plane.a - rossler.outX()) < 1e-12);
+    CHECK (std::abs (plane.b - rossler.outY()) < 1e-12);
+}
+
+TEST_CASE ("Library: four modulated controls are in quadrature, and more spread evenly round", "[library]")
+{
+    const rumination::Plane p { 0.6, -0.3 };
+    CHECK (std::abs (rumination::phaseOf (p, 0, 4) - 0.6) < 1e-9);
+    CHECK (std::abs (rumination::phaseOf (p, 1, 4) + 0.3) < 1e-9);
+    CHECK (std::abs (rumination::phaseOf (p, 2, 4) + 0.6) < 1e-9);
+    CHECK (std::abs (rumination::phaseOf (p, 3, 4) - 0.3) < 1e-9);
+    auto sum = 0.0;
+    for (std::size_t k = 0; k < 7; ++k)
+        sum += rumination::phaseOf (p, k, 7);
+    CHECK (std::abs (sum) < 1e-9);   // evenly round: they cancel
+}
+
+TEST_CASE ("Library: an attenuverter moves its control along its travel, both ways, turning back at the ends", "[library]")
+{
+    CHECK (std::abs (rumination::fromTravel (timeKnob, rumination::toTravel (timeKnob, 640.0)) - 640.0) < 1e-6);
+
+    rumination::Targets<2> targets { { rumination::Target { &timeKnob, &timeMod }, rumination::Target { &levelKnob, &levelMod } } };
+    float time = 375.0f, level = 50.0f, timeAmount = 0.0f, levelAmount = 0.0f;
+    const auto get = [&] (const params::FloatParameter& p) { return &p == &timeKnob ? time : &p == &levelKnob ? level : &p == &timeMod ? timeAmount : levelAmount; };
+
+    targets.read (get);
+    targets.move ({ 1.0, 1.0 });
+    CHECK (std::abs (targets.value (0) - 375.0) < 1e-3);   // amounts at 0: nothing moves
+    CHECK (std::abs (targets.value (1) - 50.0) < 1e-3);
+
+    levelAmount = 50.0f;   // half, the right way
+    targets.read (get);
+    targets.move ({ 0.0, 1.0 });   // control 1 of 2 takes the opposite of a: -0
+    CHECK (std::abs (targets.value (1) - 50.0) < 1e-3);
+    targets.move ({ 1.0, 0.0 });   // a = 1: control 1 is half a turn round, so -1; half of the whole travel down
+    CHECK (std::abs (targets.value (1) - 0.0) < 1e-3);
+    levelAmount = -50.0f;
+    targets.read (get);
+    targets.move ({ 1.0, 0.0 });   // the attenuverter the other way: half of the whole travel up
+    CHECK (std::abs (targets.value (1) - 100.0) < 1e-3);
+
+    level = 90.0f;
+    levelAmount = -100.0f;
+    targets.read (get);
+    targets.move ({ 1.0, 0.0 });   // 0.9 + 1 = 1.9 turns back to 0.1
+    CHECK (std::abs (targets.value (1) - 10.0) < 1e-3);
+    targets.move ({ 1.0, 0.0 }, false);
+    CHECK (std::abs (targets.value (1) - 90.0) < 1e-3);
+}
+
+TEST_CASE ("Library: the input stage sets the level, mutes, and lets nothing strange in", "[library]")
+{
+    rumination::Input input;
+    input.prepare (rate, -6.0, false);
+    auto out = input.tick ({ 0.5f, -0.5f });
+    CHECK (std::abs (out.left - 0.5f * 0.501187f) < 1e-4f);
+    CHECK (std::abs (out.right + 0.5f * 0.501187f) < 1e-4f);
+    input.publish();
+    const auto peaks = input.takePeaks();
+    CHECK (std::abs (peaks[0] - 0.2506f) < 1e-3f);
+
+    out = input.tick ({ std::bit_cast<float> (std::uint32_t { 0x7fc00000 }), 1000.0f });   // a NaN, and far too loud
+    CHECK (std::abs (out.left) < 1e-9f);
+    CHECK (out.right <= 100.0f);
+
+    input.set (0.0, true);   // it fades out over 15 ms: after half a second it is silent
+    for (int i = 0; i < second / 2; ++i)
+        out = input.tick ({ 0.5f, 0.5f });
+    CHECK (std::abs (out.left) < 1e-4f);
+}
+
+namespace
+{
+// A space's impulse response, mono, at 48 kHz.
+std::vector<double> impulseOf (int type, double seconds, rumination::Spaces::Settings settings = {})
+{
+    const auto space = std::make_unique<rumination::Spaces>();
+    space->prepare (rate);
+    settings.type = type;
+    space->set (settings);
+    std::vector<double> out (static_cast<std::size_t> (seconds * rate));
+    for (std::size_t i = 0; i < out.size(); ++i)
+    {
+        const auto x = i == 0 ? 1.0f : 0.0f;
+        const auto o = space->tick ({ x, x });
+        out[i] = 0.5 * (o.left + o.right);
+    }
+    return out;
+}
+
+// When a band arrives: the first moment, in the first window seconds, it reaches a quarter of its peak there.
+double arrivalAt (const std::vector<double>& response, double hz, double window)
+{
+    const double w = 6.283185307179586 * hz / rate, alpha = std::sin (w) / (2.0 * 2.0), a0 = 1.0 + alpha;
+    const double b0 = alpha / a0, b2 = -alpha / a0, a1 = -2.0 * std::cos (w) / a0, a2 = (1.0 - alpha) / a0;
+    std::vector<double> band (response.begin(), response.begin() + static_cast<std::ptrdiff_t> (window * rate));
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        double z1 = 0.0, z2 = 0.0;
+        for (auto& v : band)
+        {
+            const auto y = b0 * v + z1;
+            z1 = -a1 * y + z2;
+            z2 = b2 * v - a2 * y;
+            v = y;
+        }
+    }
+    double peak = 0.0;
+    for (auto v : band)
+        peak = std::max (peak, std::abs (v));
+    for (std::size_t i = 0; i < band.size(); ++i)
+        if (std::abs (band[i]) > 0.25 * peak)
+            return static_cast<double> (i) / rate;
+    return window;
+}
+
+// RT60 in an octave round hz: four band-passes, then Schroeder's backward integration from -5 to -35 dB.
+double decayAt (const std::vector<double>& response, double hz)
+{
+    const double w = 6.283185307179586 * hz / rate, alpha = std::sin (w) / (2.0 * 1.41), a0 = 1.0 + alpha;
+    const double b0 = alpha / a0, b2 = -alpha / a0, a1 = -2.0 * std::cos (w) / a0, a2 = (1.0 - alpha) / a0;
+    std::vector<double> band = response;
+    for (int pass = 0; pass < 4; ++pass)
+    {
+        double z1 = 0.0, z2 = 0.0;
+        for (auto& v : band)
+        {
+            const auto y = b0 * v + z1;
+            z1 = -a1 * y + z2;
+            z2 = b2 * v - a2 * y;
+            v = y;
+        }
+    }
+    std::vector<double> energy (band.size());
+    double sum = 0.0;
+    for (std::size_t i = band.size(); i-- > 0;)
+        energy[i] = sum += band[i] * band[i];
+    const auto when = [&] (double db) {
+        for (std::size_t i = 0; i < energy.size(); ++i)
+            if (10.0 * std::log10 (energy[i] / energy[0] + 1e-30) <= db)
+                return static_cast<double> (i) / rate;
+        return static_cast<double> (energy.size()) / rate;
+    };
+    return 2.0 * (when (-35.0) - when (-5.0));
+}
+}
+
+TEST_CASE ("Library: each reverb space rings for as long as its space does, in the lows, mids and highs", "[library]")
+{
+    struct Target
+    {
+        int type;
+        double low, mid, high;   // RT60 at 125 Hz, 500 Hz and 8 kHz
+    };
+    for (const auto& t : { Target { 1, 0.6, 0.5, 0.4 }, Target { 2, 1.1, 1.6, 0.9 }, Target { 3, 2.6, 2.1, 1.05 },
+                           Target { 4, 2.0, 2.4, 1.8 } })
+    {
+        const auto response = impulseOf (t.type, 9.0);
+        CAPTURE (t.type);
+        CHECK (std::abs (decayAt (response, 125.0) / t.low - 1.0) < 0.1);
+        CHECK (std::abs (decayAt (response, 500.0) / t.mid - 1.0) < 0.1);
+        CHECK (std::abs (decayAt (response, 8000.0) / t.high - 1.0) < 0.1);
+    }
+    // A hall's lows outlast its mids; a chamber is lean in the lows; a plate's lows are leaner than its mids and
+    // its highs ring on.
+    const auto hall = impulseOf (3, 9.0), chamber = impulseOf (2, 9.0), plate = impulseOf (4, 9.0);
+    CHECK (decayAt (hall, 125.0) > 1.15 * decayAt (hall, 500.0));
+    CHECK (decayAt (chamber, 125.0) < 0.8 * decayAt (chamber, 500.0));
+    CHECK (decayAt (plate, 125.0) < 0.9 * decayAt (plate, 500.0));
+    CHECK (decayAt (plate, 8000.0) > 0.65 * decayAt (plate, 500.0));
+}
+
+TEST_CASE ("Library: a plate starts at once, a room within a few milliseconds, a hall and a spring after their gaps", "[library]")
+{
+    const auto firstOf = [] (int type) {
+        const auto r = impulseOf (type, 0.2);
+        double peak = 0.0;
+        for (auto v : r)
+            peak = std::max (peak, std::abs (v));
+        for (std::size_t i = 0; i < r.size(); ++i)
+            if (std::abs (r[i]) > 0.05 * peak)
+                return static_cast<double> (i) / rate;
+        return 1.0;
+    };
+    CHECK (firstOf (4) < 0.001);
+    CHECK (firstOf (1) > 0.0015);
+    CHECK (firstOf (1) < 0.004);
+    CHECK (firstOf (3) > 0.019);
+    CHECK (firstOf (3) < 0.025);
+    CHECK (firstOf (5) > 0.015);   // a spring sounds once the wave has run along it
+}
+
+TEST_CASE ("Library: the spring drips: on each trip its highs come back after its lows", "[library]")
+{
+    const auto r = impulseOf (5, 0.15);
+    // When a narrow band round hz is loudest in the first trip.
+    const auto peakOf = [&] (double hz) {
+        const double w = 6.283185307179586 * hz / rate, alpha = std::sin (w) / (2.0 * 4.0), a0 = 1.0 + alpha;
+        const double b0 = alpha / a0, b2 = -alpha / a0, a1 = -2.0 * std::cos (w) / a0, a2 = (1.0 - alpha) / a0;
+        std::vector<double> band = r;
+        for (int pass = 0; pass < 2; ++pass)   // two in a row: one alone lets in the loud mids of the first arrival
+        {
+            double z1 = 0.0, z2 = 0.0;
+            for (auto& v : band)
+            {
+                const auto y = b0 * v + z1;
+                z1 = -a1 * y + z2;
+                z2 = b2 * v - a2 * y;
+                v = y;
+            }
+        }
+        double best = 0.0;
+        std::size_t at = 0;
+        for (std::size_t i = 0; i < band.size(); ++i)
+            if (std::abs (band[i]) > best)
+            {
+                best = std::abs (band[i]);
+                at = i;
+            }
+        return static_cast<double> (at) / rate;
+    };
+    CHECK (peakOf (4000.0) > peakOf (1000.0) + 0.02);
+}
+
+TEST_CASE ("Library: a reverb space holds when frozen, and stays in bounds at its extremes", "[library]")
+{
+    rumination::Spaces::Settings wild;
+    wild.size = 2.0f;
+    wild.decay = 4.0f;
+    wild.highCut = 1.0f;
+    for (int type = 1; type <= 7; ++type)
+    {
+        const auto space = std::make_unique<rumination::Spaces>();
+        space->prepare (rate);
+        wild.type = type;
+        wild.freeze = false;
+        space->set (wild);
+        Heard heard;
+        for (int i = 0; i < 4 * second; ++i)
+            heard.add (space->tick ({ burstAt (i % second), burstAt (i % second) }));
+        CAPTURE (type);
+        CHECK (heard.sensible);
+        CHECK (heard.peak < 4.0f);
+
+        wild.freeze = true;
+        space->set (wild);
+        Heard held;
+        for (int i = 0; i < 3 * second; ++i)
+        {
+            const auto out = space->tick ({ 0.5f, 0.5f });   // frozen: nothing more goes in
+            if (i > 2 * second)
+                held.add (out);
+        }
+        CHECK (held.sensible);
+        CHECK (held.peak > 0.001f);
+    }
+}
+
+namespace
+{
+// Energy in a band round hz, in decibels, over a tenth of a second from at seconds.
+double bandEnergy (const std::vector<double>& response, double hz, double at)
+{
+    const double w = 6.283185307179586 * hz / rate, alpha = std::sin (w) / 6.0, a0 = 1.0 + alpha;
+    const double b0 = alpha / a0, b2 = -alpha / a0, a1 = -2.0 * std::cos (w) / a0, a2 = (1.0 - alpha) / a0;
+    double z[2][2] {}, energy = 0.0;
+    const auto from = static_cast<std::size_t> (at * rate), to = from + static_cast<std::size_t> (0.1 * rate);
+    for (std::size_t i = 0; i < to && i < response.size(); ++i)
+    {
+        auto v = response[i];
+        for (auto& stage : z)
+        {
+            const auto y = b0 * v + stage[0];
+            stage[0] = -a1 * y + stage[1];
+            stage[1] = b2 * v - a2 * y;
+            v = y;
+        }
+        if (i >= from)
+            energy += v * v;
+    }
+    return 10.0 * std::log10 (energy + 1e-24);
+}
+
+// A space's answer to a fifth of a second of A440.
+std::vector<double> noteThrough (int type, rumination::Spaces::Settings settings, double seconds)
+{
+    const auto space = std::make_unique<rumination::Spaces>();
+    space->prepare (rate);
+    settings.type = type;
+    space->set (settings);
+    std::vector<double> out (static_cast<std::size_t> (seconds * rate));
+    for (std::size_t i = 0; i < out.size(); ++i)
+    {
+        const auto x = i < static_cast<std::size_t> (0.2 * rate) ? 0.3f * static_cast<float> (std::sin (6.283185307179586 * 440.0 * static_cast<double> (i) / rate)) : 0.0f;
+        const auto o = space->tick ({ x, x });
+        out[i] = 0.5 * (o.left + o.right);
+    }
+    return out;
+}
+}
+
+TEST_CASE ("Library: Shimmer climbs: its octaves overtake the note", "[library]")
+{
+    rumination::Spaces::Settings full;
+    full.shimmer = 1.0f;
+    const auto heard = noteThrough (6, full, 2.2);
+    CHECK (bandEnergy (heard, 880.0, 1.5) > bandEnergy (heard, 440.0, 1.5) + 3.0);
+    CHECK (bandEnergy (heard, 1760.0, 2.0) > bandEnergy (heard, 440.0, 2.0) + 6.0);
+
+    rumination::Spaces::Settings none;
+    none.shimmer = 0.0f;
+    const auto plain = noteThrough (6, none, 1.2);
+    CHECK (bandEnergy (plain, 880.0, 1.0) < bandEnergy (plain, 440.0, 1.0) - 3.0);   // at 0 it still climbs a little: it is still Shimmer
+}
+
+TEST_CASE ("Library: Bright takes every space from dark to fully open", "[library]")
+{
+    for (int type = 1; type <= 7; ++type)
+    {
+        rumination::Spaces::Settings dark, open;
+        dark.highCut = 0.0f;
+        open.highCut = 1.0f;
+        dark.shimmer = open.shimmer = 0.0f;
+        const auto a = impulseOf (type, 1.0, dark), b = impulseOf (type, 1.0, open);
+        const auto tilt = [] (const std::vector<double>& r) { return bandEnergy (r, 8000.0, 0.0) - bandEnergy (r, 1000.0, 0.0); };
+        CAPTURE (type);
+        CHECK (tilt (b) > tilt (a) + 8.0);
+    }
+}
+
+TEST_CASE ("Library: moving Size, Decay and Pre-delay, or changing type, makes no crackle", "[library]")
+{
+    // A held 220 Hz tone; at 1 s a control jumps. What lies above 6 kHz stays far below the tone.
+    for (int type = 1; type <= 7; ++type)
+        for (int change = 0; change < 4; ++change)
+        {
+            const auto space = std::make_unique<rumination::Spaces>();
+            space->prepare (rate);
+            rumination::Spaces::Settings settings;
+            settings.type = type;
+            settings.shimmer = 0.0f;
+            space->set (settings);
+            const double step = 1.0 - std::exp (-6.283185307179586 * 6000.0 / rate);
+            double z[4] {}, worst = 0.0;
+            for (int i = 0; i < 2 * second; ++i)
+            {
+                if (i == second)
+                {
+                    auto moved = settings;
+                    if (change == 0) moved.size = 1.8f;
+                    if (change == 1) moved.decay = 2.5f;
+                    if (change == 2) moved.preDelayMs = 120.0f;
+                    if (change == 3) moved.type = type == 3 ? 4 : 3;
+                    space->set (moved);
+                }
+                const auto x = 0.3f * static_cast<float> (std::sin (6.283185307179586 * 220.0 * static_cast<double> (i) / rate));
+                auto v = static_cast<double> (space->tick ({ x, x }).left);
+                for (auto& stage : z)
+                {
+                    stage += step * (v - stage);
+                    v -= stage;
+                }
+                if (i > second / 2)
+                    worst = std::max (worst, std::abs (v));
+            }
+            CAPTURE (type, change);
+            CHECK (20.0 * std::log10 (worst + 1e-12) < -50.0);
+        }
+}
+
+TEST_CASE ("Library: Space swells in over a second, hangs for about 18 seconds, wider than the speakers", "[library]")
+{
+    const auto r = impulseOf (7, 14.0);
+    const auto windowEnergy = [&] (double from, double to) {
+        double e = 0.0;
+        for (auto i = static_cast<std::size_t> (from * rate); i < static_cast<std::size_t> (to * rate); ++i)
+            e += r[i] * r[i];
+        return 10.0 * std::log10 (e + 1e-24);
+    };
+    CHECK (windowEnergy (0.9, 1.0) > windowEnergy (0.0, 0.1) + 15.0);   // it swells
+    CHECK (windowEnergy (0.9, 1.0) > windowEnergy (0.4, 0.5) + 2.0);    // still growing after half a second
+    CHECK (decayAt (r, 500.0) > 15.0);
+    CHECK (decayAt (r, 500.0) < 21.0);
+    CHECK (decayAt (r, 125.0) < 0.8 * decayAt (r, 500.0));   // not woolly: the lows go first
+
+    const auto space = std::make_unique<rumination::Spaces>();
+    space->prepare (rate);
+    rumination::Spaces::Settings settings;
+    settings.type = 7;
+    space->set (settings);
+    double lr = 0.0, ll = 0.0, rr = 0.0;
+    for (int i = 0; i < 3 * second; ++i)
+    {
+        const auto x = i == 0 ? 1.0f : 0.0f;
+        const auto o = space->tick ({ x, x });
+        lr += static_cast<double> (o.left) * o.right;
+        ll += static_cast<double> (o.left) * o.left;
+        rr += static_cast<double> (o.right) * o.right;
+    }
+    CHECK (lr / std::sqrt (ll * rr) < -0.15);   // wider than the speakers
+}
+
+TEST_CASE ("Library: a plate's sheet carries highs ahead of lows, so every hit arrives as a falling whoosh", "[library]")
+{
+    const auto plate = impulseOf (4, 1.0), chamber = impulseOf (2, 1.0);
+    CHECK (arrivalAt (plate, 200.0, 0.01) > arrivalAt (plate, 6000.0, 0.01) + 0.003);
+    CHECK (std::abs (arrivalAt (chamber, 200.0, 0.01) - arrivalAt (chamber, 6000.0, 0.01)) < 0.001);
+}
+
+TEST_CASE ("Library: a room's first reflections are strong and spread through its first 15 ms", "[library]")
+{
+    const auto room = impulseOf (1, 1.0);
+    const auto energyIn = [&] (double from, double to) {
+        double e = 0.0;
+        for (auto i = static_cast<std::size_t> (from * rate); i < static_cast<std::size_t> (to * rate); ++i)
+            e += room[i] * room[i];
+        return e;
+    };
+    const auto first = energyIn (0.002, 0.004);
+    CHECK (10.0 * std::log10 (energyIn (0.005, 0.010) / first) > -6.0);   // no gap after the first bounce
+    CHECK (10.0 * std::log10 (energyIn (0.010, 0.015) / first) > -6.0);
+    CHECK (10.0 * std::log10 (energyIn (0.0, 0.08) / energyIn (0.08, 1.0)) > 9.0);   // more early than late
+}
+
+TEST_CASE ("Library: every reverb space is stereo in: a sound from one side is answered first from that side", "[library]")
+{
+    for (int type = 1; type <= 7; ++type)
+    {
+        CAPTURE (type);
+        for (const auto fromLeft : { true, false })
+        {
+            const auto space = std::make_unique<rumination::Spaces>();
+            space->prepare (rate);
+            rumination::Spaces::Settings settings;
+            settings.type = type;
+            space->set (settings);
+            Heard heard;
+            double left = 0.0, right = 0.0;
+            std::uint32_t noise = 7u;
+            int from = -1;   // its first 50 ms, from when it is first heard (Space swells in)
+            for (int i = 0; i < 3 * second; ++i)
+            {
+                noise = noise * 1664525u + 1013904223u;
+                const auto x = i < second / 100 ? static_cast<float> (noise >> 8) / 16777216.0f - 0.5f : 0.0f;
+                const auto out = space->tick (fromLeft ? rumination::Frame { x, 0.0f } : rumination::Frame { 0.0f, x });
+                heard.add (out);
+                if (from < 0 && std::max (std::abs (out.left), std::abs (out.right)) > 1e-3f)
+                    from = i;
+                if (from >= 0 && i < from + second / 20)
+                {
+                    left += static_cast<double> (out.left) * out.left;
+                    right += static_cast<double> (out.right) * out.right;
+                }
+            }
+            const auto lean = 10.0 * std::log10 (left / right);
+            CHECK (heard.sensible);
+            CHECK ((fromLeft ? lean : -lean) > 2.0);
+        }
+    }
+}
+
+namespace
+{
+// A deck with four seconds of a chord in it, frozen.
+struct DeckRig
+{
+    rumination::Deck deck;
+    rumination::Deck::Settings s;
+    std::vector<float> inL = std::vector<float> (128), inR = std::vector<float> (128), outL = std::vector<float> (128), outR = std::vector<float> (128);
+    float peak = 0.0f;
+
+    DeckRig()
+    {
+        deck.prepare (48000.0, 128, 10.0);
+        run (4.0, true);
+        s.record = false;
+    }
+
+    void run (double seconds, bool sound = false, float loud = 0.3f)
+    {
+        static int at = 0;
+        for (int b = 0; b < static_cast<int> (seconds * 48000.0 / 128.0); ++b)
+        {
+            for (int i = 0; i < 128; ++i, ++at)
+            {
+                const auto t = static_cast<float> (at) / 48000.0f;
+                inL[static_cast<std::size_t> (i)] = sound ? loud * std::sin (6.2831853f * 220.0f * t) : 0.0f;
+                inR[static_cast<std::size_t> (i)] = sound ? loud * std::sin (6.2831853f * 330.0f * t) : 0.0f;
+            }
+            deck.set (s);
+            deck.process (inL.data(), inR.data(), outL.data(), outR.data(), 128);
+            for (int i = 0; i < 128; ++i)
+                peak = std::max ({ peak, std::abs (outL[static_cast<std::size_t> (i)]), std::abs (outR[static_cast<std::size_t> (i)]) });
+        }
+    }
+
+    double lengthInSamples() const { return deck.read().size * static_cast<double> (deck.tape().length()); }
+};
+}
+
+TEST_CASE ("Library: Deck, free, Size is any length", "[library]")
+{
+    DeckRig rig;
+    rig.s.play = true;
+    rig.s.position = 0.0;
+    rig.s.size = 0.33;
+    rig.run (1.0);
+    const auto free = rig.lengthInSamples();
+    CHECK (std::abs (std::fmod (free, 24000.0)) > 100.0);
+    CHECK (std::abs (std::fmod (free, 24000.0) - 24000.0) > 100.0);
+    CHECK_FALSE (rig.deck.read().beat);
+
+}
+
+TEST_CASE ("Library: Deck, Eject empties the buffer once per press", "[library]")
+{
+    DeckRig rig;
+    CHECK (rig.deck.read().recorded > 3.9);
+    rig.s.eject = true;
+    rig.run (0.1);
+    CHECK (rig.deck.read().ejects == 1);
+    rig.s.eject = false;
+    rig.s.record = true;
+    rig.run (0.1);
+    CHECK (rig.deck.read().ejects == 1);
+    CHECK (rig.deck.read().recorded < 0.2);
+}
+
+TEST_CASE ("Library: Deck, stopped is silent from the window, and the ceiling never reaches 1", "[library]")
+{
+    DeckRig rig;
+    rig.s.balance = 1.0;   // only the window
+    rig.peak = 0.0f;
+    rig.run (0.5);
+    CHECK (rig.peak < 1e-4f);
+
+    rig.s.balance = 0.5;
+    rig.s.record = true;
+    rig.peak = 0.0f;
+    rig.run (0.5, true, 3.0f);
+    CHECK (rig.peak > 0.9f);
+    CHECK (rig.peak < 1.0f);
 }

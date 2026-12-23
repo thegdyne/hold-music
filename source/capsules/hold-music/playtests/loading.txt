@@ -1,0 +1,48 @@
+# A project or setting loaded into a copy that is already at work: it takes the loop there is in it, and nothing of what it
+# was doing. Run with open-starter's scripts/test-plugin.sh (its docs/PLAYTESTS.md has the steps).
+
+test Loaded while it records another take: the saved loop is there, whole, and in time
+input beats
+set Rec Off
+run 0.3 seconds
+set Rec On
+play
+run 3.9 bars
+set Rec Off
+run 1.5 bars
+save
+set Rec On
+run 1.4 bars
+load
+input off
+set Balance 100
+run 1 bar
+listen 9 bars
+expect sound
+expect loop 4 bars
+expect in time within 5 ms
+expect on the bar
+
+test Loaded while it plays another loop: the saved loop is there, whole, and in time
+input beats
+set Rec Off
+run 0.3 seconds
+set Rec On
+play
+run 3.9 bars
+set Rec Off
+run 1.5 bars
+save
+set Rec On
+run 1.4 bars
+set Rec Off
+run 2 bars
+load
+input off
+set Balance 100
+run 1 bar
+listen 9 bars
+expect sound
+expect loop 4 bars
+expect in time within 5 ms
+expect on the bar

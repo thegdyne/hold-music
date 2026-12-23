@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hold Music</title>
+<!-- Hold Music's page, made from sketch v42 (../handoff/prototype.html): the same panel, controls and screen, linked to
+     the plugin. Opened in a browser there is no plugin: the panel works, with no sound (the sketch has sound). -->
+<script type="module" src="./plugin/plugin.js"></script>
+<!-- The panel parts. These addresses work from disk and in the plugin (source/ui/PageFiles.cmake). -->
+<link rel="stylesheet" href="../../../library/rumination-lab/page/lab.css">
+<script src="../../../library/rumination-lab/page/parts/strips.js"></script>
+<script src="../../../library/rumination-lab/page/lab.js"></script>
+<script src="../../../library/rumination-lab/page/deck.js"></script>
+<style>
+/* The sketch's panel (library, sketch/sketch.css, its pictures in assets/), until Hold Music has a rendered faceplate. */
+/* For sketches: a panel drawn by the stylesheet, close to the rendered ones, that can be any size. */
+.panel {
+  position: relative; display: flex; flex-direction: column; gap: 14px; width: 1000px; padding: 16px 50px 24px;
+  border-radius: 10px; transform-origin: center center; flex-shrink: 0;
+  /* The raised cheeks, the shadow each throws, then the board. build_library.py --wood renders them. */
+  background:
+    url("assets/walnut_cheek_left.jpg") 0 0 / 26px max(1400px, 100%) no-repeat,
+    url("assets/walnut_cheek_right.jpg") 100% 0 / 26px max(1400px, 100%) no-repeat,
+    linear-gradient(90deg, rgba(0,0,0,0.62), transparent) 26px 0 / 11px 100% no-repeat,
+    linear-gradient(270deg, rgba(0,0,0,0.5), transparent) calc(100% - 26px) 0 / 3px 100% no-repeat,
+    url("assets/walnut_board.jpg") 50% 0 / max(1400px, 100%) max(1400px, 100%) #6a4024;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,235,200,0.2), inset 0 0 90px rgba(0,0,0,0.3);
+}
+/* A screw in each corner: the sheet's four quarters. */
+.panel::before {
+  content: ""; position: absolute; inset: 5px 33px; pointer-events: none;
+  border: 16px solid transparent; border-image: url("assets/panel_screws.png") 50% / 16px stretch;
+  filter: drop-shadow(1px 2px 1px rgba(0,0,0,0.7));
+}
+.panel > * { position: relative; }
+.panel-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 34px; }
+.panel-header > :last-child { justify-self: end; display: flex; align-items: center; gap: 10px; }
+.panel-row { display: flex; gap: 16px; align-items: stretch; }
+.panel-row > * { flex: 1; min-width: 0; }
+/* plate: painted metal with screws. well: cut into the wood. display: black glass in a brass frame. */
+.plate, .well { border-radius: 8px; padding: 14px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+.plate {
+  position: relative;
+  background: linear-gradient(160deg, #322c23, #262119 45%, #1f1b14);
+  box-shadow: 0 0 0 2px #0b0805, 0 2px 0 2px rgba(255,225,175,0.12), inset 0 1px 0 rgba(255,230,190,0.14), inset 0 0 30px rgba(0,0,0,0.35);
+}
+.plate::before, .plate::after {
+  content: ""; position: absolute; top: 6px; bottom: 6px; width: 8px; pointer-events: none;
+  background: radial-gradient(circle at 3px 3px, #dcbf85 0 0.5px, #8f7038 2.5px, #4a3616 3.8px, transparent 4.2px) 0 0 / 8px 8px no-repeat, radial-gradient(circle at 3px 3px, #dcbf85 0 0.5px, #8f7038 2.5px, #4a3616 3.8px, transparent 4.2px) 0 100% / 8px 8px no-repeat;
+}
+.plate::before { left: 6px; } .plate::after { right: 6px; }
+.well { background: url("assets/walnut_well.jpg") 50% 50% / max(1000px, 100%) max(600px, 100%) #4d2c17; box-shadow: inset 4px 5px 10px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(0,0,0,0.6), 0 1px 0 rgba(255,225,175,0.15); }
+.display {
+  background: #12120e; border-radius: 6px; overflow: hidden; border: 7px solid; border-color: #b4935c #7d6235 #6d5329 #a3834c;
+  box-shadow: 3px 5px 10px rgba(0,0,0,0.7), inset 4px 6px 14px #000;
+}
+.display canvas { display: block; width: 100%; height: 100%; }
+.controls { display: flex; justify-content: space-around; align-items: center; gap: 12px; flex-wrap: wrap; }
+.controls .ctrl, .controls .fader-ctrl { min-width: 74px; }
+.controls .ctrl { padding-top: 13px; }
+/* Grain's three settings: --knob is the middle of its knob, set once the page is laid out. */
+.grain-presets { position: absolute; left: var(--knob, 50%); top: 100%; margin-top: 14px; transform: translateX(-50%); }
+.grain-presets::before { content: ""; position: absolute; left: 12%; right: 12%; top: -9px; height: 5px; border: 2px solid rgba(224, 196, 143, 0.6); border-bottom: 0; border-radius: 4px 4px 0 0; }
+.grain-presets::after { content: ""; position: absolute; left: calc(50% - 1px); top: -14px; height: 6px; width: 2px; background: rgba(224, 196, 143, 0.6); }
+/* Eight knobs in a row: the long names kept clear of the MOD readouts beside them. */
+#w1Row .ctrl-label { letter-spacing: 0; transform: translateX(-4px); }
+.controls .ctrl > .cc-badge { top: -2px; right: auto; left: 50%; transform: translateX(-50%); }
+.controls .q-meter { min-width: 110px; }
+.controls.faders { flex-wrap: nowrap; align-items: stretch; height: 250px; }
+/* For the buttons that are hit while performing. */
+.controls.big { flex-wrap: nowrap; align-items: stretch; }
+.controls.big .pill-ctrl { flex: 1; }
+.controls.big .pill-btn { height: 62px; font-size: 20px; border-radius: 11px; }
+.plate .pill-ctrl, .well .pill-ctrl { min-width: 92px; }
+
+.sketch-bar {
+  position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; gap: 8px; align-items: center;
+  font: 11px var(--mono); color: #b8c2ba; white-space: nowrap;
+}
+.sketch-bar button { background: #1f2421; color: #f2e8cc; border: 1px solid #4d5950; border-radius: 4px; padding: 5px 10px; font: inherit; cursor: pointer; }
+.sketch-bar button:hover { border-color: #c59b43; }
+.sketch-bar button.active { background: #fbcf85; color: #2a1605; border-color: #ffd795; }
+.sketch-bar [data-say="error"]:not(:empty) { background: #7a1c10; color: #fff; border-radius: 4px; padding: 5px 10px; max-width: 620px; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+
+<style>
+.lab-readable .key-label { letter-spacing: 0.14em; color: #efdcb4; }
+</style>
+
+<div class="stage-wrap">
+<div class="panel" id="panel" style="width: 1580px;">
+  <div class="panel-header">
+    <div id="input"></div>
+    <div class="nameplate">Hold Music</div>
+    <div style="gap:12px;"><div id="holdEndButton"></div><div id="zoomButton"></div><div id="fineButton"></div><div id="ccButton"></div><div id="output"></div></div>
+  </div>
+
+  <div class="display" style="height: 500px;"><canvas id="screen" width="2400" height="960"></canvas></div>
+
+  <div class="panel-row">
+    <div class="plate float-label" style="flex: 1;">
+      <div class="section-label"><span>Transport</span></div>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 36px;">
+        <div class="transport" id="transport" style="padding: 2px 0 0;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-row">
+    <div class="well float-label" style="flex: 1;">
+      <div class="section-label" id="w1Label"><span>Window</span></div>
+      <div style="display: flex; align-items: center;">
+        <div style="flex: 1; padding: 30px 0 46px; min-width: 0;"><div class="controls" id="w1Row" style="flex-wrap: nowrap; justify-content: space-between; gap: 4px;"></div></div>
+        <div class="controls faders" id="w1Level" style="height: 168px; padding-right: 70px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-row">
+    <div class="plate" style="flex: 1;" id="slices"></div>
+  </div>
+
+  <div class="panel-row">
+    <div class="plate" style="flex: 1.4;">
+      <div class="section-label fixed-buttons" id="spaceLabel"><span>Space</span></div>
+      <div id="spaceType" style="margin: 6px 0 0;"></div>
+      <div style="display: flex; align-items: center;">
+        <div class="controls" id="spaceRow" style="flex: 1; flex-wrap: nowrap; justify-content: space-evenly;"></div>
+        <div class="controls faders" id="spaceReturn" style="height: 196px; padding-right: 70px;"></div>
+      </div>
+    </div>
+    <div class="plate float-label" style="flex: 0.42;">
+      <div class="section-label"><span>Modulation</span></div>
+      <div class="controls" id="modRow" style="height: 100%;"></div>
+    </div>
+    <div class="plate" style="flex: 0 0 360px;">
+      <div class="section-label fixed-buttons" id="mixLabel"><span>Mix</span></div>
+      <div class="controls faders" id="mixRow" style="height: 196px;"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+const plugin = window.plugin;   // undefined in a browser
+// One buffer, recording up to 10 minutes, and a window into it, played in grains so Speed and Pitch are apart, cut
+// into slices. Worked from a tape deck's transport. Every window knob and Level has an attenuverter (withMods), all
+// moved by one Rossler at Rate, each a different phase of it.
+const position = { name: "Position", min: 0, max: 1, unit: "%", help: "Where this window starts in the buffer. Fully left is the oldest sound" };
+const size = { name: "Size", min: 0, max: 1, unit: "%", skew: 0.3, help: "How long the window is, as a part of all that is recorded. Fully right is all of it. Position slides it along, keeping this length up to the newest sound" };
+const pitch = { name: "Pitch", min: -24, max: 24, def: 0, unit: "st", help: "Plays this window higher or lower, in semitones" };
+const speed = { name: "Speed", min: -2, max: 2, def: 1, unit: "x",
+  help: "How fast this window plays through, without changing its pitch. 1 as recorded, 0 holds one spot, below 0 backwards" };
+const grain = { name: "Grain", min: 0.01, max: 0.5, def: 0.0427, unit: "s", skew: 0.5,
+  help: "How long each grain of the stretch is. Short keeps drums tight; long is smooth on pads and voices. Every grain is lined up on the sound, so it stays clean at any length" };
+const pan = { name: "Pan", min: -1, max: 1, def: 0, unit: "",
+  help: "Where this window sits, left to right. In the middle both sides at full; to one side the other side goes" };
+const level = { name: "Level", min: 0, max: 1, unit: "%", help: "How loud this window is" };
+const gain = { name: "Gain", min: 0, max: 36, def: 0, unit: "dB",
+  help: "Makes the recorded loop louder, for a take that came in quiet: up to 36 dB. Past full level it saturates, thicker and crunchier rather than louder. Level comes after it" };
+const send = { name: "FX Send", min: 0, max: 1, unit: "%",
+  help: "How much of this window goes to the Space, after its Level and Pan. Each slice's FX Send adds to it" };
+
+const c = Lab.controls(Lab.withMods([
+  { id: "input_level", name: "Input",     min: -24,  max: 12,  def: 0,    unit: "dB", cc: 28, help: "How loud the input is going into the buffer" },
+  { id: "input_mute",  name: "Mute",      kind: "toggle", def: 0, cc: 116, help: "Silences the input: you don't hear it and it isn't recorded. The loop carries on" },
+
+  // The window: all of the buffer to start
+  { id: "position_1",  ...position, def: 0,    cc: 21 },
+  { id: "size_1",      ...size,     def: 1,    cc: 22 },
+  { id: "pitch_1",     ...pitch,               cc: 24 },
+  { id: "speed_1",     ...speed,               cc: 23 },
+  { id: "grain_1",     ...grain,               cc: 25 },
+  { id: "pan_1",       ...pan,                 cc: 26 },
+  { id: "send_1",      ...send,     def: 0,    cc: 27 },
+  { id: "gain_1",      ...gain },
+  { id: "level_1",     ...level,    def: 1,    cc: 51 },
+
+  // The slice deck: transport, slices, each slice's own settings (the library, deck.js)
+  ...Lab.deck.controls({ sync: true }),
+
+  { id: "zoom",        name: "Zoom",      kind: "toggle", def: 0, cc: 98,
+    help: "Zoom: lit, the close-up goes right in on the window's start while you move Position, and on its end while you move Size, for a last close tweak. Off, it shows the whole window with its slices, so you can line them up against the hits. FINE (or Shift) makes the moves finer either way. Shift-click Position or Size to look at its edge without moving it (with Zoom off, for two seconds). Key: Z" },
+  { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
+    help: "Hold End: off, turning Position slides the whole window along the buffer, keeping its length (up to the newest sound). On, turning Position trims only the window's start and its end stays put. Holding Alt (Option) while you turn Position does the same" },
+
+  // Grains: on or off, then how they sound
+  { id: "space_type",   name: "Type",   labels: ["Room", "Chamber", "Hall", "Plate", "Spring", "Shimmer", "Space"], def: 2, cc: 117,
+    help: "Which space the FX Sends go to" },
+  { id: "space_size",   name: "Size",   min: 0.5, max: 2, def: 1.15, unit: "x", cc: 52, help: "How big the space is, against its type's own" },
+  { id: "space_decay",  name: "Decay",  min: 0.5, max: 2, def: 1.6, unit: "x", cc: 53, help: "How long it rings, against its type's own" },
+  { id: "space_tone",   name: "Tone",   min: 0, max: 1, def: 0.5, unit: "%", cc: 54, help: "Dark to bright. In the middle, the type's own" },
+  { id: "space_return", name: "Return", min: 0, max: 1, def: 1, unit: "%", cc: 55, help: "How loud the space comes back. The window's and each slice's FX Send say how much goes in" },
+  { id: "space_reset",  name: "Reset",  kind: "trigger", cc: 95, help: "Puts Size, Decay, Tone and Return back" },
+  { id: "space_mod_reset", name: "Reset Mod", kind: "trigger", cc: 96, help: "Turns the Space's small modulation knobs to 0" },
+  { id: "grain_tight",  name: "Tight",  kind: "trigger", cc: 113, help: "Grain 20 ms: drums and anything sharp" },
+  { id: "grain_normal", name: "Normal", kind: "trigger", cc: 114, help: "Grain 43 ms: the stretch as it always was" },
+  { id: "grain_smooth", name: "Smooth", kind: "trigger", cc: 115, help: "Grain 150 ms: pads, voices, drones" },
+
+  // Modulation
+  { id: "speed",       name: "Rate",      min: 0.01, max: 2,   def: 0.15, unit: "",   cc: 57, skew: 0.4,
+    help: "How fast the modulation (the Rossler on the screen) moves. The small knob beside each control says how far it moves that one" },
+
+  // Mix
+  { id: "balance",     name: "Balance",   min: 0,    max: 1,   def: 1,  unit: "%",  cc: 56,
+    help: "While a loop plays. Up: only the loop. In the middle, the loop and the input, both at full. Down: only the input. While nothing plays you hear the input in full, wherever this is" },
+
+  // What the close-up looks at: the whole window, or with FINE held right in on its start (Position) or end (Size).
+  { id: "edge",        name: "Edge",      labels: ["Window", "Start", "End"], def: 0 },
+
+  // Resets, in panel order
+  { id: "w1_reset",     name: "Reset",     kind: "trigger", cc: 111, help: "Puts the window's knobs and Level back where they start" },
+  { id: "w1_mod_reset", name: "Reset Mod", kind: "trigger", cc: 112, help: "Turns the window's small modulation knobs to 0, so nothing in it moves" },
+  { id: "mix_reset",    name: "Reset",     kind: "trigger", cc: 118, help: "Puts Balance back up: only the loop while it plays" },
+  { id: "mix_mod_reset", name: "Reset Mod", kind: "trigger", cc: 97, help: "Turns Balance's small modulation knob to 0" },
+  { id: "fine",         name: "Fine",      kind: "toggle",  cc: 99 }
+], { except: ["speed", ...Lab.deck.unmodded] }));
+
+const put = (id, part) => { document.getElementById(id).appendChild(part.el); return part; };
+// The deck set of knobs and fader caps, to go with the transport keys (the brass ones until they are rendered).
+Lab.look({ knob: "knob_deck", knob_small: "knob_deck_small", fader_cap: "fader_cap_deck", ticks: "#a49d90", track: "#6f6a60", amountSize: 36, amountLabel: "MOD", readable: "large", headers: "inline",
+  fader: { track: 30, cap: [46, 34] } });
+// Each window has its colour, on its knobs and its box on the screen.
+const colours = [["var(--amber)", "244, 184, 72"], ["var(--cyan)", "120, 205, 215"], ["var(--coral)", "232, 118, 92"]];
+
+// What the screen last showed: Size says how long its window is in seconds.
+let last = null, redraw = () => {};   // redraw: the plugin's, once linked
+let hover = 0, dragging = null, keeping = false;   // the screen's edge under the mouse and its drag; Hold End at work
+const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v < 60 ? v.toFixed(v < 10 ? 2 : 1) + " s"
+  : Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
+const BUFFER = 600;   // seconds: Lab's buffer, as long as it goes
+// In time with your DAW, Speed steps through the values that keep the beat. The plugin says what beats there are.
+const inTime = () => (last?.beats ?? 0) > 0;
+const steppedNow = () => inTime() && last.following;
+// A length in quarter notes, as bars where it is whole bars.
+const barsAndBeats = (beats, bar) => {
+  const bars = beats / bar, whole = Math.abs(bars - Math.round(bars)) < 0.01;
+  return whole ? Math.round(bars) + (Math.round(bars) === 1 ? " bar" : " bars") : +beats.toFixed(2) + (beats === 1 ? " beat" : " beats");
+};
+const SPEEDS = [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2];
+const stepped = v => SPEEDS.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+for (const w of [1]) {
+  c["pitch_" + w].text = () => { const n = Math.round(c["pitch_" + w].getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
+  c["size_" + w].text = () => {
+    if (!last) return Math.round(c["size_" + w].getNormalisedValue() * 100) + "%";
+    return inTime() ? barsAndBeats(last.beats, last.bar) : seconds(last.windows[w - 1].size * BUFFER);
+  };
+  c["speed_" + w].text = () => (steppedNow() ? stepped(c["speed_" + w].getScaledValue()) : c["speed_" + w].getScaledValue()).toFixed(2) + "x";
+  c["grain_" + w].text = () => Math.round(c["grain_" + w].getScaledValue() * 1000) + " ms";
+  // Shift-drag on Position and Size: a millisecond a pixel, however long the recording, so the start and end can be
+  // put exactly on a hit. Position is a part of all that is recorded; Size a part (skewed) of what lies after the start.
+  const MS = 0.001;
+  c["position_" + w].finer = travel => last ? last.recorded / (travel * MS) : 0;
+  c["size_" + w].finer = travel => {
+    if (!last) return 0;
+    const after = Math.max(0, last.recorded - 0.04), k = 1 / 0.3;   // Size is a part of all that is recorded
+    const n = Math.max(1e-6, c["size_" + w].getNormalisedValue());
+    return after * k * Math.pow(n, k - 1) / (travel * MS);
+  };
+  c.lock_send.text = () => Math.round(c.lock_send.getScaledValue() * 100) + "%";
+  c["send_" + w].text = () => Math.round(c["send_" + w].getScaledValue() * 100) + "%";
+  c["gain_" + w].text = () => "+" + c["gain_" + w].getScaledValue().toFixed(1) + " dB";
+  c["pan_" + w].text = () => { const p = Math.round(c["pan_" + w].getScaledValue() * 100); return p === 0 ? "C" : (p < 0 ? "L " : "R ") + Math.abs(p); };
+}
+
+put("input", Lab.input(c, { mute: false, size: 48 }));
+const out = put("output", Lab.output());
+put("fineButton", Lab.fineButton(c.fine));
+put("ccButton", Lab.ccSwitch());
+
+for (const w of [1]) {
+  const colour = colours[w - 1][0];
+  const positionKnob = put(`w${w}Row`, Lab.knob(c["position_" + w], { colour }));
+  const sizeKnob = put(`w${w}Row`, Lab.knob(c["size_" + w], { colour }));
+  // Shift-click (no drag) Position to look at the window's start, Size its end, without moving either. With ZOOM on
+  // the close-up stays there; off, it goes back to the whole window after a moment. A Shift-drag is a fine move, and
+  // with ZOOM off keeps the whole window in view.
+  let glance = 0;
+  for (const [part, edge] of [[positionKnob, 1], [sizeKnob, 2]])
+    part.el.addEventListener("pointerdown", e => {
+      if (!e.shiftKey || e.button !== 0) return;
+      const x = e.clientX, y = e.clientY;
+      window.addEventListener("pointerup", up => {
+        if (Math.hypot(up.clientX - x, up.clientY - y) > 3) return;
+        clearTimeout(glance);
+        c.edge.setScaledValue(edge);
+        if (!c.zoom.isOn()) glance = setTimeout(() => { if (!c.zoom.isOn()) c.edge.setScaledValue(0); }, 2000);
+      }, { once: true });
+    }, { capture: true });
+  put(`w${w}Row`, Lab.knob(c["speed_" + w], { colour }));
+  put(`w${w}Row`, Lab.knob(c["pitch_" + w], { colour }));
+  // Grain, with its three settings under it: lit while the knob is on one.
+  const grainKnob = Lab.knob(c["grain_" + w], { colour });
+  const grainBox = document.createElement("div");
+  grainBox.style.cssText = "position: relative;";
+  grainBox.appendChild(grainKnob.el);
+  const grainPresets = [["grain_tight", 0.02], ["grain_normal", 0.0427], ["grain_smooth", 0.15]];
+  const presetRow = Lab.presets(c["grain_" + w], grainPresets.map(([id, s]) => [c[id].name, s]), { help: grainPresets.map(([id]) => c[id].help) }).el;
+  // Under the knob itself, not the knob and its MOD, and tied to its name by a bracket (.grain-presets).
+  presetRow.classList.add("grain-presets");
+  for (const [id, s] of grainPresets) c[id].valueChangedEvent.addListener(() => { if (c[id].isOn()) c["grain_" + w].setScaledValue(s); });
+  presetRow.id = "grainPresets";
+  grainBox.appendChild(presetRow);
+  document.getElementById(`w${w}Row`).appendChild(grainBox);
+  const crown = grainKnob.el.querySelector(".ctrl-main");
+  presetRow.style.setProperty("--knob", crown.offsetLeft + crown.offsetWidth / 2 - 4 + "px");
+  put(`w${w}Row`, Lab.knob(c["pan_" + w], { colour }));
+  put(`w${w}Row`, Lab.knob(c["send_" + w], { colour }));
+  put(`w${w}Row`, Lab.knob(c["gain_" + w], { colour }));
+
+  put(`w${w}Level`, Lab.fader(c["level_" + w]));
+  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "send", "gain", "level"].map(id => `${id}_${w}`) },
+    { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "send", "gain", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
+  // ZOOM lit: the close-up goes right in on the edge last moved, Position the window's start, Size its end. Off, it
+  // shows the whole window with its slices, FINE or not.
+  for (const id of ["position", "size"])
+    c[`${id}_${w}`].valueChangedEvent.addListener(() => {
+      // A drag on the screen sets both edges itself, and says which it moves; Hold End's own Size move isn't a Size move.
+      if (dragging || keeping) return;
+      if (id === "position") keepEnd(w);
+      if (c.zoom.isOn()) c.edge.setScaledValue(id === "position" ? 1 : 2);
+    });
+}
+
+// The slice deck's page, from the library (deck.js): the transport with SYNC, and the Slices section.
+const transport = Lab.deck.transport(c, document.getElementById("transport"), { sync: true, inputMute: true, sound: !!plugin });
+const deckSlices = Lab.deck.slices(c, document.getElementById("slices"), { sound: !!plugin });
+const { locks, count: sliceCount, offBits, selected, pick, addOrTake } = deckSlices;
+const isChosen = k => selected() >= 0 && deckSlices.editing().includes(k);
+const sliceControls = deckSlices.sliceControls;
+put("holdEndButton", Lab.button(c.hold_end));
+put("zoomButton", Lab.button(c.zoom));
+put("spaceType", Lab.choice(c.space_type));
+for (const id of ["space_size", "space_decay", "space_tone"]) put("spaceRow", Lab.knob(c[id], { colour: "var(--cyan)" }));
+put("spaceReturn", Lab.fader(c.space_return));
+put("spaceLabel", Lab.resets(c, [{ id: "space_reset", knobs: ["space_size", "space_decay", "space_tone", "space_return"] },
+  { id: "space_mod_reset", knobs: ["space_size_mod", "space_decay_mod", "space_tone_mod", "space_return_mod"], toZero: true }]));
+put("modRow", Lab.knob(c.speed, { colour: "var(--cyan)" }));
+put("mixRow", Lab.fader(c.balance));
+put("mixLabel", Lab.resets(c, [{ id: "mix_reset", knobs: ["balance"] }, { id: "mix_mod_reset", knobs: ["balance_mod"], toZero: true }]));
+
+// Every control shows whether it is working, waiting or doing nothing, and why (Lab.working).
+let said = "", saidOver = 0;
+const say = text => {
+  said = text;
+  clearTimeout(saidOver);
+  saidOver = setTimeout(() => { said = ""; redraw(); }, 5000);
+  redraw();
+};
+const at0 = id => Math.abs(c[id].getScaledValue()) < 0.0005;
+const playing = () => c.play.isOn() || c.rev.isOn();
+const sliced = () => sliceCount() > 0;
+const heardAsRecorded = () => !!last?.heard && !last.stretching && !(sliced() && locks.some(s => s.semitones || s.reverse || s.pitchVary || s.reverseVary));
+const nothingSent = () => at0("send_1") && at0("send_1_mod") && !(sliced() && locks.some(s => s.send > 0 || s.sendVary > 0));
+const noReturn = () => at0("space_return") && at0("space_return_mod");
+const all = (ids, f) => Object.fromEntries(ids.map(id => [id, f]));
+let showing = 0;
+// Rec marking a loop, or a project opening, moves Position and Size: nobody turned them, so their notes stay quiet then.
+let loopedAt = -1e9;
+const turned = () => performance.now() - loopedAt > 800;
+const showWorking = () => {
+  working.show();
+  document.getElementById("grainPresets").classList.toggle("idle-ctrl", heardAsRecorded());
+};
+const working = Lab.working(c, {
+  say,
+  idle: {
+    rtz: () => last?.heard && last.following && last.beats > 0 && last.speeds[0] === 1 && Math.abs(last.bar / last.beats - Math.round(last.bar / last.beats)) < 0.01 && last.beats <= last.bar + 0.01
+      ? "RTZ goes back to the start on the next bar. This loop fits in a bar, so it is already there on every bar." : "",
+    ...all(["position_1", "size_1"], () => last && !last.on ? "Recording: when you press Rec again, the loop sets Position and Size itself." : ""),
+    ...all(["grain_1"], () => heardAsRecorded()
+      ? "Grain does nothing here: Speed is 1, Pitch is 0 and the tempo is as recorded, so you hear the recording itself." : ""),
+    ...all(["space_type", "space_size", "space_decay", "space_tone", "space_return"], () => nothingSent()
+      ? "Nothing is going to the Space. Turn up the window's or a slice's FX Send." : ""),
+    send_1: () => noReturn() ? "The Space isn't heard: turn up its Return." : "",
+    ...all(["lock_chance", "lock_pitch", "lock_retrig", "lock_nudge", "lock_level", "lock_send", "lock_rev", "lock_vpitch", "lock_vretrig", "lock_vnudge", "lock_vlevel", "lock_vsend", "lock_vrev"],
+      () => sliced() && selected() === -2 ? "No slice is selected. Press a slice key, or All." : ""),
+    speed: () => Object.keys(c).every(id => !id.endsWith("_mod") || at0(id)) ? "Nothing is being modulated. Turn up one of the small MOD knobs." : "",
+    balance: () => !playing() || (last && !last.on) ? "Balance works while a loop plays. Until then you hear the input in full." : ""
+  },
+  waits: {
+    play: () => last?.again === 1 && !playing() ? "Stopped by your DAW: it plays again when your DAW does." : "",
+    rev: () => last?.again === -1 && !playing() ? "Stopped by your DAW: it plays backwards again when your DAW does." : "",
+    rtz: () => last?.restarting ? "RTZ: back to the start on the next bar." : "",
+    speed_1: () => last?.joining ? "Speed is back at 1: the loop joins your DAW again on the next bar." : ""
+  },
+  notes: {
+    gain_1: () => { const loudest = last?.on ? Math.max(0, ...last.zoom) * Math.pow(10, c.gain_1.getScaledValue() / 20) : 0;
+      return !at0("gain_1") && loudest > 0.8 ? "The loop is at full level: from here Gain makes it crunchier, not louder. Level sets how loud it is." : ""; },
+    speed_1: () => steppedNow() ? "In time with your DAW, Speed moves in steps that keep the beat: 0, 0.25, 0.5, 1 and 2, either way." : "",
+    size_1: () => turned() && !holding() && last?.on && inTime() ? "On the beat, Size moves in whole bars, then beats, up to what was recorded." : "",
+    position_1: () => turned() && last?.on && inTime() ? holding() ? "Hold End: the end stays, and the start moves so the loop is 1, 2, 4 or more whole bars." : "On the beat, Position moves a beat at a time, as far as what was recorded." : ""
+  }
+});
+// What was said about one state goes when the transport leaves it.
+for (const id of ["rec", "play", "rev", "eject"]) c[id].valueChangedEvent.addListener(() => { said = ""; });
+for (const id of Object.keys(c)) c[id].valueChangedEvent.addListener(() => {
+  if (showing) return;
+  showing = requestAnimationFrame(() => { showing = 0; showWorking(); });
+});
+
+// Hold End (the button, or Ctrl or Alt held): Position moves the start towards an end that stays put, so a loop's end
+// can be found first and its start brought up to it. Each window's end is taken when holding starts.
+const keys = { ctrl: false, alt: false };
+let heldEnds = null;
+const holding = () => c.hold_end.isOn() || keys.ctrl || keys.alt;
+const holdChanged = () => { if (!holding()) heldEnds = null; else if (!heldEnds && last) heldEnds = last.windows.map(w => w.begin + w.size); };
+function keepEnd(w) {
+  if (plugin || !holding() || !last) return;   // in the plugin, the capsule keeps the end (works with the window closed)
+  keeping = true;
+  try { keepEndNow(w); } finally { keeping = false; }
+}
+// Size moved by itself while holding: the end it holds is the new one.
+c.size_1.valueChangedEvent.addListener(() => {
+  if (keeping || !holding() || !heldEnds || !last) return;
+  const first = last.first;
+  const begin = first + c.position_1.getScaledValue() * (1 - first), least = 0.04 / 600;
+  heldEnds[0] = Math.min(1, begin + least + c.size_1.getScaledValue() * Math.max(0, 1 - first - least));
+});
+function keepEndNow(w) {
+  if (!heldEnds) holdChanged();
+  const first = last.first, end = heldEnds[w - 1], least = 0.04 / 600;
+  const wanted = first + c["position_" + w].getScaledValue() * (1 - first), begin = Math.min(wanted, end - least);
+  if (wanted > begin + 1e-9) return c["position_" + w].setScaledValue((begin - first) / Math.max(1e-9, 1 - first));   // stops at the end
+  c["size_" + w].setScaledValue(Math.max(0, Math.min(1, (end - begin - least) / Math.max(1e-9, 1 - first - least))));
+}
+for (const type of ["keydown", "keyup"]) window.addEventListener(type, e => { keys.ctrl = e.ctrlKey; keys.alt = e.altKey; holdChanged(); altHolds(); });
+window.addEventListener("blur", () => { keys.ctrl = keys.alt = false; holdChanged(); altHolds(); });
+// In the plugin, Alt held turns Hold End on for as long as it is held (unless it was on already), so the capsule does it.
+let altTurnedOn = false;
+function altHolds() {
+  if (!plugin) return;
+  if (keys.alt && !c.hold_end.isOn()) { altTurnedOn = true; c.hold_end.setNormalisedValue(1); }
+  else if (!keys.alt && altTurnedOn) { altTurnedOn = false; c.hold_end.setNormalisedValue(0); }
+}
+c.hold_end.valueChangedEvent.addListener(holdChanged);
+c.hold_end.valueChangedEvent.addListener(() => { loopedAt = performance.now(); });   // the plugin moves the knobs to the loop then
+// Ctrl-click on a Mac would open a menu over the knob; with Hold End it is a drag instead.
+document.addEventListener("contextmenu", e => { if (e.ctrlKey) e.preventDefault(); });
+
+// Z turns ZOOM on or off.
+window.addEventListener("keydown", e => {
+  if (e.target.closest?.("input, textarea, select") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key !== "z" && e.key !== "Z") return;
+  c.zoom.setNormalisedValue(c.zoom.isOn() ? 0 : 1);
+  e.preventDefault();
+});
+// ZOOM on starts on the window's start; off goes back to the whole window.
+c.zoom.valueChangedEvent.addListener(() => {
+  if (!c.zoom.isOn()) c.edge.setScaledValue(0);
+  else if (Math.round(c.edge.getScaledValue()) === 0) c.edge.setScaledValue(1);
+});
+
+
+const canvas = document.getElementById("screen"), ctx = canvas.getContext("2d");
+const ink = a => `rgba(235, 220, 180, ${a})`;
+const mono = (weight, px) => `${weight} ${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+
+// Which sketch this page was made from, shown on the screen (../handoff/prototype.html).
+const SKETCH = "v42";
+
+// Where the Rossler has been, for the picture of it.
+const trail = [];
+
+// Where things are on the screen, in its own pixels, for dragging.
+// The height the panel's controls gave up goes to the close-up (and some to the whole strip).
+const closeArea = { x: 40, y: 345, w: 2400 - 80 - 360 - 40, h: 535 }, wholeArea = { x: 40, y: 168, w: closeArea.w, h: 112 };
+const BUFFER_LEAST = 0.04 / 600;   // a window's shortest, as a part of the buffer
+
+const sliceAtOld = (p, w) => {
+  if (!last || p.y < closeArea.y || p.y > closeArea.y + closeArea.h) return -1;
+  const n = sliceCount(), win = last.windows[w - 1];
+  if (n < 2) return -1;
+  const at = last.zoomFrom + (p.x - closeArea.x) / closeArea.w * (last.zoomTo - last.zoomFrom), into = (at - win.begin) / win.size;
+  return into < 0 || into >= 1 ? -1 : Math.min(n - 1, Math.floor(into * n));
+};
+// Clicking a slice turns it off or on; dragging across more sets them the same way.
+const sliceAt = p => sliceAtOld(p, 1);
+// Clicking a slice selects it; with Mute lit it mutes or unmutes it, and dragging does the same to more.
+let painting = null;
+const paint = k => {
+  if (!painting || k < 0) return;
+  const bits = offBits(), now = painting.off ? bits | (1 << k) : bits & ~(1 << k);
+  if (now !== bits) c.off_1.setScaledValue(now);
+};
+
+// Drag a window's start or end in the close-up: the start keeps the end where it is. Shift (or FINE) moves it 12
+// times less. Clicking a slice turns it off or on.
+const canvasPoint = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; };
+const edgeAt = p => {
+  if (!last || p.y < closeArea.y - 30 || p.y > closeArea.y + closeArea.h + 4) return 0;
+  const w = last.windows[last.focus], span = Math.max(1e-6, last.zoomTo - last.zoomFrom);
+  const X = part => closeArea.x + (part - last.zoomFrom) / span * closeArea.w;
+  const toStart = Math.abs(p.x - X(w.begin)), toEnd = Math.abs(p.x - X(w.begin + w.size));
+  return Math.min(toStart, toEnd) > 44 ? 0 : toStart <= toEnd ? 1 : 2;   // about 14 screen pixels either side in the plugin
+};
+canvas.addEventListener("pointermove", e => {
+  const p = canvasPoint(e);
+  if (painting) return paint(sliceAt(p));
+  if (!dragging) {
+    const next = edgeAt(p);
+    if (next !== hover) { hover = next; redraw(); }
+    canvas.style.cursor = hover ? "ew-resize" : last && sliceAt(p) >= 0 ? "pointer" : "default";
+    return;
+  }
+  // Each movement counts for whether Shift (or FINE) is down then, so pressing or letting go of it mid-drag never jumps.
+  const fine = e.shiftKey || c.fine.isOn() ? 12 : 1;
+  const moved = (p.x - dragging.x) / closeArea.w * dragging.span / fine, first = last.first, n = dragging.window;
+  dragging.x = p.x;
+  let { begin, end } = dragging;
+  if (dragging.which === 1) begin = dragging.begin = Math.min(Math.max(first, begin + moved), end - BUFFER_LEAST);
+  else end = dragging.end = Math.min(Math.max(begin + BUFFER_LEAST, end + moved), 1);
+  if (c.zoom.isOn()) c.edge.setScaledValue(dragging.which);
+  if (dragging.which === 1) c["position_" + n].setScaledValue(Math.max(0, Math.min(1, (begin - first) / Math.max(1e-9, 1 - first))));
+  if (dragging.which === 1 && plugin && c.hold_end.isOn()) return;   // the plugin keeps the end
+  c["size_" + n].setScaledValue(Math.max(0, Math.min(1, (end - begin - BUFFER_LEAST) / Math.max(1e-9, 1 - first - BUFFER_LEAST))));
+});
+canvas.addEventListener("pointerdown", e => {
+  if (!last) return;
+  const p = canvasPoint(e), which = edgeAt(p);
+  if (which) {
+    const w = last.windows[last.focus];
+    dragging = { which, window: last.focus + 1, x: p.x, begin: w.begin, end: w.begin + w.size, span: last.zoomTo - last.zoomFrom };
+    // On its beats, the start is dragged with the end held (Hold End, for as long as the drag), so the end stays put.
+    if (which === 1 && plugin && inTime() && !c.hold_end.isOn()) { dragging.holds = true; c.hold_end.setNormalisedValue(1); }
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
+  const k = sliceAt(p);
+  if (k >= 0 && !c.mute.isOn() && !e.altKey) return e.shiftKey ? addOrTake(k) : pick(k);
+  if (k >= 0) {
+    painting = { off: !((offBits() >> k) & 1) };
+    paint(k);
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
+  if (p.y < wholeArea.y || p.y > wholeArea.y + wholeArea.h) return;
+  const ws = Math.max(1e-6, last.wholeTo - last.wholeFrom), at = last.wholeFrom + (p.x - wholeArea.x) / wholeArea.w * ws;
+  void at;
+});
+const letGo = () => { if (dragging?.holds) c.hold_end.setNormalisedValue(0); dragging = null; painting = null; };
+
+canvas.addEventListener("pointerup", letGo);
+canvas.addEventListener("pointercancel", letGo);
+
+// The screen: what it is doing in words; the whole buffer with each window's box; a close-up of the window last
+// touched, where the hits can be seen; and the Rossler moving the windows.
+function draw(t) {
+  // Gain as the sound has it (Deck.h, boostOf): the window is drawn as loud as it plays, before Level.
+  const boost = Math.pow(10, c.gain_1.getScaledValue() / 20), knee = 1 - 0.5 * Math.min(1, boost - 1), room = Math.max(1e-6, 1 - knee);
+  const gained = v => { const a = v * boost; return boost === 1 || a <= knee ? a : knee + room * Math.tanh((a - knee) / room); };
+  const W = canvas.width, H = canvas.height, left = 40, scope = 360, wide = W - 80 - scope - 40;
+  ctx.fillStyle = "#12120e";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.font = mono(700, 60);
+  ctx.fillStyle = t.on ? "#ff8f5a" : ink(0.85);
+  ctx.fillText(t.headline, left, 66);
+  ctx.font = mono(500, 34);
+  ctx.fillStyle = said ? "#ffac45" : ink(0.7);   // what a control just moved has to say, before the rest
+  ctx.fillText(said || t.hint, left, 112, wide);
+
+  const close = closeArea;
+  // All that is recorded, oldest on the left, with a box for each window in its colour. Places come as parts of the
+  // whole 10 minutes; the strip shows only the part with sound in it.
+  const whole = wholeArea;
+  const wf = t.wholeFrom, ws = Math.max(1e-6, t.wholeTo - t.wholeFrom);
+  t.windows.forEach((win, k) => Lab.waveBox(ctx, whole, {
+    wave: boost === 1 ? t.wave : t.wave.map((v, i) => { const at = wf + i / t.wave.length * ws; return at >= win.begin && at <= win.begin + win.size ? gained(v) : v; }),
+    begin: (win.begin - wf) / ws, size: win.size / ws, head: (win.head - wf) / ws, on: t.on && win.heard,
+    colour: colours[k][1], bars: k === 0 }));
+  // Where Rec's loop will start: a red line on the strip (dashed at the press while it waits for the first hit).
+  if (t.startMark) {
+    const x = whole.x + (t.startMark.at - wf) / ws * whole.w;
+    ctx.save();
+    ctx.strokeStyle = "#ff5a4a";
+    ctx.lineWidth = 4;
+    if (t.startMark.waiting) ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.moveTo(x, whole.y - 6); ctx.lineTo(x, whole.y + whole.h + 6); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.font = mono(600, 30);
+  ctx.fillStyle = ink(0.55);
+  ctx.fillText(`RECORDED: ${seconds(t.recorded)} OF ${seconds(BUFFER)}   ${seconds(ws * BUFFER)} AGO`, left, 152);
+  ctx.textAlign = "right";
+  ctx.fillText(t.on ? "END OF THE RECORDING" : "NOW", left + wide, 152);
+  ctx.textAlign = "left";
+
+  // The close-up: the focused window, a quarter of its length either side, drawn from the sound itself. Where it
+  // sits in the whole buffer is marked under the strip. Its start and end are thin lines with a tab each, to drag;
+  // the other windows are bands along the bottom, so nothing covers an edge.
+  const k = t.focus, zf = t.zoomFrom, span = Math.max(1e-6, t.zoomTo - t.zoomFrom), win = t.windows[k];
+  ctx.fillStyle = `rgba(${colours[k][1]}, 0.5)`;
+  ctx.fillRect(left + (zf - wf) / ws * wide, whole.y + whole.h + 10, Math.max(3, span / ws * wide), 4);
+  const X = part => close.x + (part - zf) / span * close.w;
+  const startX = X(win.begin), endX = X(win.begin + win.size);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(close.x, close.y - 30, close.w, close.h + 40);
+  ctx.clip();
+  ctx.fillStyle = `rgba(${colours[k][1]}, 0.10)`;
+  ctx.fillRect(startX, close.y, endX - startX, close.h);
+  const bar = close.w / t.zoom.length;
+  for (let i = 0; i < t.zoom.length; i++) {
+    const at = close.x + i * bar, inside = at >= startX && at <= endX, tall = Math.max(2, Math.min(1, (inside ? gained(t.zoom[i]) : t.zoom[i]) * 1.3) * close.h);
+    ctx.fillStyle = inside ? "rgba(242, 235, 217, 0.9)" : "rgba(242, 235, 217, 0.25)";
+    ctx.fillRect(at, close.y + (close.h - tall) / 2, Math.max(1, bar - 1), tall);
+  }
+  // In time: a line at each bar line inside the window.
+  if (t.beats > 0) {
+    ctx.fillStyle = "rgba(120, 205, 215, 0.55)";
+    for (let at = (t.bar - t.beatInBar) % t.bar; at < t.beats - 0.01; at += t.bar)
+      if (at > 0.01) ctx.fillRect(startX + (endX - startX) * at / t.beats - 1, close.y, 3, close.h);
+  }
+  // Its slices: a line between each, and the off ones dark with a cross.
+  const n = sliceCount(), bits = offBits();
+  for (let s = 0; s < n; s++) {
+    // Where it is heard: its start (and the next one's) moved by Nudge.
+    const at = j => (j + (j < n ? locks[j].nudge : locks[0].nudge)) / n;
+    const x0 = startX + (endX - startX) * at(s), x1 = startX + (endX - startX) * at(s + 1);
+    // Its locks, along the top: chance as a bar, then pitch, reverse, retrig and level when they aren't plain.
+    const own = locks[s], marks = [];
+    if (own.semitones) marks.push((own.semitones > 0 ? "+" : "") + own.semitones);
+    if (own.reverse) marks.push("REV");
+    if (own.retrig > 1) marks.push("x" + own.retrig);
+    if (own.level < 0.995) marks.push(Math.round(own.level * 100) + "%");
+    if (own.nudge) marks.push((own.nudge > 0 ? ">" : "<") + Math.round(Math.abs(own.nudge) * 100));
+    ctx.fillStyle = "rgba(255, 172, 69, 0.85)";
+    if (own.chance < 0.995) ctx.fillRect(x0 + 4, close.y + 4, Math.max(2, (x1 - x0 - 8) * own.chance), 5);
+    ctx.font = mono(700, 30);
+    ctx.fillText(marks.join(" "), x0 + 6, close.y + 40, x1 - x0 - 10);
+    if (isChosen(s)) {
+      ctx.strokeStyle = selected() === s ? "#ffac45" : "rgba(255, 172, 69, 0.6)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(x0 + 2, close.y + 2, x1 - x0 - 4, close.h - 4);
+    }
+    if ((bits >> s) & 1) {
+      ctx.fillStyle = "rgba(18, 18, 14, 0.78)";
+      ctx.fillRect(x0, close.y, x1 - x0, close.h);
+      ctx.strokeStyle = `rgba(${colours[k][1]}, 0.35)`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x0 + 6, close.y + 6); ctx.lineTo(x1 - 6, close.y + close.h - 6);
+      ctx.moveTo(x1 - 6, close.y + 6); ctx.lineTo(x0 + 6, close.y + close.h - 6);
+      ctx.stroke();
+    }
+    if (s > 0) {
+      ctx.fillStyle = `rgba(${colours[k][1]}, 0.55)`;
+      ctx.fillRect(x0 - 1, close.y, 2, close.h);
+    }
+  }
+  t.windows.forEach((other, j) => {
+    if (j === k) return;
+    ctx.fillStyle = `rgba(${colours[j][1]}, ${other.heard ? 0.7 : 0.35})`;
+    ctx.fillRect(X(other.begin), close.y + close.h - 8 - 10 * (j > k ? j - 1 : j), Math.max(2, other.size / span * close.w), 6);
+  });
+  if (t.on && win.heard) {
+    ctx.fillStyle = "rgba(255, 143, 90, 0.8)";
+    ctx.fillRect(X(win.head) - 1, close.y, 2, close.h);
+  }
+  for (const [x, which] of [[startX, 1], [endX, 2]]) {
+    const lit = hover === which || dragging?.which === which || t.edge === which;
+    ctx.fillStyle = `rgb(${colours[k][1]})`;
+    ctx.globalAlpha = lit ? 1 : 0.8;
+    ctx.fillRect(x - 1, close.y - 4, 2, close.h + 8);
+    ctx.beginPath();   // a tab above the line, pointing into the window
+    ctx.moveTo(x, close.y - 26);
+    ctx.lineTo(x + (which === 1 ? 18 : -18), close.y - 26);
+    ctx.lineTo(x, close.y - 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  ctx.fillStyle = `rgb(${colours[k][1]})`;
+  const looking = ["", "   START (POSITION)", "   END (SIZE)"][t.edge];
+  const beats = t.beats > 0 ? ` (${barsAndBeats(t.beats, t.bar).toUpperCase()})` : "";
+  ctx.fillText(`CLOSE-UP${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s${beats}   SPEED ${t.speeds[k].toFixed(2)}x   GRAIN ${t.grain} MS${n ? `   ${n} SLICES, ${[...Array(n).keys()].filter(s => (bits >> s) & 1).length} OFF` : ""}`, left, 322, wide);
+  // Exactly where the edges are, under them, and the length between.
+  const exact = part => { const v = (1 - part) * BUFFER; return v < 60 ? v.toFixed(3) + " s" : seconds(v); };
+  ctx.font = mono(600, 30);
+  ctx.textAlign = "left";
+  ctx.fillText(`START ${exact(win.begin)} AGO`, Math.min(Math.max(close.x, startX), close.x + close.w - 700), 920);
+  ctx.textAlign = "right";
+  ctx.fillText(`END ${exact(win.begin + win.size)} AGO`, Math.max(Math.min(close.x + close.w, endX), close.x + 700), 952);
+  ctx.textAlign = "left";
+
+  // The modulation: the Rossler, where it is now and where it has been.
+  const cx = W - 40 - scope / 2, cy = 520, r = scope / 2 - 20;
+  ctx.fillStyle = ink(0.55);
+  ctx.fillText("MODULATION", cx - scope / 2, 152);
+  ctx.strokeStyle = ink(0.12);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(cx - scope / 2, cy - scope / 2, scope, scope);
+  trail.forEach(([x, y], i) => {
+    ctx.fillStyle = `rgba(120, 205, 215, ${0.05 + 0.6 * i / trail.length})`;
+    ctx.fillRect(cx + x * r - 2, cy - y * r - 2, 4, 4);
+  });
+  if (trail.length) {
+    const [x, y] = trail[trail.length - 1];
+    ctx.fillStyle = "#78cdd7";
+    ctx.beginPath(); ctx.arc(cx + x * r, cy - y * r, 9, 0, 7); ctx.fill();
+  }
+
+  // Which plugin, and the sketch it was made from, top right.
+  ctx.font = mono(500, 22);
+  ctx.fillStyle = ink(0.35);
+  ctx.textAlign = "right";
+  ctx.fillText((plugin ? plugin.productName.toUpperCase() + "   " : "") + "FROM SKETCH " + SKETCH, W - 40, 40);
+  ctx.textAlign = "left";
+}
+const still = { begin: 0, size: 1, head: 0, heard: false };
+draw({ on: false, headline: "RECORDING", hint: "It keeps the last 10 minutes. Press Rec to stop recording.", wave: new Float32Array(800),
+  zoom: new Float32Array(800), zoomFrom: 0, zoomTo: 1, wholeFrom: 0, wholeTo: 1, recorded: 0, speeds: [1], grain: 43, focus: 0, edge: 0,
+  windows: [still] });
+
+Lab.fit(document.getElementById("panel"), ...(plugin ? [0, 0] : [40, 100]));
+
+// The plugin: every control that is a parameter linked to it, and the screen from what the capsule sends (live() in
+// ../Capsule.h). The capsule does the transport and the count keys (deck.js, { sound: true }). Opened in a browser
+// there is no plugin: the panel works, with no sound.
+if (plugin) {
+  for (const [id, control] of Object.entries(c)) if (plugin.parameters.includes(id)) plugin.link(id, control);
+  let ejects = null, ejectedUntil = 0, redrawing = false;
+  // What the page changes by itself (picking or muting slices, their settings, the close-up's edge) shows at once,
+  // even while the plugin has nothing new to send.
+  redraw = () => {
+    if (redrawing || !last) return;
+    redrawing = true;
+    requestAnimationFrame(() => { redrawing = false; last.edge = Math.round(c.edge.getScaledValue()); draw(last); });
+  };
+  for (const id of ["gain_1", "selected", "off_1", "slices_1", "edge", ...Object.keys(c).filter(id => id.startsWith("lock_"))])
+    c[id].valueChangedEvent.addListener(redraw);
+  plugin.onLive((live, changed) => {
+    if (changed.includes("out")) out.hit(live.out);
+    if (changed.includes("in")) c.input_level.showPeak?.(live.in);
+    if (changed.includes("moved")) Lab.showMoved(c, live.moved);
+    if (!["reading", "picture", "wave", "zoom", "drift", "mark", "beats"].some(name => changed.includes(name))) return;
+    if (!live.reading || !live.picture || !live.wave || !live.zoom || !live.drift) return;
+    // Places come in seconds into the buffer (finer than parts of it would arrive); the screen works in parts.
+    const [beginS, sizeS, headS, heard, frozen, recorded, speed, ejected] = live.reading, p = live.picture.map(s => s / BUFFER);
+    const [begin, size, head] = [beginS / BUFFER, sizeS / BUFFER, headS / BUFFER];
+    const mark = live.mark || [0, 0, BUFFER], [toBar, following, beats, bar, beatInBar, waitingBeats, restarting, joining, stretching, again] = live.beats || [0, 0, 0, 4, 0, 0, 0, 0, 0, 0];
+    transport.host(following > 0.5);
+    // The screen says EJECTED for about a tenth of a second after an Eject.
+    if (ejects !== null && ejected !== ejects) ejectedUntil = performance.now() + 110;
+    ejects = ejected;
+    const on = frozen > 0.5, fw = { begin, size, head, heard: heard > 0.5 };
+    let headline, hint;
+    if (performance.now() < ejectedUntil) {
+      headline = "EJECTED";
+      hint = "The buffer is empty and recording again. Play something, then press Rec to stop recording.";
+    } else if (on && !c.play.isOn() && !c.rev.isOn()) {
+      headline = "STOPPED";
+      hint = again === 2 ? "Your DAW stopped, so the take ended on its last whole bar. Press Play to hear it."
+        : again ? "Stopped by your DAW: it plays again when your DAW does."
+        : "Press Play to hear it, or Rev for backwards. Your DAW starting won't. Rec records again, from now.";
+    } else if (on) {
+      headline = fw.heard ? (c.rev.isOn() ? "PLAYING BACKWARDS" : "PLAYING") : "PLAYING: LEVEL DOWN";
+      hint = !fw.heard ? "Bring up Level to hear the window." : sliceCount() === 0 ? "Speed slows or reverses it without changing its pitch. Slices cuts it into parts you can turn off."
+        : "Pick a slice (its key, or click it here) and set its Chance, Pitch, Level, Retrig and Rev; Mute mutes it. Alt-drag here mutes several.";
+      if (fw.heard && c.sync.isOn() && !(beats > 0))
+        hint = "SYNC is on, but your DAW wasn't playing for most of this part, so it has no beats: it plays free.";
+      else if (restarting > 0.5)
+        hint = "RTZ: back to the start on the next bar.";
+      else if (joining > 0.5)
+        hint = "Speed is back at 1: the loop joins your DAW again on the next bar.";
+      else if (fw.heard && beats > 0 && following < 0.5)
+        hint = "Your DAW is stopped: the loop plays on. It starts again on its bar when your DAW does.";
+    } else if (toBar > 0.5) {
+      headline = "RECORDING ON TO " + barsAndBeats(waitingBeats, bar || 4).toUpperCase();
+      hint = "Then it loops in time with your DAW.";
+    } else if (mark[0] > 0.5 && mark[1] > 0.5) {
+      headline = "RECORDING: WAITING FOR A HIT";
+      hint = "The loop will start on your first hit. Press Rec again on the downbeat to end it there and play it.";
+    } else if (mark[0] > 0.5) {
+      headline = "RECORDING FROM THE FIRST HIT";
+      hint = c.sync.isOn() && following > 0.5 ? "In time with your DAW: press Rec again near the end. The loop is the nearest of 1, 2, 4, 8, 16 or 32 bars."
+        : "The loop starts at the marker. Press Rec again on the downbeat to end it there and play it.";
+    } else {
+      headline = "RECORDING";
+      hint = "It keeps the last 10 minutes. Rec again or Play stops recording and plays it; Stop holds it.";
+    }
+    if (on && !last?.on) loopedAt = performance.now();
+    if (!on && c.input_mute.isOn() && performance.now() >= ejectedUntil) {
+      headline = "RECORDING SILENCE: INPUT MUTED";
+      hint = "Press IN MUTE to let the sound in.";
+    }
+    last = { on, headline, hint, wave: live.wave, zoom: live.zoom, wholeFrom: p[0], wholeTo: p[1], zoomFrom: p[2], zoomTo: p[3], recorded,
+      first: 1 - recorded / BUFFER, focus: 0, edge: Math.round(c.edge.getScaledValue()), speeds: [speed],
+      grain: Math.round(c.grain_1.getScaledValue() * 1000), windows: [fw],
+      beats, bar: bar || 4, beatInBar, following: following > 0.5, heard: fw.heard, restarting: restarting > 0.5, joining: joining > 0.5, stretching: stretching > 0.5, again,
+      startMark: !on && mark[0] + toBar > 0.5 ? { at: mark[2] / BUFFER, waiting: mark[1] > 0.5 } : null };
+    // Size's value, shown while Rec moves it, follows the loop once the plugin has said how long it is.
+    const showing = document.querySelector('[data-param="size_1"] .ctrl-label.val');
+    if (showing) showing.textContent = c.size_1.text();
+    trail.push([live.drift[0], live.drift[1]]);
+    if (trail.length > 150) trail.shift();
+    showWorking();
+    draw(last);
+  });
+}
+});
+</script>
+</body>
+</html>
