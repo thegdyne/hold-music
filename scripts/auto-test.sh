@@ -83,7 +83,10 @@ prove() {   # the new tests fail without the fixes
             cat "$work.one" >>"$log"
             for name in "${plays[@]}"; do
                 if grep -qxF "FAIL  $name" "$work.one"; then good=$((good + 1))
-                else say "PROVE: doesn't fail without the fix, so it proves nothing: $name"; fi
+                else
+                    say "PROVE: doesn't fail without the fix, so it proves nothing: $name"
+                    grep -E "^        note: " "$work.one" | tee -a "$log"
+                fi
             done
         else say "PROVE: couldn't build the plugin at $commit"; fi
     fi
