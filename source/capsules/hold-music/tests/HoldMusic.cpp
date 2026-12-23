@@ -607,6 +607,21 @@ float loudest (const std::vector<float>& sound, double from, double to)
 }
 }
 
+TEST_CASE ("Hold Music: the loop takes over from the input on the bar with its first hit heard once, no louder than the rest", "[capsule]")
+{
+    Rig rig { { { "sync", 1.0f }, { "balance", 100.0f }, { "rec", 0.0f }, { "play", 0.0f } } };
+    rig.hostPlaying = true;
+    const auto hits = hitsFrom (2.0);   // still coming in when the loop starts, at 10 s
+    rig.play (1.9, hits);
+    rig.values["rec"] = 1.0f;
+    rig.play (7.9, hits);
+    rig.values["rec"] = 0.0f;
+    const auto heard = rig.play (1.2, hits);   // from 9.8 s
+    const auto first = loudest (heard, 0.19, 0.3), second = loudest (heard, 0.69, 0.8);
+    CHECK (first < 1.15f * second);
+    CHECK (first > 0.85f * second);
+}
+
 TEST_CASE ("Hold Music: the host's Stop is Stop, and its Play plays again from the loop's bar, its first hit whole", "[capsule]")
 {
     auto rig = fourBarsInTime();
