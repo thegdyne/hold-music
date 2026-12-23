@@ -232,6 +232,55 @@ TEST_CASE ("Hold Music: Speed slows the window without changing its pitch, backw
     }
 }
 
+TEST_CASE ("Hold Music: Gain at 0 changes nothing; it lifts a quiet loop by what it says, never past full level, and not the input", "[capsule]")
+{
+    const auto peak = [] (const std::vector<float>& sound) {
+        auto most = 0.0f;
+        for (std::size_t i = 9600; i < sound.size(); ++i)
+            most = std::max (most, std::abs (sound[i]));
+        return static_cast<double> (most);
+    };
+    const auto quiet = [] (double t) { return 0.01 * std::sin (2.0 * std::numbers::pi * 220.0 * t); };   // -40 dB
+    const auto taken = [&] (const Input& sound) {
+        Rig rig { { { "balance", 100.0f } } };
+        rig.play (3.0, sound);
+        rig.values["rec"] = 0.0f;
+        rig.play (0.3, silence);
+        return rig;
+    };
+
+    auto rig = taken (quiet);
+    const auto plain = peak (rig.play (1.0, silence));
+    CHECK (std::abs (plain - 0.01) < 0.0005);
+    for (const auto dB : { 6.0f, 20.0f, 30.0f })
+    {
+        CAPTURE (dB);
+        rig.values["gain_1"] = dB;
+        const auto lifted = rig.play (1.0, silence);
+        CHECK (std::abs (20.0 * std::log10 (peak (lifted) / plain) - static_cast<double> (dB)) < 0.2);
+        CHECK (purity (lifted, 220.0, 24000) > 0.95);   // clean: it is under the knee
+    }
+    rig.values["gain_1"] = 0.0f;
+    rig.play (1.0, silence);
+    CHECK (std::abs (peak (rig.play (1.0, silence)) - plain) < 1.0e-5);
+
+    // A loud one, pushed all the way: up to full level and no further, and Level still turns it down.
+    auto loud = taken (note);
+    loud.values["gain_1"] = 36.0f;
+    const auto pushed = loud.play (1.0, silence);
+    CHECK (peak (pushed) > 0.85);
+    CHECK (peak (pushed) < 1.0);
+    CHECK (allSane (pushed));
+    loud.values["level_1"] = 25.0f;
+    loud.play (0.5, silence);
+    CHECK (peak (loud.play (1.0, silence)) < 0.3);
+
+    // What comes in isn't touched.
+    Rig fresh { { { "gain_1", 36.0f } } };
+    fresh.play (1.0, note);
+    CHECK (isInput (fresh.play (1.0, note), fresh.in));
+}
+
 TEST_CASE ("Hold Music: the transport is one key at a time, as a tape deck, from the capsule", "[capsule]")
 {
     auto rig = frozenNote();
@@ -337,7 +386,7 @@ TEST_CASE ("Hold Music: each Reset moves its own knobs, Reset Mod its attenuvert
 
 TEST_CASE ("Hold Music: with everything pushed and moving, nothing blows up", "[capsule]")
 {
-    Values pushed { { "balance", 100.0f }, { "speed", 2.0f }, { "level_1", 100.0f }, { "grain_1", 0.01f }, { "pitch_1", 24.0f },
+    Values pushed { { "balance", 100.0f }, { "speed", 2.0f }, { "level_1", 100.0f }, { "gain_1", 36.0f }, { "grain_1", 0.01f }, { "pitch_1", 24.0f },
                     { "send_1", 100.0f }, { "space_return", 100.0f }, { "space_decay", 2.0f }, { "space_type", 5.0f } };
     for (const auto* knob : capsule::param::floats)
         if (std::string (knob->id).ends_with ("_mod"))

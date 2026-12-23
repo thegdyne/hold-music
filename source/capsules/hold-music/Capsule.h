@@ -57,11 +57,12 @@ inline constexpr int slots = rumination::Deck::slots;
 // The Reset buttons: the knobs each one moves, as on the page. Knobs go back to where they start, attenuverters to 0.
 namespace reset
 {
-inline constexpr std::array<const params::FloatParameter*, 8> window { &param::position1, &param::size1, &param::pitch1, &param::speed1,
-                                                                       &param::grain1, &param::pan1, &param::send1, &param::level1 };
-inline constexpr std::array<const params::FloatParameter*, 8> windowMod { &param::position1Mod, &param::size1Mod, &param::pitch1Mod,
+inline constexpr std::array<const params::FloatParameter*, 9> window { &param::position1, &param::size1, &param::pitch1, &param::speed1,
+                                                                       &param::grain1, &param::pan1, &param::send1, &param::gain1,
+                                                                       &param::level1 };
+inline constexpr std::array<const params::FloatParameter*, 9> windowMod { &param::position1Mod, &param::size1Mod, &param::pitch1Mod,
                                                                           &param::speed1Mod, &param::grain1Mod, &param::pan1Mod,
-                                                                          &param::send1Mod, &param::level1Mod };
+                                                                          &param::send1Mod, &param::gain1Mod, &param::level1Mod };
 inline constexpr std::array<const params::FloatParameter*, 4> space { &param::spaceSize, &param::spaceDecay, &param::spaceTone,
                                                                       &param::spaceReturn };
 inline constexpr std::array<const params::FloatParameter*, 4> spaceMod { &param::spaceSizeMod, &param::spaceDecayMod,
@@ -81,12 +82,13 @@ inline constexpr std::array modulated {
     rumination::Target { &param::position1, &param::position1Mod }, rumination::Target { &param::size1, &param::size1Mod },
     rumination::Target { &param::pitch1, &param::pitch1Mod },       rumination::Target { &param::speed1, &param::speed1Mod },
     rumination::Target { &param::grain1, &param::grain1Mod },       rumination::Target { &param::pan1, &param::pan1Mod },
-    rumination::Target { &param::send1, &param::send1Mod },         rumination::Target { &param::level1, &param::level1Mod },
+    rumination::Target { &param::send1, &param::send1Mod },         rumination::Target { &param::gain1, &param::gain1Mod },
+    rumination::Target { &param::level1, &param::level1Mod },
     rumination::Target { &param::spaceSize, &param::spaceSizeMod }, rumination::Target { &param::spaceDecay, &param::spaceDecayMod },
     rumination::Target { &param::spaceTone, &param::spaceToneMod }, rumination::Target { &param::spaceReturn, &param::spaceReturnMod },
     rumination::Target { &param::balance, &param::balanceMod }
 };
-enum Moved : std::size_t { atPosition, atSize, atPitch, atSpeed, atGrain, atPan, atSend, atLevel, atSpaceSize, atSpaceDecay, atSpaceTone,
+enum Moved : std::size_t { atPosition, atSize, atPitch, atSpeed, atGrain, atPan, atSend, atGain, atLevel, atSpaceSize, atSpaceDecay, atSpaceTone,
                            atSpaceReturn, atBalance };
 using Targets = rumination::Targets<modulated.size()>;
 
@@ -733,6 +735,7 @@ private:
         d.grain = at (atGrain);
         d.pan = std::clamp (at (atPan), -1.0, 1.0);
         d.send = std::clamp (at (atSend) / 100.0, 0.0, 1.0);
+        d.boost = std::pow (10.0, std::clamp (at (atGain), 0.0, 36.0) / 20.0);
         d.level = std::clamp (at (atLevel) / 100.0, 0.0, 1.0);
         d.slices = sliceCounts[static_cast<std::size_t> (std::clamp (s.slices, 0, 4))];
         d.off = s.off;

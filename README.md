@@ -81,7 +81,9 @@ next bar.
   loop, and it plays again from its bar when your DAW does. Off, the loop is free: it runs from your first hit to the hit you let go on.
   A loop recorded while your DAW was stopped has no beats, and stays free.
 - **Window**, the part of the buffer you hear: **Position**, **Size**, **Speed** (-2 to 2, 0 holds one spot), **Pitch**, **Grain**
-  (Tight, Normal or Smooth stretching), **Pan**, **FX Send** and **Level**.
+  (Tight, Normal or Smooth stretching), **Pan**, **FX Send**, **Gain** and **Level**.
+  - **Gain** brings up a take that came in quiet, by up to 36 dB. Past full level it saturates: crunchier, not louder. Level
+    comes after it, so you can have it crushed and quiet.
   - **Hold End** keeps the end still while Position moves the start. Holding Alt does the same.
   - **ZOOM** goes right in on the edge you are moving.
   - You can drag the loop's start and end on the screen.

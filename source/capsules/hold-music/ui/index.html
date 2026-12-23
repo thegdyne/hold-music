@@ -58,6 +58,8 @@
 .controls { display: flex; justify-content: space-around; align-items: center; gap: 12px; flex-wrap: wrap; }
 .controls .ctrl, .controls .fader-ctrl { min-width: 74px; }
 .controls .ctrl { padding-top: 13px; }
+/* Eight knobs in a row: the long names kept clear of the MOD readouts beside them. */
+#w1Row .ctrl-label { letter-spacing: 0; transform: translateX(-4px); }
 .controls .ctrl > .cc-badge { top: -2px; right: auto; left: 50%; transform: translateX(-50%); }
 .controls .q-meter { min-width: 110px; }
 .controls.faders { flex-wrap: nowrap; align-items: stretch; height: 250px; }
@@ -153,6 +155,8 @@ const grain = { name: "Grain", min: 0.01, max: 0.5, def: 0.0427, unit: "s", skew
 const pan = { name: "Pan", min: -1, max: 1, def: 0, unit: "",
   help: "Where this window sits, left to right. In the middle both sides at full; to one side the other side goes" };
 const level = { name: "Level", min: 0, max: 1, unit: "%", help: "How loud this window is" };
+const gain = { name: "Gain", min: 0, max: 36, def: 0, unit: "dB",
+  help: "Makes the recorded loop louder, for a take that came in quiet: up to 36 dB. Past full level it saturates, thicker and crunchier rather than louder. Level comes after it" };
 const send = { name: "FX Send", min: 0, max: 1, unit: "%",
   help: "How much of this window goes to the Space, after its Level and Pan. Each slice's FX Send adds to it" };
 
@@ -168,6 +172,7 @@ const c = Lab.controls(Lab.withMods([
   { id: "grain_1",     ...grain,               cc: 25 },
   { id: "pan_1",       ...pan,                 cc: 26 },
   { id: "send_1",      ...send,     def: 0,    cc: 27 },
+  { id: "gain_1",      ...gain },
   { id: "level_1",     ...level,    def: 1,    cc: 51 },
 
   // The slice deck: transport, slices, each slice's own settings (the library, deck.js)
@@ -253,6 +258,7 @@ for (const w of [1]) {
   };
   c.lock_send.text = () => Math.round(c.lock_send.getScaledValue() * 100) + "%";
   c["send_" + w].text = () => Math.round(c["send_" + w].getScaledValue() * 100) + "%";
+  c["gain_" + w].text = () => "+" + c["gain_" + w].getScaledValue().toFixed(1) + " dB";
   c["pan_" + w].text = () => { const p = Math.round(c["pan_" + w].getScaledValue() * 100); return p === 0 ? "C" : (p < 0 ? "L " : "R ") + Math.abs(p); };
 }
 
@@ -296,10 +302,11 @@ for (const w of [1]) {
   document.getElementById(`w${w}Row`).appendChild(grainBox);
   put(`w${w}Row`, Lab.knob(c["pan_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["send_" + w], { colour }));
+  put(`w${w}Row`, Lab.knob(c["gain_" + w], { colour }));
 
   put(`w${w}Level`, Lab.fader(c["level_" + w]));
-  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "send", "level"].map(id => `${id}_${w}`) },
-    { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "send", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
+  put(`w${w}Label`, Lab.resets(c, [{ id: `w${w}_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "send", "gain", "level"].map(id => `${id}_${w}`) },
+    { id: `w${w}_mod_reset`, knobs: ["position", "size", "pitch", "speed", "grain", "pan", "send", "gain", "level"].map(id => `${id}_${w}_mod`), toZero: true }]));
   // ZOOM lit: the close-up goes right in on the edge last moved, Position the window's start, Size its end. Off, it
   // shows the whole window with its slices, FINE or not.
   for (const id of ["position", "size"])
@@ -374,6 +381,8 @@ const working = Lab.working(c, {
     speed_1: () => last?.joining ? "Speed is back at 1: the loop joins your DAW again on the next bar." : ""
   },
   notes: {
+    gain_1: () => { const loudest = last?.on ? Math.max(0, ...last.zoom) * Math.pow(10, c.gain_1.getScaledValue() / 20) : 0;
+      return !at0("gain_1") && loudest > 0.8 ? "The loop is at full level: from here Gain makes it crunchier, not louder. Level sets how loud it is." : ""; },
     speed_1: () => steppedNow() ? "In time with your DAW, Speed moves in steps that keep the beat: 0, 0.25, 0.5, 1 and 2, either way." : "",
     size_1: () => turned() && !holding() && last?.on && inTime() ? "On the beat, Size moves in whole bars, then beats, up to what was recorded." : "",
     position_1: () => turned() && last?.on && inTime() ? holding() ? "Hold End: the end stays, and the start moves so the loop is 1, 2, 4 or more whole bars." : "On the beat, Position moves a beat at a time, as far as what was recorded." : ""
@@ -533,6 +542,9 @@ canvas.addEventListener("pointercancel", letGo);
 // The screen: what it is doing in words; the whole buffer with each window's box; a close-up of the window last
 // touched, where the hits can be seen; and the Rossler moving the windows.
 function draw(t) {
+  // Gain as the sound has it (Deck.h, boostOf): the window is drawn as loud as it plays, before Level.
+  const boost = Math.pow(10, c.gain_1.getScaledValue() / 20), knee = 1 - 0.5 * Math.min(1, boost - 1), room = Math.max(1e-6, 1 - knee);
+  const gained = v => { const a = v * boost; return boost === 1 || a <= knee ? a : knee + room * Math.tanh((a - knee) / room); };
   const W = canvas.width, H = canvas.height, left = 40, scope = 360, wide = W - 80 - scope - 40;
   ctx.fillStyle = "#12120e";
   ctx.fillRect(0, 0, W, H);
@@ -550,7 +562,8 @@ function draw(t) {
   const whole = wholeArea;
   const wf = t.wholeFrom, ws = Math.max(1e-6, t.wholeTo - t.wholeFrom);
   t.windows.forEach((win, k) => Lab.waveBox(ctx, whole, {
-    wave: t.wave, begin: (win.begin - wf) / ws, size: win.size / ws, head: (win.head - wf) / ws, on: t.on && win.heard,
+    wave: boost === 1 ? t.wave : t.wave.map((v, i) => { const at = wf + i / t.wave.length * ws; return at >= win.begin && at <= win.begin + win.size ? gained(v) : v; }),
+    begin: (win.begin - wf) / ws, size: win.size / ws, head: (win.head - wf) / ws, on: t.on && win.heard,
     colour: colours[k][1], bars: k === 0 }));
   // Where Rec's loop will start: a red line on the strip (dashed at the press while it waits for the first hit).
   if (t.startMark) {
@@ -585,7 +598,7 @@ function draw(t) {
   ctx.fillRect(startX, close.y, endX - startX, close.h);
   const bar = close.w / t.zoom.length;
   for (let i = 0; i < t.zoom.length; i++) {
-    const at = close.x + i * bar, inside = at >= startX && at <= endX, tall = Math.max(2, Math.min(1, t.zoom[i] * 1.3) * close.h);
+    const at = close.x + i * bar, inside = at >= startX && at <= endX, tall = Math.max(2, Math.min(1, (inside ? gained(t.zoom[i]) : t.zoom[i]) * 1.3) * close.h);
     ctx.fillStyle = inside ? "rgba(242, 235, 217, 0.9)" : "rgba(242, 235, 217, 0.25)";
     ctx.fillRect(at, close.y + (close.h - tall) / 2, Math.max(1, bar - 1), tall);
   }
@@ -712,7 +725,7 @@ if (plugin) {
     redrawing = true;
     requestAnimationFrame(() => { redrawing = false; last.edge = Math.round(c.edge.getScaledValue()); draw(last); });
   };
-  for (const id of ["selected", "off_1", "slices_1", "edge", ...Object.keys(c).filter(id => id.startsWith("lock_"))])
+  for (const id of ["gain_1", "selected", "off_1", "slices_1", "edge", ...Object.keys(c).filter(id => id.startsWith("lock_"))])
     c[id].valueChangedEvent.addListener(redraw);
   plugin.onLive((live, changed) => {
     if (changed.includes("out")) out.hit(live.out);

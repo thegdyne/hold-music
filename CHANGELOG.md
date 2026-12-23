@@ -7,8 +7,9 @@ The first release.
 - **A 10 minute buffer, always recording, in stereo,** worked like a tape deck: Rec, Stop, Play, Rev, RTZ and Eject.
 - **SYNC:** loops of 1, 2, 4, 8, 16 or 32 bars, in time with the DAW through starts, stops, cycles, jumps and tempo changes. Off, the
   loop is free and snaps to your hits.
-- **One window** onto it: Position, Size, Speed, Pitch, Grain, Pan, FX Send and Level. Speed and Pitch don't affect each other, and hits
-  stay sharp when stretched. Hold End, and ZOOM on the edge being moved.
+- **One window** onto it: Position, Size, Speed, Pitch, Grain, Pan, FX Send, Gain and Level. Speed and Pitch don't affect each other, and hits
+  stay sharp when stretched. Hold End, and ZOOM on the edge being moved. Gain
+  lifts a quiet take after it is recorded, and saturates when pushed.
 - **Slices:** 2, 4, 8 or 16, each with its own Chance, Pitch, Retrig, Nudge, Level, FX Send and Rev, a Vary for each, and Mute. Each
   count remembers its own setup.
 - **Space:** a reverb from Room to Space, fed by the FX Sends.

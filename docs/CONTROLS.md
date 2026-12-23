@@ -20,6 +20,7 @@ How the signal path works: [ARCHITECTURE.md](ARCHITECTURE.md). Default MIDI CCs:
 | Grain | `grain_1` | Knob | 0 to 0.5 s | 0 s |
 | Pan | `pan_1` | Knob | -1 to 1 | 0 |
 | FX Send | `send_1` | Knob | 0 to 100 % | 0 % |
+| Gain | `gain_1` | Knob | 0 to 36 dB | 0 dB |
 | Window Level | `level_1` | Knob | 0 to 100 % | 100 % |
 | Off slices | `off_1` | Knob | 0 to 65535 | 0 |
 | Slice Chance | `lock_chance` | Knob | 0 to 100 % | 100 % |
@@ -254,6 +255,7 @@ How the signal path works: [ARCHITECTURE.md](ARCHITECTURE.md). Default MIDI CCs:
 | Grain Mod | `grain_1_mod` | Knob | -100 to 100 % | 0 % |
 | Pan Mod | `pan_1_mod` | Knob | -100 to 100 % | 0 % |
 | FX Send Mod | `send_1_mod` | Knob | -100 to 100 % | 0 % |
+| Gain Mod | `gain_1_mod` | Knob | -100 to 100 % | 0 % |
 | Window Level Mod | `level_1_mod` | Knob | -100 to 100 % | 0 % |
 | Space Size Mod | `space_size_mod` | Knob | -100 to 100 % | 0 % |
 | Space Decay Mod | `space_decay_mod` | Knob | -100 to 100 % | 0 % |
