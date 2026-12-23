@@ -25,7 +25,7 @@ HEAD is now at 6d11337 Play tests and debug sessions into main; a plugin can say
 -- Copy After Build
 -- Configuring done (1.6s)
 -- Generating done (0.2s)
--- Build files have been written to: /Users/garethmillar/src/open-starter-next-auto/Builds/local
+-- Build files have been written to: ~/src/open-starter-next-auto/Builds/local
 [0/2] Re-checking globbed directories...
 [1/18] Building CXX object CMakeFiles/Tests.dir/tests/DebugEvents.cpp.o
 [2/18] Building CXX object CMakeFiles/Tests.dir/tests/ArchitectureDocs.cpp.o
