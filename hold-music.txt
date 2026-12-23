@@ -1,6 +1,6 @@
-==> hold-music a2b258a, 23 Dec 12:01
-Previous HEAD position was 2e1e11b Ready for 0.1.0: README, changelog, the panel's picture and wording, the Mac release zip; the before-clock copies go
-HEAD is now at a2b258a Hold Music 0.1.0, to package [package]
+==> hold-music 5bf5ac3, 23 Dec 12:06
+Previous HEAD position was a2b258a Hold Music 0.1.0, to package [package]
+HEAD is now at 5bf5ac3 docs/CONTROLS.md from the plugin; the release zip's check [package]
 ==> Building the test host
 HEAD is now at b8f621f Play tests: the load test turns off what is on as the plugin opens, and says what it saw
 -- Configuring juceaide
@@ -13,7 +13,7 @@ HEAD is now at b8f621f Play tests: the load test turns off what is on as the plu
 -- Build files have been written to: /Users/garethmillar/src/open-starter-auto/Builds/play-test
 [0/2] Re-checking globbed directories...
 ninja: no work to do.
-HEAD is now at a2b258a Hold Music 0.1.0, to package [package]
+HEAD is now at 5bf5ac3 docs/CONTROLS.md from the plugin; the release zip's check [package]
 ==> Building the unit tests
 -- Version: 0.1.0
 -- CMake version: 4.5.1
@@ -36,323 +36,25 @@ HEAD is now at a2b258a Hold Music 0.1.0, to package [package]
 -- Setting "Always split block" to OFF
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
--- Configuring done (1.6s)
+-- Configuring done (1.7s)
 -- Generating done (0.2s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
 [0/2] Re-checking globbed directories...
 [1/3] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
 [2/3] Linking CXX executable Tests
 ==> Unit tests
-Randomness seeded to: 4037450278
+Randomness seeded to: 6611591
 ===============================================================================
 All tests passed (233528 assertions in 182 test cases)
 
 Filters: [.write-controls-doc] [.write-controls-doc]
-Randomness seeded to: 3154133238
+Randomness seeded to: 1303348590
 ===============================================================================
 All tests passed (2 assertions in 1 test case)
 
-==> docs/CONTROLS.md is out of date. It should be:
-# Controls reference
-
-**Generated from the plugin. Do not edit by hand.** It is regenerated when someone runs this, not on every build, so it can be behind the code:
-
-```bash
-scripts/run-in-container.sh ./build-linux/Tests "[.write-controls-doc]"
-```
-
-How the signal path works: [ARCHITECTURE.md](ARCHITECTURE.md). Default MIDI CCs: the capsule's `midi-map.json` (`source/capsules/<name>/midi-map.json`).
-
-## Every parameter
-
-| Control | Id | Type | Range | Default |
-|---|---|---|---|---|
-| Position | `position_1` | Knob | 0 to 100 % | 0 % |
-| Input | `input_level` | Knob | -24 to 12 dB | 0 dB |
-| Size | `size_1` | Knob | 0 to 100 % | 100 % |
-| Pitch | `pitch_1` | Knob | -24 to 24 st | 0 st |
-| Speed | `speed_1` | Knob | -2 to 2 x | 1 x |
-| Grain | `grain_1` | Knob | 0 to 0.5 s | 0 s |
-| Pan | `pan_1` | Knob | -1 to 1 | 0 |
-| FX Send | `send_1` | Knob | 0 to 100 % | 0 % |
-| Window Level | `level_1` | Knob | 0 to 100 % | 100 % |
-| Off slices | `off_1` | Knob | 0 to 65535 | 0 |
-| Slice Chance | `lock_chance` | Knob | 0 to 100 % | 100 % |
-| Slice Pitch | `lock_pitch` | Knob | -24 to 24 st | 0 st |
-| Slice Level | `lock_level` | Knob | 0 to 100 % | 100 % |
-| Slice FX Send | `lock_send` | Knob | 0 to 100 % | 0 % |
-| Slice Pitch Vary | `lock_vpitch` | Knob | 0 to 12 | 0 |
-| Slice Level Vary | `lock_vlevel` | Knob | 0 to 1 | 0 |
-| Slice Retrig Vary | `lock_vretrig` | Knob | 0 to 1 | 0 |
-| Slice Nudge Vary | `lock_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice Send Vary | `lock_vsend` | Knob | 0 to 1 | 0 |
-| Slice Rev Vary | `lock_vrev` | Knob | 0 to 1 | 0 |
-| Slice Nudge | `lock_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 1 Chance | `lock_0_chance` | Knob | 0 to 1 | 1 |
-| Slice 1 Pitch | `lock_0_pitch` | Knob | -24 to 24 | 0 |
-| Slice 1 Level | `lock_0_level` | Knob | 0 to 1 | 1 |
-| Slice 1 Rev | `lock_0_rev` | Knob | 0 to 1 | 0 |
-| Slice 1 Retrig | `lock_0_retrig` | Knob | 1 to 8 | 1 |
-| Slice 1 Nudge | `lock_0_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 1 FX Send | `lock_0_send` | Knob | 0 to 1 | 0 |
-| Slice 1 Pitch Vary | `lock_0_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 1 Level Vary | `lock_0_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 1 Retrig Vary | `lock_0_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 1 Nudge Vary | `lock_0_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 1 Send Vary | `lock_0_vsend` | Knob | 0 to 1 | 0 |
-| Slice 1 Rev Vary | `lock_0_vrev` | Knob | 0 to 1 | 0 |
-| Slice 2 Chance | `lock_1_chance` | Knob | 0 to 1 | 1 |
-| Slice 2 Pitch | `lock_1_pitch` | Knob | -24 to 24 | 0 |
-| Slice 2 Level | `lock_1_level` | Knob | 0 to 1 | 1 |
-| Slice 2 Rev | `lock_1_rev` | Knob | 0 to 1 | 0 |
-| Slice 2 Retrig | `lock_1_retrig` | Knob | 1 to 8 | 1 |
-| Slice 2 Nudge | `lock_1_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 2 FX Send | `lock_1_send` | Knob | 0 to 1 | 0 |
-| Slice 2 Pitch Vary | `lock_1_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 2 Level Vary | `lock_1_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 2 Retrig Vary | `lock_1_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 2 Nudge Vary | `lock_1_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 2 Send Vary | `lock_1_vsend` | Knob | 0 to 1 | 0 |
-| Slice 2 Rev Vary | `lock_1_vrev` | Knob | 0 to 1 | 0 |
-| Slice 3 Chance | `lock_2_chance` | Knob | 0 to 1 | 1 |
-| Slice 3 Pitch | `lock_2_pitch` | Knob | -24 to 24 | 0 |
-| Slice 3 Level | `lock_2_level` | Knob | 0 to 1 | 1 |
-| Slice 3 Rev | `lock_2_rev` | Knob | 0 to 1 | 0 |
-| Slice 3 Retrig | `lock_2_retrig` | Knob | 1 to 8 | 1 |
-| Slice 3 Nudge | `lock_2_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 3 FX Send | `lock_2_send` | Knob | 0 to 1 | 0 |
-| Slice 3 Pitch Vary | `lock_2_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 3 Level Vary | `lock_2_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 3 Retrig Vary | `lock_2_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 3 Nudge Vary | `lock_2_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 3 Send Vary | `lock_2_vsend` | Knob | 0 to 1 | 0 |
-| Slice 3 Rev Vary | `lock_2_vrev` | Knob | 0 to 1 | 0 |
-| Slice 4 Chance | `lock_3_chance` | Knob | 0 to 1 | 1 |
-| Slice 4 Pitch | `lock_3_pitch` | Knob | -24 to 24 | 0 |
-| Slice 4 Level | `lock_3_level` | Knob | 0 to 1 | 1 |
-| Slice 4 Rev | `lock_3_rev` | Knob | 0 to 1 | 0 |
-| Slice 4 Retrig | `lock_3_retrig` | Knob | 1 to 8 | 1 |
-| Slice 4 Nudge | `lock_3_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 4 FX Send | `lock_3_send` | Knob | 0 to 1 | 0 |
-| Slice 4 Pitch Vary | `lock_3_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 4 Level Vary | `lock_3_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 4 Retrig Vary | `lock_3_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 4 Nudge Vary | `lock_3_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 4 Send Vary | `lock_3_vsend` | Knob | 0 to 1 | 0 |
-| Slice 4 Rev Vary | `lock_3_vrev` | Knob | 0 to 1 | 0 |
-| Slice 5 Chance | `lock_4_chance` | Knob | 0 to 1 | 1 |
-| Slice 5 Pitch | `lock_4_pitch` | Knob | -24 to 24 | 0 |
-| Slice 5 Level | `lock_4_level` | Knob | 0 to 1 | 1 |
-| Slice 5 Rev | `lock_4_rev` | Knob | 0 to 1 | 0 |
-| Slice 5 Retrig | `lock_4_retrig` | Knob | 1 to 8 | 1 |
-| Slice 5 Nudge | `lock_4_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 5 FX Send | `lock_4_send` | Knob | 0 to 1 | 0 |
-| Slice 5 Pitch Vary | `lock_4_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 5 Level Vary | `lock_4_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 5 Retrig Vary | `lock_4_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 5 Nudge Vary | `lock_4_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 5 Send Vary | `lock_4_vsend` | Knob | 0 to 1 | 0 |
-| Slice 5 Rev Vary | `lock_4_vrev` | Knob | 0 to 1 | 0 |
-| Slice 6 Chance | `lock_5_chance` | Knob | 0 to 1 | 1 |
-| Slice 6 Pitch | `lock_5_pitch` | Knob | -24 to 24 | 0 |
-| Slice 6 Level | `lock_5_level` | Knob | 0 to 1 | 1 |
-| Slice 6 Rev | `lock_5_rev` | Knob | 0 to 1 | 0 |
-| Slice 6 Retrig | `lock_5_retrig` | Knob | 1 to 8 | 1 |
-| Slice 6 Nudge | `lock_5_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 6 FX Send | `lock_5_send` | Knob | 0 to 1 | 0 |
-| Slice 6 Pitch Vary | `lock_5_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 6 Level Vary | `lock_5_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 6 Retrig Vary | `lock_5_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 6 Nudge Vary | `lock_5_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 6 Send Vary | `lock_5_vsend` | Knob | 0 to 1 | 0 |
-| Slice 6 Rev Vary | `lock_5_vrev` | Knob | 0 to 1 | 0 |
-| Slice 7 Chance | `lock_6_chance` | Knob | 0 to 1 | 1 |
-| Slice 7 Pitch | `lock_6_pitch` | Knob | -24 to 24 | 0 |
-| Slice 7 Level | `lock_6_level` | Knob | 0 to 1 | 1 |
-| Slice 7 Rev | `lock_6_rev` | Knob | 0 to 1 | 0 |
-| Slice 7 Retrig | `lock_6_retrig` | Knob | 1 to 8 | 1 |
-| Slice 7 Nudge | `lock_6_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 7 FX Send | `lock_6_send` | Knob | 0 to 1 | 0 |
-| Slice 7 Pitch Vary | `lock_6_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 7 Level Vary | `lock_6_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 7 Retrig Vary | `lock_6_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 7 Nudge Vary | `lock_6_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 7 Send Vary | `lock_6_vsend` | Knob | 0 to 1 | 0 |
-| Slice 7 Rev Vary | `lock_6_vrev` | Knob | 0 to 1 | 0 |
-| Slice 8 Chance | `lock_7_chance` | Knob | 0 to 1 | 1 |
-| Slice 8 Pitch | `lock_7_pitch` | Knob | -24 to 24 | 0 |
-| Slice 8 Level | `lock_7_level` | Knob | 0 to 1 | 1 |
-| Slice 8 Rev | `lock_7_rev` | Knob | 0 to 1 | 0 |
-| Slice 8 Retrig | `lock_7_retrig` | Knob | 1 to 8 | 1 |
-| Slice 8 Nudge | `lock_7_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 8 FX Send | `lock_7_send` | Knob | 0 to 1 | 0 |
-| Slice 8 Pitch Vary | `lock_7_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 8 Level Vary | `lock_7_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 8 Retrig Vary | `lock_7_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 8 Nudge Vary | `lock_7_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 8 Send Vary | `lock_7_vsend` | Knob | 0 to 1 | 0 |
-| Slice 8 Rev Vary | `lock_7_vrev` | Knob | 0 to 1 | 0 |
-| Slice 9 Chance | `lock_8_chance` | Knob | 0 to 1 | 1 |
-| Slice 9 Pitch | `lock_8_pitch` | Knob | -24 to 24 | 0 |
-| Slice 9 Level | `lock_8_level` | Knob | 0 to 1 | 1 |
-| Slice 9 Rev | `lock_8_rev` | Knob | 0 to 1 | 0 |
-| Slice 9 Retrig | `lock_8_retrig` | Knob | 1 to 8 | 1 |
-| Slice 9 Nudge | `lock_8_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 9 FX Send | `lock_8_send` | Knob | 0 to 1 | 0 |
-| Slice 9 Pitch Vary | `lock_8_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 9 Level Vary | `lock_8_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 9 Retrig Vary | `lock_8_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 9 Nudge Vary | `lock_8_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 9 Send Vary | `lock_8_vsend` | Knob | 0 to 1 | 0 |
-| Slice 9 Rev Vary | `lock_8_vrev` | Knob | 0 to 1 | 0 |
-| Slice 10 Chance | `lock_9_chance` | Knob | 0 to 1 | 1 |
-| Slice 10 Pitch | `lock_9_pitch` | Knob | -24 to 24 | 0 |
-| Slice 10 Level | `lock_9_level` | Knob | 0 to 1 | 1 |
-| Slice 10 Rev | `lock_9_rev` | Knob | 0 to 1 | 0 |
-| Slice 10 Retrig | `lock_9_retrig` | Knob | 1 to 8 | 1 |
-| Slice 10 Nudge | `lock_9_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 10 FX Send | `lock_9_send` | Knob | 0 to 1 | 0 |
-| Slice 10 Pitch Vary | `lock_9_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 10 Level Vary | `lock_9_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 10 Retrig Vary | `lock_9_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 10 Nudge Vary | `lock_9_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 10 Send Vary | `lock_9_vsend` | Knob | 0 to 1 | 0 |
-| Slice 10 Rev Vary | `lock_9_vrev` | Knob | 0 to 1 | 0 |
-| Slice 11 Chance | `lock_10_chance` | Knob | 0 to 1 | 1 |
-| Slice 11 Pitch | `lock_10_pitch` | Knob | -24 to 24 | 0 |
-| Slice 11 Level | `lock_10_level` | Knob | 0 to 1 | 1 |
-| Slice 11 Rev | `lock_10_rev` | Knob | 0 to 1 | 0 |
-| Slice 11 Retrig | `lock_10_retrig` | Knob | 1 to 8 | 1 |
-| Slice 11 Nudge | `lock_10_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 11 FX Send | `lock_10_send` | Knob | 0 to 1 | 0 |
-| Slice 11 Pitch Vary | `lock_10_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 11 Level Vary | `lock_10_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 11 Retrig Vary | `lock_10_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 11 Nudge Vary | `lock_10_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 11 Send Vary | `lock_10_vsend` | Knob | 0 to 1 | 0 |
-| Slice 11 Rev Vary | `lock_10_vrev` | Knob | 0 to 1 | 0 |
-| Slice 12 Chance | `lock_11_chance` | Knob | 0 to 1 | 1 |
-| Slice 12 Pitch | `lock_11_pitch` | Knob | -24 to 24 | 0 |
-| Slice 12 Level | `lock_11_level` | Knob | 0 to 1 | 1 |
-| Slice 12 Rev | `lock_11_rev` | Knob | 0 to 1 | 0 |
-| Slice 12 Retrig | `lock_11_retrig` | Knob | 1 to 8 | 1 |
-| Slice 12 Nudge | `lock_11_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 12 FX Send | `lock_11_send` | Knob | 0 to 1 | 0 |
-| Slice 12 Pitch Vary | `lock_11_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 12 Level Vary | `lock_11_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 12 Retrig Vary | `lock_11_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 12 Nudge Vary | `lock_11_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 12 Send Vary | `lock_11_vsend` | Knob | 0 to 1 | 0 |
-| Slice 12 Rev Vary | `lock_11_vrev` | Knob | 0 to 1 | 0 |
-| Slice 13 Chance | `lock_12_chance` | Knob | 0 to 1 | 1 |
-| Slice 13 Pitch | `lock_12_pitch` | Knob | -24 to 24 | 0 |
-| Slice 13 Level | `lock_12_level` | Knob | 0 to 1 | 1 |
-| Slice 13 Rev | `lock_12_rev` | Knob | 0 to 1 | 0 |
-| Slice 13 Retrig | `lock_12_retrig` | Knob | 1 to 8 | 1 |
-| Slice 13 Nudge | `lock_12_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 13 FX Send | `lock_12_send` | Knob | 0 to 1 | 0 |
-| Slice 13 Pitch Vary | `lock_12_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 13 Level Vary | `lock_12_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 13 Retrig Vary | `lock_12_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 13 Nudge Vary | `lock_12_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 13 Send Vary | `lock_12_vsend` | Knob | 0 to 1 | 0 |
-| Slice 13 Rev Vary | `lock_12_vrev` | Knob | 0 to 1 | 0 |
-| Slice 14 Chance | `lock_13_chance` | Knob | 0 to 1 | 1 |
-| Slice 14 Pitch | `lock_13_pitch` | Knob | -24 to 24 | 0 |
-| Slice 14 Level | `lock_13_level` | Knob | 0 to 1 | 1 |
-| Slice 14 Rev | `lock_13_rev` | Knob | 0 to 1 | 0 |
-| Slice 14 Retrig | `lock_13_retrig` | Knob | 1 to 8 | 1 |
-| Slice 14 Nudge | `lock_13_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 14 FX Send | `lock_13_send` | Knob | 0 to 1 | 0 |
-| Slice 14 Pitch Vary | `lock_13_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 14 Level Vary | `lock_13_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 14 Retrig Vary | `lock_13_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 14 Nudge Vary | `lock_13_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 14 Send Vary | `lock_13_vsend` | Knob | 0 to 1 | 0 |
-| Slice 14 Rev Vary | `lock_13_vrev` | Knob | 0 to 1 | 0 |
-| Slice 15 Chance | `lock_14_chance` | Knob | 0 to 1 | 1 |
-| Slice 15 Pitch | `lock_14_pitch` | Knob | -24 to 24 | 0 |
-| Slice 15 Level | `lock_14_level` | Knob | 0 to 1 | 1 |
-| Slice 15 Rev | `lock_14_rev` | Knob | 0 to 1 | 0 |
-| Slice 15 Retrig | `lock_14_retrig` | Knob | 1 to 8 | 1 |
-| Slice 15 Nudge | `lock_14_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 15 FX Send | `lock_14_send` | Knob | 0 to 1 | 0 |
-| Slice 15 Pitch Vary | `lock_14_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 15 Level Vary | `lock_14_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 15 Retrig Vary | `lock_14_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 15 Nudge Vary | `lock_14_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 15 Send Vary | `lock_14_vsend` | Knob | 0 to 1 | 0 |
-| Slice 15 Rev Vary | `lock_14_vrev` | Knob | 0 to 1 | 0 |
-| Slice 16 Chance | `lock_15_chance` | Knob | 0 to 1 | 1 |
-| Slice 16 Pitch | `lock_15_pitch` | Knob | -24 to 24 | 0 |
-| Slice 16 Level | `lock_15_level` | Knob | 0 to 1 | 1 |
-| Slice 16 Rev | `lock_15_rev` | Knob | 0 to 1 | 0 |
-| Slice 16 Retrig | `lock_15_retrig` | Knob | 1 to 8 | 1 |
-| Slice 16 Nudge | `lock_15_nudge` | Knob | -0.5 to 0.5 | 0 |
-| Slice 16 FX Send | `lock_15_send` | Knob | 0 to 1 | 0 |
-| Slice 16 Pitch Vary | `lock_15_vpitch` | Knob | 0 to 12 | 0 |
-| Slice 16 Level Vary | `lock_15_vlevel` | Knob | 0 to 1 | 0 |
-| Slice 16 Retrig Vary | `lock_15_vretrig` | Knob | 0 to 1 | 0 |
-| Slice 16 Nudge Vary | `lock_15_vnudge` | Knob | 0 to 0.3 | 0 |
-| Slice 16 Send Vary | `lock_15_vsend` | Knob | 0 to 1 | 0 |
-| Slice 16 Rev Vary | `lock_15_vrev` | Knob | 0 to 1 | 0 |
-| Space Size | `space_size` | Knob | 0.5 to 2 x | 1.2 x |
-| Space Decay | `space_decay` | Knob | 0.5 to 2 x | 1.6 x |
-| Space Tone | `space_tone` | Knob | 0 to 100 % | 50 % |
-| Space Return | `space_return` | Knob | 0 to 100 % | 100 % |
-| Rate | `speed` | Knob | 0 to 2 | 0.1 |
-| Balance | `balance` | Knob | 0 to 100 % | 100 % |
-| Position Mod | `position_1_mod` | Knob | -100 to 100 % | 0 % |
-| Size Mod | `size_1_mod` | Knob | -100 to 100 % | 0 % |
-| Pitch Mod | `pitch_1_mod` | Knob | -100 to 100 % | 0 % |
-| Speed Mod | `speed_1_mod` | Knob | -100 to 100 % | 0 % |
-| Grain Mod | `grain_1_mod` | Knob | -100 to 100 % | 0 % |
-| Pan Mod | `pan_1_mod` | Knob | -100 to 100 % | 0 % |
-| FX Send Mod | `send_1_mod` | Knob | -100 to 100 % | 0 % |
-| Window Level Mod | `level_1_mod` | Knob | -100 to 100 % | 0 % |
-| Space Size Mod | `space_size_mod` | Knob | -100 to 100 % | 0 % |
-| Space Decay Mod | `space_decay_mod` | Knob | -100 to 100 % | 0 % |
-| Space Tone Mod | `space_tone_mod` | Knob | -100 to 100 % | 0 % |
-| Space Return Mod | `space_return_mod` | Knob | -100 to 100 % | 0 % |
-| Balance Mod | `balance_mod` | Knob | -100 to 100 % | 0 % |
-| Slices | `slices_1` | Steps | None, 2, 4, 8, 16 | None |
-| Slice Retrig | `lock_retrig` | Steps | 1, 2, 3, 4, 8 | 1 |
-| Space Type | `space_type` | Steps | Room, Chamber, Hall, Plate, Spring, Shimmer, Space | Hall |
-| Edge | `edge` | Steps | Window, Start, End | Window |
-| Input Mute | `input_mute` | Switch | Off, On | Off |
-| Rec | `rec` | Switch | Off, On | On |
-| Stop | `stop` | Switch | Off, On | Off |
-| Play | `play` | Switch | Off, On | Off |
-| Rev | `rev` | Switch | Off, On | Off |
-| RTZ | `rtz` | Switch | Off, On | Off |
-| Eject | `eject` | Switch | Off, On | Off |
-| Cut into 2 | `count_2` | Switch | Off, On | Off |
-| Cut into 4 | `count_4` | Switch | Off, On | Off |
-| Cut into 8 | `count_8` | Switch | Off, On | Off |
-| Cut into 16 | `count_16` | Switch | Off, On | Off |
-| Slice Mute | `mute` | Switch | Off, On | Off |
-| Slice All | `all` | Switch | Off, On | Off |
-| Slice Rev | `lock_rev` | Switch | Off, On | Off |
-| Slice Unselect | `slice_clear` | Switch | Off, On | Off |
-| Slice Invert | `slice_invert` | Switch | Off, On | Off |
-| Reset Slice | `lock_reset` | Switch | Off, On | Off |
-| Clear Count | `lock_reset_all` | Switch | Off, On | Off |
-| Hold End | `hold_end` | Switch | Off, On | Off |
-| Space Reset | `space_reset` | Switch | Off, On | Off |
-| Space Reset Mod | `space_mod_reset` | Switch | Off, On | Off |
-| Grain Tight | `grain_tight` | Switch | Off, On | Off |
-| Grain Normal | `grain_normal` | Switch | Off, On | Off |
-| Grain Smooth | `grain_smooth` | Switch | Off, On | Off |
-| Window Reset | `w1_reset` | Switch | Off, On | Off |
-| Window Reset Mod | `w1_mod_reset` | Switch | Off, On | Off |
-| Mix Reset | `mix_reset` | Switch | Off, On | Off |
-| Mix Reset Mod | `mix_mod_reset` | Switch | Off, On | Off |
-| Fine | `fine` | Switch | Off, On | Off |
-| Zoom | `zoom` | Switch | Off, On | Off |
-| Sync | `sync` | Switch | Off, On | On |
-==> End of docs/CONTROLS.md
+==> docs/CONTROLS.md is up to date
 ==> Building and installing the plugin
-==> Building a2b258a Hold Music 0.1.0, to package [package]
+==> Building 5bf5ac3 docs/CONTROLS.md from the plugin; the release zip's check [package]
 -- Version: 0.1.0
 -- CMake version: 4.5.1
 -- CMAKE_BUILD_TYPE: Release
@@ -426,8 +128,8 @@ creating /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefac
 ==> Building the test host
 [0/2] Re-checking globbed directories...
 ninja: no work to do.
-==> Playing Hold Music, installed 23 Dec 12:03, 4 script(s) of its own
-Hold Music 0.1.0, AudioUnit, 23 Dec 2026 12:03:23pm
+==> Playing Hold Music, installed 23 Dec 12:08, 4 script(s) of its own
+Hold Music 0.1.0, AudioUnit, 23 Dec 2026 12:08:27pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -507,26 +209,12 @@ PASS  Speed 0.5: every beat heard is on a beat
 ==> ALL PASSED
 ==> Making the release zip
 -- Version: 0.1.0
--- The C compiler identification is AppleClang 21.0.0.21000401
--- The CXX compiler identification is AppleClang 21.0.0.21000401
--- Detecting C compiler ABI info
--- Detecting C compiler ABI info - done
--- Check for working C compiler: /usr/bin/cc - skipped
--- Detecting C compile features
--- Detecting C compile features - done
--- Detecting CXX compiler ABI info
--- Detecting CXX compiler ABI info - done
--- Check for working CXX compiler: /usr/bin/c++ - skipped
--- Detecting CXX compile features
--- Detecting CXX compile features - done
 -- CMake version: 4.5.1
 -- CMAKE_BUILD_TYPE: Release
 -- Compiler: AppleClang 21.0.0.21000401
 -- System: Darwin arm64
 -- Generator: Ninja
 -- CPM: Adding package Catch2@3.8.1 (v3.8.1)
--- Performing Test HAVE_FLAG__ffile_prefix_map__Users_garethmillar_src_hold_music_auto_Builds_package__deps_catch2_src__
--- Performing Test HAVE_FLAG__ffile_prefix_map__Users_garethmillar_src_hold_music_auto_Builds_package__deps_catch2_src__ - Success
 -- Configuring juceaide
 -- Building juceaide
 -- Exporting juceaide
@@ -542,165 +230,36 @@ PASS  Speed 0.5: every beat heard is on a beat
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
 -- INTEL IPP FOUND at /Users/garethmillar/src/hold-music-auto/Builds/package/_deps/ipp_include-src
--- Configuring done (23.3s)
+-- Configuring done (1.9s)
 -- Generating done (0.2s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/package
 [0/2] Re-checking globbed directories...
-[1/147] Copying OS X Content 'Pamplejuce_artefacts/Release/Standalone/Hold Music.app/Contents/Resources/AppIcon.icns'
-[2/147] Copying OS X Content 'Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/Resources/AppIcon.icns'
-[3/147] Copying OS X Content 'Pamplejuce_artefacts/Release/Standalone/Hold Music.app/Contents/Resources/RecentFilesMenuTemplate.nib'
-[4/147] Copying OS X Content 'Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/Resources/AppIcon.icns'
-[5/147] Generating juce_binarydata_PluginUI/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData8.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData9.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData10.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData11.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData12.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData13.cpp, juce_binarydata_PluginUI/JuceLibraryCode/BinaryData14.cpp, juce_binarydata_PluginUI/JuceLibraryCode/PluginUI.h
-[6/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData2.cpp.o
-[7/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData7.cpp.o
-[8/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData9.cpp.o
-[9/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData6.cpp.o
-[10/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData4.cpp.o
-[11/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData5.cpp.o
-[12/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData8.cpp.o
-[13/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData3.cpp.o
-[14/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData1.cpp.o
-[15/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData10.cpp.o
-[16/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData11.cpp.o
-[17/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData12.cpp.o
-[18/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData13.cpp.o
-[19/147] Building CXX object CMakeFiles/PluginUI.dir/juce_binarydata_PluginUI/JuceLibraryCode/BinaryData14.cpp.o
-[20/147] Linking CXX static library libPluginUI.a
-[21/147] Building CXX object modules/clap-juce-extensions/CMakeFiles/clap_juce_extensions.dir/src/extensions/clap-juce-extensions.cpp.o
-[22/147] Linking CXX static library modules/clap-juce-extensions/libclap_juce_extensions.a
-[23/147] Generating juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData8.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData9.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData12.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData13.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData14.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData15.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData16.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData17.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData18.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData19.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData20.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData21.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData22.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData23.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData24.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData25.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData26.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData27.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData28.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData29.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData30.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData31.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData32.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData33.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData34.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData35.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData36.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData37.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData38.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData39.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData40.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData41.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData42.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData43.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData44.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData45.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData46.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData47.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData48.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/CapsulePage.h
-[24/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp.o
-[25/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData3.cpp.o
-[26/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData7.cpp.o
-[27/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData9.cpp.o
-[28/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData4.cpp.o
-[29/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp.o
-[30/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp.o
-[31/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp.o
-[32/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData13.cpp.o
-[33/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData12.cpp.o
-[34/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData8.cpp.o
-[35/147] Building VST3 manifest helper for Pamplejuce
--- The CXX compiler identification is AppleClang 21.0.0.21000401
--- Detecting CXX compiler ABI info
--- Detecting CXX compiler ABI info - done
--- Check for working CXX compiler: /usr/bin/c++ - skipped
--- Detecting CXX compile features
--- Detecting CXX compile features - done
--- Configuring done (0.3s)
+[1/7] Building VST3 manifest helper for Pamplejuce
+-- Configuring done (0.1s)
 -- Generating done (0.0s)
 -- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/package/vst3_helpers/Pamplejuce
-[1/2] Building CXX object CMakeFiles/vst3_helper.dir/Users/garethmillar/src/hold-music-auto/JUCE/modules/juce_audio_plugin_client/VST3/juce_VST3ManifestHelper.cpp.o
-[2/2] Linking CXX executable vst3_helper
-[36/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData15.cpp.o
-[37/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData16.cpp.o
-[38/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData17.cpp.o
-[39/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData18.cpp.o
-[40/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData14.cpp.o
-[41/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData21.cpp.o
-[42/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData23.cpp.o
-[43/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData20.cpp.o
-[44/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData22.cpp.o
-[45/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData19.cpp.o
-[46/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData24.cpp.o
-[47/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData5.cpp.o
-[48/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData25.cpp.o
-[49/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData27.cpp.o
-[50/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData28.cpp.o
-[51/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData26.cpp.o
-[52/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData29.cpp.o
-[53/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData31.cpp.o
-[54/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData30.cpp.o
-[55/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData33.cpp.o
-[56/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData32.cpp.o
-[57/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData38.cpp.o
-[58/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData36.cpp.o
-[59/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData37.cpp.o
-[60/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData35.cpp.o
-[61/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData39.cpp.o
-[62/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData34.cpp.o
-[63/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData47.cpp.o
-[64/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData44.cpp.o
-[65/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData46.cpp.o
-[66/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData45.cpp.o
-[67/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData2.cpp.o
-[68/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData48.cpp.o
-[69/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData43.cpp.o
-[70/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData41.cpp.o
-[71/147] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_Sheenbidi.c.o
-[72/147] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_2.c.o
-[73/147] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_3.c.o
-[74/147] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_1.c.o
-[75/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_2.cpp.o
-[76/147] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libpng.c.o
-[77/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData42.cpp.o
-[78/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core_CompilationTime.cpp.o
-[79/147] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData40.cpp.o
-[80/147] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core_zlib.c.o
-[81/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors/juce_audio_processors.mm.o
-[82/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_ara.cpp.o
-[83/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_lv2_libs.cpp.o
-[84/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_5.cpp.o
-[85/147] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_lunasvg.c.o
-[86/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_4.cpp.o
-[87/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_data_structures/juce_data_structures.mm.o
-[88/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_events/juce_events.mm.o
-[89/147] Building CXX object CMakeFiles/Pamplejuce.dir/modules/melatonin_inspector/melatonin_inspector.cpp.o
-[90/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_extra/juce_gui_extra.mm.o
-[91/147] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o
-[92/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_3.cpp.o
-[93/147] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o
-[94/147] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
-[95/147] Linking CXX static library libCapsulePage.a
-[96/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.mm.o
-[97/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_basics/juce_audio_basics.mm.o
-[98/147] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginProcessor.cpp.o
-[99/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics.mm.o
-[100/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_utils/juce_audio_utils.mm.o
-[101/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_dsp/juce_dsp.mm.o
-[102/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core.mm.o
-[103/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats.mm.o
-[104/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_devices/juce_audio_devices.mm.o
-[105/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o
-[106/147] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics.mm.o
-[107/147] Linking CXX static library "Pamplejuce_artefacts/Release/libHold Music_SharedCode.a"
-[108/147] Generating Pamplejuce_artefacts/JuceLibraryCode/Pamplejuce_Standalone/PkgInfo
-[109/147] Generating Pamplejuce_artefacts/JuceLibraryCode/Pamplejuce_AU/PkgInfo
-[110/147] Generating Pamplejuce_artefacts/JuceLibraryCode/Pamplejuce_VST3/PkgInfo
-[111/147] Building CXX object CMakeFiles/Pamplejuce_Standalone.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
-[112/147] Building CXX object CMakeFiles/Pamplejuce_Standalone.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
-[113/147] Building CXX object CMakeFiles/Pamplejuce_Standalone.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
-[114/147] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
-[115/147] Building CXX object CMakeFiles/Pamplejuce_Standalone.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
-[116/147] Building CXX object CMakeFiles/Pamplejuce_Standalone.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
-[117/147] Building CXX object CMakeFiles/Pamplejuce_Standalone.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
-[118/147] Building CXX object CMakeFiles/Pamplejuce_Standalone.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
-[119/147] Building CXX object CMakeFiles/Pamplejuce_Standalone.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
-[120/147] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
-[121/147] Building CXX object CMakeFiles/Pamplejuce_Standalone.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
-[122/147] Building CXX object CMakeFiles/Pamplejuce_Standalone.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
-[123/147] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
-[124/147] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
-[125/147] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
-[126/147] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
-[127/147] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
-[128/147] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
-[129/147] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
-[130/147] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
-[131/147] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
-[132/147] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
-[133/147] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
-[134/147] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
-[135/147] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
-[136/147] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
-[137/147] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
-[138/147] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
-[139/147] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
-[140/147] Building CXX object CMakeFiles/Pamplejuce_Standalone.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
-[141/147] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
-[142/147] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
-[143/147] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
-[144/147] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/MacOS/Hold Music"
+ninja: no work to do.
+[2/7] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
+[3/7] Linking CXX static library "Pamplejuce_artefacts/Release/libHold Music_SharedCode.a"
+[4/7] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/MacOS/Hold Music"
+/Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: code object is not signed at all
+-- Replacing invalid signature with ad-hoc signature
+/Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: replacing existing signature
+removing moduleinfo.json
+creating /Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/Resources/moduleinfo.json
+-- Destination /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3 exists, overwriting
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/_CodeSignature
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/_CodeSignature/CodeResources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/MacOS
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/MacOS/Hold Music
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources/AppIcon.icns
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources/moduleinfo.json
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Info.plist
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/PkgInfo
+[5/7] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/MacOS/Hold Music"
 /Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/AU/Hold Music.component: code object is not signed at all
 -- Replacing invalid signature with ad-hoc signature
 /Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/AU/Hold Music.component: replacing existing signature
@@ -715,29 +274,9 @@ PASS  Speed 0.5: every beat heard is on a beat
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Resources/AppIcon.icns
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Info.plist
 -- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/PkgInfo
-[145/147] Linking CXX executable "Pamplejuce_artefacts/Release/Standalone/Hold Music.app/Contents/MacOS/Hold Music"
-[146/147] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/MacOS/Hold Music"
-/Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: code object is not signed at all
--- Replacing invalid signature with ad-hoc signature
-/Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: replacing existing signature
-removing moduleinfo.json
-creating /Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/Resources/moduleinfo.json
-/Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: a sealed resource is missing or invalid
--- Replacing invalid signature with ad-hoc signature
-/Users/garethmillar/src/hold-music-auto/Builds/package/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: replacing existing signature
--- Destination /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3 exists, overwriting
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/_CodeSignature
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/_CodeSignature/CodeResources
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/MacOS
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/MacOS/Hold Music
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources/AppIcon.icns
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources/moduleinfo.json
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Info.plist
--- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/PkgInfo
+[6/7] Linking CXX executable "Pamplejuce_artefacts/Release/Standalone/Hold Music.app/Contents/MacOS/Hold Music"
 Builds/package/zip/AU/Hold Music.component: replacing existing signature
-lipo: -verify_arch requires exactly one input file
-error: AU/Hold Music.component isn't for both kinds of Mac
-==> FAILED: the release zip
+Builds/package/zip/VST3/Hold Music.vst3: replacing existing signature
+Builds/package/zip/Standalone/Hold Music.app: replacing existing signature
+PACKAGED: /Users/garethmillar/Desktop/Hold Music-0.1.0-macOS.zip, 128M, 1a50231cd3b51d345562b7b3c2b8e44a1a7f059397c40109e7e6c2448c2240c2
+==> ALL PASSED: 5bf5ac3 docs/CONTROLS.md from the plugin; the release zip's check [package]
