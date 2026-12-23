@@ -291,7 +291,7 @@ inline constexpr params::BoolParameter mixReset { "mix_reset", "Mix Reset", fals
 inline constexpr params::BoolParameter mixModReset { "mix_mod_reset", "Mix Reset Mod", false, 1 };
 inline constexpr params::BoolParameter fine { "fine", "Fine", false, 1 };
 inline constexpr params::BoolParameter zoom { "zoom", "Zoom", false, 1 };
-inline constexpr params::BoolParameter sync { "sync", "Sync", false, 1 };
+inline constexpr params::BoolParameter sync { "sync", "Sync", true, 1 };
 
 // Host parameter order: floats, then stepped, then bools. The framework's tests use the first knob: Position, whose
 // default (0) is exactly the bottom of its travel.
