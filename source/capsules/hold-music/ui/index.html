@@ -58,6 +58,10 @@
 .controls { display: flex; justify-content: space-around; align-items: center; gap: 12px; flex-wrap: wrap; }
 .controls .ctrl, .controls .fader-ctrl { min-width: 74px; }
 .controls .ctrl { padding-top: 13px; }
+/* Grain's three settings: --knob is the middle of its knob, set once the page is laid out. */
+.grain-presets { position: absolute; left: var(--knob, 50%); top: 100%; margin-top: 14px; transform: translateX(-50%); }
+.grain-presets::before { content: ""; position: absolute; left: 12%; right: 12%; top: -9px; height: 5px; border: 2px solid rgba(224, 196, 143, 0.6); border-bottom: 0; border-radius: 4px 4px 0 0; }
+.grain-presets::after { content: ""; position: absolute; left: calc(50% - 1px); top: -14px; height: 6px; width: 2px; background: rgba(224, 196, 143, 0.6); }
 /* Eight knobs in a row: the long names kept clear of the MOD readouts beside them. */
 #w1Row .ctrl-label { letter-spacing: 0; transform: translateX(-4px); }
 .controls .ctrl > .cc-badge { top: -2px; right: auto; left: 50%; transform: translateX(-50%); }
@@ -295,11 +299,14 @@ for (const w of [1]) {
   grainBox.appendChild(grainKnob.el);
   const grainPresets = [["grain_tight", 0.02], ["grain_normal", 0.0427], ["grain_smooth", 0.15]];
   const presetRow = Lab.presets(c["grain_" + w], grainPresets.map(([id, s]) => [c[id].name, s]), { help: grainPresets.map(([id]) => c[id].help) }).el;
-  presetRow.style.cssText += "position: absolute; left: 50%; top: 100%; margin-top: 10px; transform: translateX(-50%);";
+  // Under the knob itself, not the knob and its MOD, and tied to its name by a bracket (.grain-presets).
+  presetRow.classList.add("grain-presets");
   for (const [id, s] of grainPresets) c[id].valueChangedEvent.addListener(() => { if (c[id].isOn()) c["grain_" + w].setScaledValue(s); });
   presetRow.id = "grainPresets";
   grainBox.appendChild(presetRow);
   document.getElementById(`w${w}Row`).appendChild(grainBox);
+  const crown = grainKnob.el.querySelector(".ctrl-main");
+  presetRow.style.setProperty("--knob", crown.offsetLeft + crown.offsetWidth / 2 - 4 + "px");
   put(`w${w}Row`, Lab.knob(c["pan_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["send_" + w], { colour }));
   put(`w${w}Row`, Lab.knob(c["gain_" + w], { colour }));
