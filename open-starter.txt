@@ -1,6 +1,6 @@
-==> open-starter b2c7c3c, 23 Dec 13:44
-Previous HEAD position was 1d6505d auto-test.sh and package-mac.sh, from Hold Music, for any plugin; the README says how
-HEAD is now at b2c7c3c The standalone app on Linux starts at 48000 Hz and 512 samples, not 8000 and 16
+==> open-starter 9c6ba66, 23 Dec 17:28
+Previous HEAD position was b2c7c3c The standalone app on Linux starts at 48000 Hz and 512 samples, not 8000 and 16
+HEAD is now at 9c6ba66 Release steps: check the audio settings the Linux app starts with [skip ci]
 ==> Building the library's unit tests
 -- Version: 0.2.0
 -- CMake version: 4.5.1
@@ -23,15 +23,15 @@ HEAD is now at b2c7c3c The standalone app on Linux starts at 48000 Hz and 512 sa
 -- Setting "Always split block" to OFF
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
--- Configuring done (1.7s)
--- Generating done (0.2s)
+-- Configuring done (1.6s)
+-- Generating done (0.1s)
 -- Build files have been written to: /Users/garethmillar/src/open-starter-next-auto/Builds/local
 [0/2] Re-checking globbed directories...
 [1/3] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
 [2/3] Linking CXX executable Tests
 ==> Unit tests
-Randomness seeded to: 2006307136
+Randomness seeded to: 2994277364
 ===============================================================================
 All tests passed (608489 assertions in 160 test cases)
 
-==> ALL PASSED: b2c7c3c The standalone app on Linux starts at 48000 Hz and 512 samples, not 8000 and 16
+==> ALL PASSED: 9c6ba66 Release steps: check the audio settings the Linux app starts with [skip ci]
