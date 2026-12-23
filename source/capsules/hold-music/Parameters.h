@@ -243,7 +243,7 @@ inline constexpr params::FloatParameter spaceDecay { "space_decay", "Space Decay
 inline constexpr params::FloatParameter spaceTone { "space_tone", "Space Tone", 0.0f, 100.0f, 50.0f, 1.0f, "%", 1 };
 inline constexpr params::FloatParameter spaceReturn { "space_return", "Space Return", 0.0f, 100.0f, 100.0f, 1.0f, "%", 1 };
 inline constexpr params::FloatParameter speed { "speed", "Rate", 0.01f, 2.0f, 0.15f, 0.4f, "", 1 };
-inline constexpr params::FloatParameter balance { "balance", "Balance", 0.0f, 100.0f, 50.0f, 1.0f, "%", 1 };
+inline constexpr params::FloatParameter balance { "balance", "Balance", 0.0f, 100.0f, 100.0f, 1.0f, "%", 1 };
 inline constexpr params::FloatParameter position1Mod { "position_1_mod", "Position Mod", -100.0f, 100.0f, 0.0f, 1.0f, "%", 1 };
 inline constexpr params::FloatParameter size1Mod { "size_1_mod", "Size Mod", -100.0f, 100.0f, 0.0f, 1.0f, "%", 1 };
 inline constexpr params::FloatParameter pitch1Mod { "pitch_1_mod", "Pitch Mod", -100.0f, 100.0f, 0.0f, 1.0f, "%", 1 };

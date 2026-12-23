@@ -133,6 +133,15 @@ double offBy (const std::vector<float>& heard, const std::vector<float>& in)
     return most;
 }
 
+// Whether what came out is the last of what went in, untouched.
+bool isInput (const std::vector<float>& heard, const std::vector<float>& in)
+{
+    auto most = 0.0;
+    for (std::size_t i = 0; i < heard.size(); ++i)
+        most = std::max (most, std::abs (static_cast<double> (heard[i]) - static_cast<double> (in[in.size() - heard.size() + i])));
+    return most < 1.0e-6;
+}
+
 bool allSane (const std::vector<float>& sound)
 {
     return std::all_of (sound.begin(), sound.end(), [] (float sample) {
@@ -179,6 +188,27 @@ TEST_CASE ("Hold Music: as it opens, recording, it is the input, untouched", "[c
     const auto heard = rig.play (3.0, tone);
     CHECK (rig.at ("rec") == 1.0f);
     CHECK (offBy (heard, rig.in) < 1.0e-6);
+}
+
+TEST_CASE ("Hold Music: Balance up, the input is heard in full until the loop plays, not over it, and again once it stops", "[capsule]")
+{
+    Rig rig;   // as it opens: recording, Balance up
+    CHECK (rig.at ("balance") == 100.0f);
+    rig.play (1.0, note);
+    CHECK (isInput (rig.play (1.0, note), rig.in));
+    rig.values["rec"] = 0.0f;
+    rig.play (0.3, silence);
+    CHECK (rig.at ("play") == 1.0f);
+
+    // The loop plays: a tone coming in isn't heard over it.
+    const auto over = rig.play (1.0, [] (double t) { return 0.3 * std::sin (6283.185307 * t); });
+    CHECK (loudness (over, 4800) > 0.1);
+    CHECK (purity (over, 1000.0, 4800) < 0.01);
+
+    // Stopped, it is heard again, all of it.
+    rig.press ("stop");
+    rig.play (1.0, silence);
+    CHECK (isInput (rig.play (1.0, note), rig.in));
 }
 
 TEST_CASE ("Hold Music: Rec let go of plays what was just played, at its pitch", "[capsule]")
@@ -527,7 +557,7 @@ TEST_CASE ("Hold Music: SYNC, with the host playing: Rec marks whole bars, in ti
     rig.values["rec"] = 0.0f;
     const auto waiting = rig.play (0.15, hits);
     CHECK (rig.moved.count ("position_1") == 0);
-    CHECK (loudness (waiting) < 1e-6);   // not playing yet
+    CHECK (isInput (waiting, rig.in));   // not playing yet: the input, whole, with Balance up
     rig.play (1.05, hits);               // to 11 s
     CHECK (rig.moved.count ("position_1") == 1);
     CHECK (std::abs (windowOf (rig).second - 8.0) < 0.001);
