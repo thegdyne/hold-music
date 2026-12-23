@@ -1,6 +1,6 @@
-==> open-starter 1bb6dd1, 23 Dec 18:26
-Previous HEAD position was 9c6ba66 Release steps: check the audio settings the Linux app starts with [skip ci]
-HEAD is now at 1bb6dd1 Tests: a frozen spectrum kept through a second prepare, and broken values in the deck. Both fail without the fixes that follow
+==> open-starter dbc3786, 23 Dec 18:27
+Previous HEAD position was 1bb6dd1 Tests: a frozen spectrum kept through a second prepare, and broken values in the deck. Both fail without the fixes that follow
+HEAD is now at dbc3786 Library: a spectral freeze outlives a second prepare; broken values stopped in release builds too; Seed.h, and seeds for the Rossler and the deck
 ==> Building the library's unit tests
 -- Version: 0.2.0
 -- CMake version: 4.5.1
@@ -27,30 +27,13 @@ HEAD is now at 1bb6dd1 Tests: a frozen spectrum kept through a second prepare, a
 -- Generating done (0.2s)
 -- Build files have been written to: /Users/garethmillar/src/open-starter-next-auto/Builds/local
 [0/2] Re-checking globbed directories...
-[1/4] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
-[2/4] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
-[3/4] Linking CXX executable Tests
+[1/5] Building CXX object CMakeFiles/Tests.dir/tests/DeckClock.cpp.o
+[2/5] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
+[3/5] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
+[4/5] Linking CXX executable Tests
 ==> Unit tests
-Randomness seeded to: 2602521533
-
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Tests is a Catch2 v3.8.1 host application.
-Run with -? for options
-
--------------------------------------------------------------------------------
-Library: a frozen spectrum is still held when a host prepares it again at the
-         same rate
--------------------------------------------------------------------------------
-/Users/garethmillar/src/open-starter-next-auto/tests/Library.cpp:357
-...............................................................................
-
-/Users/garethmillar/src/open-starter-next-auto/tests/Library.cpp:385: FAILED:
-  CHECK( after.peak > 0.5f * before )
-with expansion:
-  0.0f > 0.250338793f
-
+Randomness seeded to: 118330661
 ===============================================================================
-test cases:    164 |    163 passed | 1 failed
-assertions: 608507 | 608506 passed | 1 failed
+All tests passed (608512 assertions in 165 test cases)
 
-==> FAILED: unit tests
+==> ALL PASSED: dbc3786 Library: a spectral freeze outlives a second prepare; broken values stopped in release builds too; Seed.h, and seeds for the Rossler and the deck
