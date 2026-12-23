@@ -1,12 +1,12 @@
-==> test-host b8f621f, 23 Dec 11:28
+==> test-host 6d11337, 23 Dec 18:50
 ==> Building the test host
-HEAD is now at b8f621f Play tests: the load test turns off what is on as the plugin opens, and says what it saw
+HEAD is now at 6d11337 Play tests and debug sessions into main; a plugin can say how loud it is meant to get; no home folder or user name in the published logs
 -- Configuring juceaide
 -- Building juceaide
 -- Exporting juceaide
 -- Testing juceaide
 -- Finished setting up juceaide
--- Configuring done (0.4s)
+-- Configuring done (0.5s)
 -- Generating done (0.0s)
 -- Build files have been written to: /Users/garethmillar/src/open-starter-auto/Builds/play-test
 [0/2] Re-checking globbed directories...
@@ -35,7 +35,7 @@ PROVED  expect nothing between beats: hears one 28 dB under the tone
           sound between beats, up to -34 dB of them, at bar 1 beat 4 (1.480 s)
 ALL PROVED
 ==> Playing Bad Channel as installed
-Bad Channel 0.1.0, AudioUnit, 23 Dec 2026 11:28:17am
+Bad Channel 0.1.0, AudioUnit, 23 Dec 2026 6:50:42pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -56,7 +56,7 @@ PASS  Every plugin: a project loaded while it is playing
 
 6 passed, 1 failed
 ==> Playing Sloth No More as installed
-Sloth No More 0.1.0, AudioUnit, 23 Dec 2026 11:28:24am
+Sloth No More 0.1.0, AudioUnit, 23 Dec 2026 6:50:49pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -76,7 +76,7 @@ PASS  Every plugin: a project loaded while it is playing
 
 7 passed, 0 failed
 ==> Playing Spectral Five as installed
-Spectral Five 0.1.0, AudioUnit, 23 Dec 2026 11:28:32am
+Spectral Five 0.2.0, AudioUnit, 23 Dec 2026 6:50:58pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -97,7 +97,7 @@ PASS  Every plugin: a project loaded while it is playing
 
 6 passed, 1 failed
 ==> Playing ForeHead Looper as installed
-ForeHead Looper 1.2.0, AudioUnit, 23 Dec 2026 11:28:38am
+ForeHead Looper 1.2.0, AudioUnit, 23 Dec 2026 6:51:05pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -116,4 +116,4 @@ PASS  Every plugin: a project loaded while it is playing
         note: turned off: Dly Wet On, Rev Wet On, H1 Loop, Slip Wet On; the project is 5 KB
 
 7 passed, 0 failed
-==> ALL PASSED: b8f621f Play tests: the load test turns off what is on as the plugin opens, and says what it saw
+==> ALL PASSED: 6d11337 Play tests and debug sessions into main; a plugin can say how loud it is meant to get; no home folder or user name in the published logs
