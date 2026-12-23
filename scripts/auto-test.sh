@@ -105,6 +105,13 @@ round() {   # the commit
     say "Unit tests"
     (cd "$work" && Builds/local/Tests) 2>&1 | tee -a "$log" | tail -n 3
     [ "${PIPESTATUS[0]}" = 0 ] || { say "FAILED: unit tests"; return 1; }
+    (cd "$work" && Builds/local/Tests "[.write-controls-doc]") >>"$log" 2>&1
+    if git -C "$work" diff --quiet -- docs/CONTROLS.md; then say "docs/CONTROLS.md is up to date"
+    else
+        say "docs/CONTROLS.md is out of date. It should be:"
+        cat "$work/docs/CONTROLS.md" >>"$log"
+        say "End of docs/CONTROLS.md"
+    fi
     wait_for_logic
     say "Building and installing the plugin"
     (cd "$work" && scripts/build-local.sh) >>"$log" 2>&1 || { say "FAILED: the plugin's build or auval"; return 1; }
@@ -112,6 +119,12 @@ round() {   # the commit
     say "Play tests"
     "$host/scripts/test-plugin.sh" "$work" 2>&1 | tee -a "$log" | grep -E "^FAIL|^ +[a-z]+\.txt:|passed|Send this"
     [ "${PIPESTATUS[0]}" = 0 ] || { say "FAILED: play tests"; return 1; }
+    # A commit that says [package] gets its release zip made as well, on the Desktop.
+    if git -C "$work" log -1 --format=%B | grep -qF "[package]"; then
+        say "Making the release zip"
+        (cd "$work" && scripts/package-mac.sh) 2>&1 | tee -a "$log" | grep -E "PACKAGED|error:"
+        [ "${PIPESTATUS[0]}" = 0 ] || { say "FAILED: the release zip"; return 1; }
+    fi
     say "ALL PASSED: $(git -C "$work" log -1 --format='%h %s')"
 }
 

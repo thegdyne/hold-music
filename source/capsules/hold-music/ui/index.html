@@ -223,7 +223,7 @@ let hover = 0, dragging = null, keeping = false;   // the screen's edge under th
 const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v < 60 ? v.toFixed(v < 10 ? 2 : 1) + " s"
   : Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
 const BUFFER = 600;   // seconds: Lab's buffer, as long as it goes
-// In time with Logic, Speed steps through the values that keep the beat. The plugin says what beats there are.
+// In time with your DAW, Speed steps through the values that keep the beat. The plugin says what beats there are.
 const inTime = () => (last?.beats ?? 0) > 0;
 const steppedNow = () => inTime() && last.following;
 // A length in quarter notes, as bars where it is whole bars.
@@ -368,13 +368,13 @@ const working = Lab.working(c, {
     balance: () => !playing() || (last && !last.on) ? "Balance works while a loop plays. Until then you hear the input in full." : ""
   },
   waits: {
-    play: () => last?.again === 1 && !playing() ? "Stopped by Logic: it plays again when Logic does." : "",
-    rev: () => last?.again === -1 && !playing() ? "Stopped by Logic: it plays backwards again when Logic does." : "",
+    play: () => last?.again === 1 && !playing() ? "Stopped by your DAW: it plays again when your DAW does." : "",
+    rev: () => last?.again === -1 && !playing() ? "Stopped by your DAW: it plays backwards again when your DAW does." : "",
     rtz: () => last?.restarting ? "RTZ: back to the start on the next bar." : "",
-    speed_1: () => last?.joining ? "Speed is back at 1: the loop joins Logic again on the next bar." : ""
+    speed_1: () => last?.joining ? "Speed is back at 1: the loop joins your DAW again on the next bar." : ""
   },
   notes: {
-    speed_1: () => steppedNow() ? "In time with Logic, Speed moves in steps that keep the beat: 0, 0.25, 0.5, 1 and 2, either way." : "",
+    speed_1: () => steppedNow() ? "In time with your DAW, Speed moves in steps that keep the beat: 0, 0.25, 0.5, 1 and 2, either way." : "",
     size_1: () => turned() && !holding() && last?.on && inTime() ? "On the beat, Size moves in whole bars, then beats, up to what was recorded." : "",
     position_1: () => turned() && last?.on && inTime() ? holding() ? "Hold End: the end stays, and the start moves so the loop is 1, 2, 4 or more whole bars." : "On the beat, Position moves a beat at a time, as far as what was recorded." : ""
   }
@@ -566,7 +566,7 @@ function draw(t) {
   ctx.fillStyle = ink(0.55);
   ctx.fillText(`RECORDED: ${seconds(t.recorded)} OF ${seconds(BUFFER)}   ${seconds(ws * BUFFER)} AGO`, left, 152);
   ctx.textAlign = "right";
-  ctx.fillText(t.on ? "WHEN YOU FROZE" : "NOW", left + wide, 152);
+  ctx.fillText(t.on ? "END OF THE RECORDING" : "NOW", left + wide, 152);
   ctx.textAlign = "left";
 
   // The close-up: the focused window, a quarter of its length either side, drawn from the sound itself. Where it
@@ -735,30 +735,30 @@ if (plugin) {
       hint = "The buffer is empty and recording again. Play something, then press Rec to stop recording.";
     } else if (on && !c.play.isOn() && !c.rev.isOn()) {
       headline = "STOPPED";
-      hint = again === 2 ? "Logic stopped, so the take ended on its last whole bar. Press Play to hear it."
-        : again ? "Stopped by Logic: it plays again when Logic does."
-        : "Press Play to hear it, or Rev for backwards. Logic starting won't play it. Rec records again, from now.";
+      hint = again === 2 ? "Your DAW stopped, so the take ended on its last whole bar. Press Play to hear it."
+        : again ? "Stopped by your DAW: it plays again when your DAW does."
+        : "Press Play to hear it, or Rev for backwards. Your DAW starting won't. Rec records again, from now.";
     } else if (on) {
       headline = fw.heard ? (c.rev.isOn() ? "PLAYING BACKWARDS" : "PLAYING") : "PLAYING: LEVEL DOWN";
       hint = !fw.heard ? "Bring up Level to hear the window." : sliceCount() === 0 ? "Speed slows or reverses it without changing its pitch. Slices cuts it into parts you can turn off."
         : "Pick a slice (its key, or click it here) and set its Chance, Pitch, Level, Retrig and Rev; Mute mutes it. Alt-drag here mutes several.";
       if (fw.heard && c.sync.isOn() && !(beats > 0))
-        hint = "SYNC is on, but Logic wasn't playing for most of this part, so it has no beats: it plays free.";
+        hint = "SYNC is on, but your DAW wasn't playing for most of this part, so it has no beats: it plays free.";
       else if (restarting > 0.5)
         hint = "RTZ: back to the start on the next bar.";
       else if (joining > 0.5)
-        hint = "Speed is back at 1: the loop joins Logic again on the next bar.";
+        hint = "Speed is back at 1: the loop joins your DAW again on the next bar.";
       else if (fw.heard && beats > 0 && following < 0.5)
-        hint = "Logic is stopped: the loop plays on. It starts again on its bar when Logic does.";
+        hint = "Your DAW is stopped: the loop plays on. It starts again on its bar when your DAW does.";
     } else if (toBar > 0.5) {
       headline = "RECORDING ON TO " + barsAndBeats(waitingBeats, bar || 4).toUpperCase();
-      hint = "Then it loops in time with Logic.";
+      hint = "Then it loops in time with your DAW.";
     } else if (mark[0] > 0.5 && mark[1] > 0.5) {
       headline = "RECORDING: WAITING FOR A HIT";
       hint = "The loop will start on your first hit. Press Rec again on the downbeat to end it there and play it.";
     } else if (mark[0] > 0.5) {
       headline = "RECORDING FROM THE FIRST HIT";
-      hint = c.sync.isOn() && following > 0.5 ? "In time with Logic: press Rec again near the end. The loop is the nearest of 1, 2, 4, 8, 16 or 32 bars."
+      hint = c.sync.isOn() && following > 0.5 ? "In time with your DAW: press Rec again near the end. The loop is the nearest of 1, 2, 4, 8, 16 or 32 bars."
         : "The loop starts at the marker. Press Rec again on the downbeat to end it there and play it.";
     } else {
       headline = "RECORDING";

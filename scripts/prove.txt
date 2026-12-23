@@ -1,6 +1,0 @@
-fd9b5ca
-Hold Music: a project loaded into a copy that is recording keeps its loop: its place, its length and its sound
-Hold Music: with SYNC, Hold End keeps the loop's end still and moves its start in whole 1, 2, 4 bars
-Hold Music: stopped by the host, it says whether the host's Play plays it again or it waits for Play
-play: Every plugin: a project loaded while it is playing
-play: Loaded while it records another take: the saved loop is there, whole, and in time
