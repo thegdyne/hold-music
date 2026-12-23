@@ -254,6 +254,7 @@ public:
         }
         raise (shownPeaks[0], peakLeft);
         raise (shownPeaks[1], peakRight);
+        tickPeak = std::max (peakLeft, peakRight);
         input.publish();
 
         // The pictures, about 30 times a second, the whole and the close-up in turn so no one block reads both.
@@ -605,6 +606,8 @@ private:
             debugValues[i].store (debugNow[i], std::memory_order_relaxed);
 
         const auto& r = deck->read();
+        if constexpr (debugLog)
+            logTime (s, r, n);
         recordedNow = r.recorded;
         recordedShown.store (r.recorded, std::memory_order_relaxed);
         sizeShown.store (std::pow (std::clamp (s.sizeKnob, 0.0, 1.0), 0.3), std::memory_order_relaxed);
@@ -667,6 +670,20 @@ private:
         put (shownPicture[3], to * bufferSeconds);
     }
 
+    // The time columns: SYNC, the song, the loop in it, and what has been counted.
+    void logTime (const Settings& s, const rumination::Deck::Reading& r, int n) noexcept
+    {
+        debugSamples += n;
+        const auto place = r.beats > 0.0 && r.size > 0.0 ? (r.head - r.begin) / r.size * r.beats : -1.0;
+        const std::array<double, debugTimes> now {
+            static_cast<double> (debugSamples) / rate, r.head * bufferSeconds, s.sync ? 1.0 : 0.0, r.following ? 1.0 : 0.0, r.bpm, r.songBeat,
+            r.barStart, r.barBeats, r.beats, r.beatInBar, place, r.speed, r.frozen ? 1.0 : 0.0, r.armed ? 1.0 : 0.0, r.waiting ? 1.0 : 0.0,
+            r.waitingForBar ? 1.0 : 0.0, r.startAgo, static_cast<double> (r.marked), static_cast<double> (r.starts), static_cast<double> (r.stops),
+            static_cast<double> (r.jumps), static_cast<double> (r.cuts), s.holdEnd ? 1.0 : 0.0, s.rtz ? 1.0 : 0.0, static_cast<double> (tickPeak) };
+        for (std::size_t i = 0; i < now.size(); ++i)
+            debugTime[i].store (now[i], std::memory_order_relaxed);
+    }
+
     // Debug, only when debugLog is true: while a file named hold-music-debug.csv is on the Desktop, each time the page
     // is sent its values (about 30 times a second, with the window open) a line is added to it: what the knobs are set
     // to, what the deck is told, and where it says the window is, at full precision. Message thread only. Delete the
@@ -685,10 +702,14 @@ private:
             std::fseek (file, 0, SEEK_END);
             if (std::ftell (file) == 0)
                 std::fputs ("tick,position_knob_pct,size_knob_pct,deck_position,deck_size,speed,grain_s,rec,play,rev,edge,slices,off_bits,"
-                            "window_begin_s,window_length_s,recorded_s\n",
+                            "window_begin_s,window_length_s,recorded_s,time_s,head_s,sync,following,bpm,song_beat,bar_start,bar_beats,loop_beats,"
+                            "beat_in_bar,loop_place,speed_played,frozen,armed,waiting_hit,to_bar,start_ago_s,marked,starts,stops,jumps,cuts,"
+                            "hold_end,rtz,out_peak\n",
                             file);
             std::fprintf (file, "%llu", static_cast<unsigned long long> (debugTick++));
             for (const auto& v : debugValues)
+                std::fprintf (file, ",%.9g", v.load (std::memory_order_relaxed));
+            for (const auto& v : debugTime)
                 std::fprintf (file, ",%.9g", v.load (std::memory_order_relaxed));
             std::fputc ('\n', file);
             std::fclose (file);
@@ -738,7 +759,11 @@ private:
     Values<3> shownMark {};
     Values<5> shownBeats {};
     std::array<std::atomic<double>, 15> debugValues {};
+    static constexpr std::size_t debugTimes = 25;
+    std::array<std::atomic<double>, debugTimes> debugTime {};
     std::uint64_t debugTick = 0;
+    std::int64_t debugSamples = 0;
+    float tickPeak = 0.0f;   // the last block's loudest, for the log
     Values<columns> shownWave {}, shownZoom {};
 };
 }
