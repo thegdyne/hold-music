@@ -1,0 +1,561 @@
+==> hold-music 8a243b8, 23 Dec 11:02
+Previous HEAD position was fd9b5ca GitHub builds every branch and plays the play tests; tests for fixes 8, 9 and 11, which fail until the fixes
+HEAD is now at 8a243b8 Play tests for a project loaded into a copy at work; auto-test.sh also tests the library and the test host
+==> Building the test host
+Previous HEAD position was 956c7e4 Play tests: click checks, reported only, and --prove
+HEAD is now at 24df27e Play tests: a project loaded into a plugin that is recording or playing; save and load as script steps
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/garethmillar/src/open-starter-auto/Builds/play-test
+[0/2] Re-checking globbed directories...
+[1/3] Building CXX object CMakeFiles/PlayTest.dir/Main.cpp.o
+In file included from /Users/garethmillar/src/open-starter-auto/tools/play-test/Main.cpp:13:
+In file included from /Users/garethmillar/src/open-starter-auto/tools/play-test/Script.h:3:
+In file included from /Users/garethmillar/src/open-starter-auto/tools/play-test/Listen.h:3:
+In file included from /Users/garethmillar/src/open-starter-auto/tools/play-test/Song.h:3:
+In file included from /Users/garethmillar/src/open-starter-auto/JUCE/modules/juce_audio_processors/juce_audio_processors.h:64:
+In file included from /Users/garethmillar/src/open-starter-auto/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.h:66:
+In file included from /Users/garethmillar/src/open-starter-auto/JUCE/modules/juce_audio_basics/juce_audio_basics.h:114:
+/Users/garethmillar/src/open-starter-auto/JUCE/modules/juce_audio_basics/audio_play_head/juce_AudioPlayHead.h:57:13: warning: definition of implicit copy constructor for 'AudioPlayHead' is deprecated because it has a user-declared destructor [-Wdeprecated-copy-with-dtor]
+   57 |     virtual ~AudioPlayHead() = default;
+      |             ^
+/Users/garethmillar/src/open-starter-auto/tools/play-test/Song.h:11:7: note: in implicit copy constructor for 'juce::AudioPlayHead' first required here
+   11 | class Song final : public juce::AudioPlayHead
+      |       ^
+/Users/garethmillar/src/open-starter-auto/tools/play-test/Rig.h:209:22: note: in implicit copy constructor for 'playtest::Song' first required here
+  209 |         auto ahead = song;
+      |                      ^
+1 warning generated.
+[2/3] Linking CXX executable PlayTest_artefacts/Release/PlayTest
+==> Checking that the 5 new tests fail without the fixes (fd9b5ca)
+Previous HEAD position was 8a243b8 Play tests for a project loaded into a copy at work; auto-test.sh also tests the library and the test host
+HEAD is now at fd9b5ca GitHub builds every branch and plays the play tests; tests for fixes 8, 9 and 11, which fail until the fixes
+-- Version: 0.1.0
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (1.8s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[1/70] Generating juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData8.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData9.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData12.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData13.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData14.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData15.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData16.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData17.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData18.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData19.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData20.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData21.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData22.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData23.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData24.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData25.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData26.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData27.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData28.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData29.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData30.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData31.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData32.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData33.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData34.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData35.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData36.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData37.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData38.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData39.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData40.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData41.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData42.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData43.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData44.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData45.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData46.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData47.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData48.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/CapsulePage.h
+[2/20] Building CXX object CMakeFiles/Tests.dir/tests/BeforeClock.cpp.o
+[3/20] Building CXX object CMakeFiles/Tests.dir/tests/ArchitectureDocs.cpp.o
+[4/20] Building CXX object CMakeFiles/Tests.dir/tests/DeckClock.cpp.o
+[5/20] Building CXX object CMakeFiles/Tests.dir/tests/StateData.cpp.o
+[6/20] Building CXX object CMakeFiles/Tests.dir/tests/PluginBasics.cpp.o
+[7/20] Building CXX object CMakeFiles/Tests.dir/tests/StateAndLatency.cpp.o
+[8/20] Building CXX object CMakeFiles/Tests.dir/tests/MidiThreads.cpp.o
+[9/20] Building CXX object CMakeFiles/Tests.dir/tests/EditorBurst.cpp.o
+[10/20] Building CXX object CMakeFiles/Tests.dir/tests/PluginFoundation.cpp.o
+[11/20] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
+[12/20] Building CXX object CMakeFiles/Tests.dir/tests/MidiLearn.cpp.o
+[13/20] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
+[14/20] Building CXX object CMakeFiles/Tests.dir/tests/TypedValues.cpp.o
+[15/20] Building CXX object CMakeFiles/Tests.dir/source/capsules/hold-music/tests/HoldMusic.cpp.o
+[16/20] Building CXX object CMakeFiles/Tests.dir/tests/WebParameterSync.cpp.o
+[17/20] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
+[18/20] Building CXX object CMakeFiles/Tests.dir/source/PluginProcessor.cpp.o
+[19/20] Linking CXX executable Tests
+Filters: "Hold Music: a project loaded into a copy that is recording keeps its loop: its place\, its length and its sound"
+Randomness seeded to: 3396627326
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Tests is a Catch2 v3.8.1 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Hold Music: a project loaded into a copy that is recording keeps its loop: its
+            place, its length and its sound
+-------------------------------------------------------------------------------
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:736
+...............................................................................
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:759: FAILED:
+  CHECK( std::abs (busy.at ("position_1") - saved.at ("position_1")) < 0.001f )
+with expansion:
+  29.943229675f < 0.001f
+with message:
+  hostPlays := false
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:760: FAILED:
+  CHECK( std::abs (busy.at ("size_1") - saved.at ("size_1")) < 0.001f )
+with expansion:
+  30.063484192f < 0.001f
+with message:
+  hostPlays := false
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:761: FAILED:
+  CHECK( std::abs (windowOf (busy).first - loop.first) < 0.002 )
+with expansion:
+  3.0 < 0.002
+with message:
+  hostPlays := false
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:762: FAILED:
+  CHECK( std::abs (windowOf (busy).second - loop.second) < 0.002 )
+with expansion:
+  4.0 < 0.002
+with message:
+  hostPlays := false
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:763: FAILED:
+  CHECK( std::abs (beatsOf (busy)[2] - 16.0f) < 0.001f )
+with expansion:
+  8.0f < 0.001f
+with message:
+  hostPlays := false
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:759: FAILED:
+  CHECK( std::abs (busy.at ("position_1") - saved.at ("position_1")) < 0.001f )
+with expansion:
+  20.0f < 0.001f
+with message:
+  hostPlays := true
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:760: FAILED:
+  CHECK( std::abs (busy.at ("size_1") - saved.at ("size_1")) < 0.001f )
+with expansion:
+  20.080322266f < 0.001f
+with message:
+  hostPlays := true
+
+===============================================================================
+test cases:  1 | 1 failed
+assertions: 16 | 9 passed | 7 failed
+
+Filters: "Hold Music: with SYNC\, Hold End keeps the loop's end still and moves its start in whole 1\, 2\, 4 bars"
+Randomness seeded to: 1438316984
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Tests is a Catch2 v3.8.1 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Hold Music: with SYNC, Hold End keeps the loop's end still and moves its start
+            in whole 1, 2, 4 bars
+-------------------------------------------------------------------------------
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:768
+...............................................................................
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:782: FAILED:
+  CHECK( std::abs (from + long_ - end) < 0.002 )
+with expansion:
+  1.5 < 0.002
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:782: FAILED:
+  CHECK( std::abs (from + long_ - end) < 0.002 )
+with expansion:
+  0.5 < 0.002
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:782: FAILED:
+  CHECK( std::abs (from + long_ - end) < 0.002 )
+with expansion:
+  1.5 < 0.002
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:782: FAILED:
+  CHECK( std::abs (from + long_ - end) < 0.002 )
+with expansion:
+  1.5 < 0.002
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:801: FAILED:
+  CHECK( std::abs (rig.at ("position_1") - (start + 8.0f * beat)) < 0.05f )
+with expansion:
+  15.0f < 0.050000001f
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:782: FAILED:
+  CHECK( std::abs (from + long_ - end) < 0.002 )
+with expansion:
+  4.0 < 0.002
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:783: FAILED:
+  CHECK( std::abs (long_ - seconds) < 0.002 )
+with expansion:
+  4.0 < 0.002
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:784: FAILED:
+  CHECK( std::abs (beatsOf (rig)[2] - static_cast<float> (seconds * 2.0)) < 0.001f )
+with expansion:
+  8.0f < 0.001f
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:782: FAILED:
+  CHECK( std::abs (from + long_ - end) < 0.002 )
+with expansion:
+  4.0 < 0.002
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:783: FAILED:
+  CHECK( std::abs (long_ - seconds) < 0.002 )
+with expansion:
+  4.0 < 0.002
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:784: FAILED:
+  CHECK( std::abs (beatsOf (rig)[2] - static_cast<float> (seconds * 2.0)) < 0.001f )
+with expansion:
+  8.0f < 0.001f
+
+===============================================================================
+test cases:  1 |  0 passed |  1 failed
+assertions: 26 | 15 passed | 11 failed
+
+Filters: "Hold Music: stopped by the host\, it says whether the host's Play plays it again or it waits for Play"
+Randomness seeded to: 2040013472
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Tests is a Catch2 v3.8.1 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Hold Music: stopped by the host, it says whether the host's Play plays it again
+            or it waits for Play
+-------------------------------------------------------------------------------
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:834
+...............................................................................
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:837: FAILED:
+  CHECK( beatsOf (rig)[9] == 0.0f )
+with expansion:
+  -9.0f == 0.0f
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:840: FAILED:
+  CHECK( beatsOf (rig)[9] == 1.0f )
+with expansion:
+  -9.0f == 1.0f
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:843: FAILED:
+  CHECK( beatsOf (rig)[9] == 0.0f )
+with expansion:
+  -9.0f == 0.0f
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:847: FAILED:
+  CHECK( beatsOf (rig)[9] == 0.0f )
+with expansion:
+  -9.0f == 0.0f
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:856: FAILED:
+  CHECK( beatsOf (take)[9] == 2.0f )
+with expansion:
+  -9.0f == 2.0f
+
+/Users/garethmillar/src/hold-music-auto/source/capsules/hold-music/tests/HoldMusic.cpp:859: FAILED:
+  CHECK( beatsOf (take)[9] == 0.0f )
+with expansion:
+  -9.0f == 0.0f
+
+===============================================================================
+test cases: 1 | 1 failed
+assertions: 6 | 6 failed
+
+==> Building fd9b5ca GitHub builds every branch and plays the play tests; tests for fixes 8, 9 and 11, which fail until the fixes
+-- Version: 0.1.0
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (1.7s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[1/7] Building VST3 manifest helper for Pamplejuce
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local/vst3_helpers/Pamplejuce
+ninja: no work to do.
+[2/7] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
+[3/7] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginProcessor.cpp.o
+[4/7] Linking CXX static library "Pamplejuce_artefacts/Release/libHold Music_SharedCode.a"
+[5/7] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/MacOS/Hold Music"
+/Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Hold Music.component: code has no resources but signature indicates they must be present
+-- Replacing invalid signature with ad-hoc signature
+/Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Hold Music.component: replacing existing signature
+-- Destination /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component exists, overwriting
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/_CodeSignature
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/_CodeSignature/CodeResources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/MacOS
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/MacOS/Hold Music
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Resources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Resources/AppIcon.icns
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Info.plist
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/PkgInfo
+[6/7] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/MacOS/Hold Music"
+/Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: code has no resources but signature indicates they must be present
+-- Replacing invalid signature with ad-hoc signature
+/Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: replacing existing signature
+removing moduleinfo.json
+creating /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/Resources/moduleinfo.json
+-- Destination /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3 exists, overwriting
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/_CodeSignature
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/_CodeSignature/CodeResources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/MacOS
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/MacOS/Hold Music
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources/AppIcon.icns
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources/moduleinfo.json
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Info.plist
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/PkgInfo
+==> Installed /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component
+==> Installed /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3
+==> Running auval aumf HoMu Rmlb (try 1)
+==> PASS. Quit and reopen your DAW to load the new build.
+Hold Music 0.1.0, AudioUnit, 23 Dec 2026 11:03:34am
+      Every plugin: a project loaded while it is playing
+PASS  Every plugin: a project loaded while it is playing
+      Loaded while it records another take: the saved loop is there, whole, and in time
+FAIL  Loaded while it records another take: the saved loop is there, whole, and in time
+        loading.txt:22  expect loop 4 bars: heard 2 bar(s), and beat 16 was followed by beat 9 at bar 10 beat 1
+
+1 passed, 1 failed
+==> PROVE: doesn't fail without the fix, so it proves nothing: Every plugin: a project loaded while it is playing
+==> PROVE: 4 of 5 fail without the fixes, as they should
+Previous HEAD position was fd9b5ca GitHub builds every branch and plays the play tests; tests for fixes 8, 9 and 11, which fail until the fixes
+HEAD is now at 8a243b8 Play tests for a project loaded into a copy at work; auto-test.sh also tests the library and the test host
+==> Building the unit tests
+-- Version: 0.1.0
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (1.8s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[1/70] Generating juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData8.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData9.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData12.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData13.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData14.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData15.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData16.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData17.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData18.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData19.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData20.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData21.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData22.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData23.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData24.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData25.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData26.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData27.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData28.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData29.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData30.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData31.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData32.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData33.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData34.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData35.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData36.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData37.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData38.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData39.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData40.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData41.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData42.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData43.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData44.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData45.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData46.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData47.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData48.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/CapsulePage.h
+[2/24] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp.o
+[3/24] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp.o
+[4/24] Linking CXX static library libCapsulePage.a
+[5/24] Building CXX object CMakeFiles/Tests.dir/tests/BeforeClock.cpp.o
+[6/24] Building CXX object CMakeFiles/Tests.dir/tests/PageFiles.cpp.o
+[7/24] Building CXX object CMakeFiles/Tests.dir/tests/DeckClock.cpp.o
+[8/24] Building CXX object CMakeFiles/Tests.dir/tests/ArchitectureDocs.cpp.o
+[9/24] Building CXX object CMakeFiles/Tests.dir/tests/PluginBasics.cpp.o
+[10/24] Building CXX object CMakeFiles/Tests.dir/tests/EditorBurst.cpp.o
+[11/24] Building CXX object CMakeFiles/Tests.dir/tests/StateAndLatency.cpp.o
+[12/24] Building CXX object CMakeFiles/Tests.dir/tests/MidiThreads.cpp.o
+[13/24] Building CXX object CMakeFiles/Tests.dir/tests/PluginFoundation.cpp.o
+[14/24] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
+[15/24] Building CXX object CMakeFiles/Tests.dir/tests/MidiLearn.cpp.o
+[16/24] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
+[17/24] Building CXX object CMakeFiles/Tests.dir/tests/StateData.cpp.o
+[18/24] Building CXX object CMakeFiles/Tests.dir/tests/WebParameterSync.cpp.o
+[19/24] Building CXX object CMakeFiles/Tests.dir/tests/TypedValues.cpp.o
+[20/24] Building CXX object CMakeFiles/Tests.dir/source/capsules/hold-music/tests/HoldMusic.cpp.o
+[21/24] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
+[22/24] Building CXX object CMakeFiles/Tests.dir/source/PluginProcessor.cpp.o
+[23/24] Linking CXX executable Tests
+==> Unit tests
+Randomness seeded to: 649184030
+===============================================================================
+All tests passed (233531 assertions in 183 test cases)
+
+==> Building and installing the plugin
+==> Building 8a243b8 Play tests for a project loaded into a copy at work; auto-test.sh also tests the library and the test host
+-- Version: 0.1.0
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (1.7s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[1/7] Building VST3 manifest helper for Pamplejuce
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/garethmillar/src/hold-music-auto/Builds/local/vst3_helpers/Pamplejuce
+ninja: no work to do.
+[2/7] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
+[3/7] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginProcessor.cpp.o
+[4/7] Linking CXX static library "Pamplejuce_artefacts/Release/libHold Music_SharedCode.a"
+[5/7] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/MacOS/Hold Music"
+/Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Hold Music.component: code has no resources but signature indicates they must be present
+-- Replacing invalid signature with ad-hoc signature
+/Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Hold Music.component: replacing existing signature
+-- Destination /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component exists, overwriting
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/_CodeSignature
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/_CodeSignature/CodeResources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/MacOS
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/MacOS/Hold Music
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Resources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Resources/AppIcon.icns
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Info.plist
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/PkgInfo
+[6/7] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/MacOS/Hold Music"
+/Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: code has no resources but signature indicates they must be present
+-- Replacing invalid signature with ad-hoc signature
+/Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: replacing existing signature
+removing moduleinfo.json
+creating /Users/garethmillar/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/Resources/moduleinfo.json
+-- Destination /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3 exists, overwriting
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/_CodeSignature
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/_CodeSignature/CodeResources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/MacOS
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/MacOS/Hold Music
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources/AppIcon.icns
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Resources/moduleinfo.json
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/Info.plist
+-- Installing: /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents/PkgInfo
+==> Installed /Users/garethmillar/Library/Audio/Plug-Ins/Components/Hold Music.component
+==> Installed /Users/garethmillar/Library/Audio/Plug-Ins/VST3/Hold Music.vst3
+==> Running auval aumf HoMu Rmlb (try 1)
+==> PASS. Quit and reopen your DAW to load the new build.
+==> Play tests
+==> Building the test host
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+==> Playing Hold Music, installed 23 Dec 11:05, 4 script(s) of its own
+Hold Music 0.1.0, AudioUnit, 23 Dec 2026 11:05:22am
+      Every plugin: opens, and drums come through
+PASS  Every plugin: opens, and drums come through
+      Every plugin: any sample rate and block size
+PASS  Every plugin: any sample rate and block size
+      Every plugin: play, stop, cycle, jump, tempo, meter
+PASS  Every plugin: play, stop, cycle, jump, tempo, meter
+      Every plugin: each control, end to end
+PASS  Every plugin: each control, end to end
+      Every plugin: controls thrown about at once
+PASS  Every plugin: controls thrown about at once
+      Every plugin: a project saved and opened again
+PASS  Every plugin: a project saved and opened again
+        note: switches not saved, fine if they are only presses: RTZ, Fine, Stop, Eject, Space Reset, Slice Invert, Mix Reset, Cut into 8, Reset Slice, Space Reset Mod
+      Every plugin: a project loaded while it is playing
+PASS  Every plugin: a project loaded while it is playing
+      Clicks: a tone, the loop coming round
+PASS  Clicks: a tone, the loop coming round
+      Clicks: a tone, slices on and off
+PASS  Clicks: a tone, slices on and off
+      Clicks: a tone, Position moved
+PASS  Clicks: a tone, Position moved
+      Clicks: a tone, the tempo changed
+PASS  Clicks: a tone, the tempo changed
+      Clicks: a tone, Stop and Play
+PASS  Clicks: a tone, Stop and Play
+      Clicks: beats, the loop coming round
+PASS  Clicks: beats, the loop coming round
+      Clicks: beats, the tempo changed
+PASS  Clicks: beats, the tempo changed
+      Loaded while it records another take: the saved loop is there, whole, and in time
+PASS  Loaded while it records another take: the saved loop is there, whole, and in time
+      Loaded while it plays another loop: the saved loop is there, whole, and in time
+PASS  Loaded while it plays another loop: the saved loop is there, whole, and in time
+      Rec, then Play, let go near the end of bar 4: 4 bars, in time
+PASS  Rec, then Play, let go near the end of bar 4: 4 bars, in time
+      Logic gives its old place first: the loop is still on the bar
+PASS  Logic gives its old place first: the loop is still on the bar
+      Let go at 4.7 bars, Logic cycling 4: 4 bars, never jumping
+PASS  Let go at 4.7 bars, Logic cycling 4: 4 bars, never jumping
+      Let go at 7 bars: records on to 8
+PASS  Let go at 7 bars: records on to 8
+      SYNC turned on two bars later: the loop goes where it was recorded
+PASS  SYNC turned on two bars later: the loop goes where it was recorded
+      Logic stopped, then played from another bar: the loop starts on the bar
+PASS  Logic stopped, then played from another bar: the loop starts on the bar
+      Tempo down to 100, up to 140, back to 120: the loop stays on the beat
+PASS  Tempo down to 100, up to 140, back to 120: the loop stays on the beat
+      Position from end to end keeps the loop's length and its beats
+PASS  Position from end to end keeps the loop's length and its beats
+      Speed to 0.5 and back to 1: in time again from the next bar
+PASS  Speed to 0.5 and back to 1: in time again from the next bar
+      Saved, closed and opened again: the same loop, in time
+PASS  Saved, closed and opened again: the same loop, in time
+      Sixteen slices, nothing changed on them: the loop still in time
+PASS  Sixteen slices, nothing changed on them: the loop still in time
+      Logic's Stop stops it, and its Play plays the loop from its first beat, three times
+PASS  Logic's Stop stops it, and its Play plays the loop from its first beat, three times
+      Logic starts a hair before the bar line: the loop is on that bar, not the one before
+PASS  Logic starts a hair before the bar line: the loop is on that bar, not the one before
+      Logic stopped during a take: two whole bars, held until Play is pressed
+PASS  Logic stopped during a take: two whole bars, held until Play is pressed
+      Stopped by hand, it stays stopped when Logic plays; Play brings it back in time
+PASS  Stopped by hand, it stays stopped when Logic plays; Play brings it back in time
+      SYNC off: Logic's Stop does nothing to it
+PASS  SYNC off: Logic's Stop does nothing to it
+      Size down to 2 bars, 1 bar, 2 beats and 1 beat, and back to 4 bars: always in time
+PASS  Size down to 2 bars, 1 bar, 2 beats and 1 beat, and back to 4 bars: always in time
+      Recorded at 90, played at 80 and 110, and back at 90: in time
+PASS  Recorded at 90, played at 80 and 110, and back at 90: in time
+      RTZ: from the next bar the loop starts from its first beat, still in time
+PASS  RTZ: from the next bar the loop starts from its first beat, still in time
+      Speed 0.5: every beat heard is on a beat
+PASS  Speed 0.5: every beat heard is on a beat
+
+36 passed, 0 failed
+==> ALL PASSED
+==> ALL PASSED: 8a243b8 Play tests for a project loaded into a copy at work; auto-test.sh also tests the library and the test host
