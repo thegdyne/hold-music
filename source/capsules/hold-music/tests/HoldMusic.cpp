@@ -232,6 +232,23 @@ TEST_CASE ("Hold Music: Speed slows the window without changing its pitch, backw
     }
 }
 
+TEST_CASE ("Hold Music: at the lowest rate and shortest block an audio device can give it, it records, loops and stays sane", "[capsule]")
+{
+    Rig rig { { { "balance", 100.0f }, { "count_8", 0.0f }, { "send_1", 50.0f } }, 8000.0 };
+    CHECK (allSane (rig.play (3.0, note, 16)));
+    rig.values["rec"] = 0.0f;
+    rig.play (0.3, silence, 16);
+    rig.press ("count_8");
+    for (const auto speed : { 1.0f, 0.5f, -1.0f })
+    {
+        CAPTURE (speed);
+        rig.values["speed_1"] = speed;
+        const auto heard = rig.play (2.0, silence, 16);
+        CHECK (allSane (heard));
+        CHECK (loudness (heard, 4000) > 0.05);
+    }
+}
+
 TEST_CASE ("Hold Music: Gain at 0 changes nothing; it lifts a quiet loop by what it says, never past full level, and not the input", "[capsule]")
 {
     const auto peak = [] (const std::vector<float>& sound) {

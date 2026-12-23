@@ -6,7 +6,7 @@ behaviour.
 
 ![The Hold Music panel](docs/images/panel.png)
 
-For macOS (AU, VST3 and a standalone app). Free and open source.
+For macOS (AU, VST3 and a standalone app) and Linux (VST3 and a standalone app). Free and open source.
 
 ## Install
 
@@ -22,9 +22,20 @@ It installs the AU and the VST3 for you only, with no password. Logic uses the A
 can use the VST3. The plugin isn't signed by Apple. If you download the zip with a browser instead,
 macOS will block it until you clear that.
 
-### Windows and Linux
+### Linux (x86_64, glibc 2.38 or newer: Ubuntu 24.04, Mint 22, Fedora 40)
 
-Not yet. Linux is next.
+From the [latest release](https://github.com/thegdyne/hold-music/releases/latest):
+
+- **Ubuntu and Mint:** install the `.deb`, which has the standalone app and the VST3:
+  `sudo apt install ./hold-music_0.1.0_amd64.deb`. In the app, the microphone starts muted: Options, Audio/MIDI Settings, untick Mute
+  audio input.
+- **Other systems, for Bitwig and the like:** unpack the VST3 into `~/.vst3`:
+  `mkdir -p ~/.vst3 && tar -xzf hold-music-0.1.0-vst3-linux.tar.gz -C ~/.vst3`.
+  The window needs WebKitGTK 4.1 (`webkit2gtk4.1` on Fedora).
+
+### Windows
+
+Not yet.
 
 ## Set it up
 
