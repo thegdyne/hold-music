@@ -1,6 +1,6 @@
-==> test-host 24df27e, 23 Dec 11:06
+==> test-host b8f621f, 23 Dec 11:28
 ==> Building the test host
-HEAD is now at 24df27e Play tests: a project loaded into a plugin that is recording or playing; save and load as script steps
+HEAD is now at b8f621f Play tests: the load test turns off what is on as the plugin opens, and says what it saw
 -- Configuring juceaide
 -- Building juceaide
 -- Exporting juceaide
@@ -35,7 +35,7 @@ PROVED  expect nothing between beats: hears one 28 dB under the tone
           sound between beats, up to -34 dB of them, at bar 1 beat 4 (1.480 s)
 ALL PROVED
 ==> Playing Bad Channel as installed
-Bad Channel 0.1.0, AudioUnit, 23 Dec 2026 11:06:34am
+Bad Channel 0.1.0, AudioUnit, 23 Dec 2026 11:28:17am
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -52,10 +52,11 @@ FAIL  Every plugin: a project saved and opened again
         note: switches not saved, fine if they are only presses: 4-Track Reset, 8-Bus Reset
       Every plugin: a project loaded while it is playing
 PASS  Every plugin: a project loaded while it is playing
+        note: turned off: Tape, 8-Bus EQ In; the project is 1 KB
 
 6 passed, 1 failed
 ==> Playing Sloth No More as installed
-Sloth No More 0.1.0, AudioUnit, 23 Dec 2026 11:06:42am
+Sloth No More 0.1.0, AudioUnit, 23 Dec 2026 11:28:24am
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -71,10 +72,11 @@ PASS  Every plugin: a project saved and opened again
         note: switches not saved, fine if they are only presses: Freeze Mod Reset, Output Mod Reset, Kick
       Every plugin: a project loaded while it is playing
 PASS  Every plugin: a project loaded while it is playing
+        note: turned off: Sloths On; the project is 2 KB
 
 7 passed, 0 failed
 ==> Playing Spectral Five as installed
-Spectral Five 0.1.0, AudioUnit, 23 Dec 2026 11:06:49am
+Spectral Five 0.1.0, AudioUnit, 23 Dec 2026 11:28:32am
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -91,10 +93,11 @@ PASS  Every plugin: a project saved and opened again
         note: switches not saved, fine if they are only presses: Freeze
       Every plugin: a project loaded while it is playing
 PASS  Every plugin: a project loaded while it is playing
+        note: turned off: nothing; the project is 1 KB
 
 6 passed, 1 failed
 ==> Playing ForeHead Looper as installed
-ForeHead Looper 1.2.0, AudioUnit, 23 Dec 2026 11:06:55am
+ForeHead Looper 1.2.0, AudioUnit, 23 Dec 2026 11:28:38am
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -110,6 +113,7 @@ PASS  Every plugin: a project saved and opened again
         note: switches not saved, fine if they are only presses: C1 Trig, C3 Trig, C4 Trig, H3 Reset Knobs, Trig 1, Trig 3, Clear, H1 Reset Mods, H3 Reset Mods, Rec, Fine
       Every plugin: a project loaded while it is playing
 PASS  Every plugin: a project loaded while it is playing
+        note: turned off: Dly Wet On, Rev Wet On, H1 Loop, Slip Wet On; the project is 5 KB
 
 7 passed, 0 failed
-==> ALL PASSED: 24df27e Play tests: a project loaded into a plugin that is recording or playing; save and load as script steps
+==> ALL PASSED: b8f621f Play tests: the load test turns off what is on as the plugin opens, and says what it saw
