@@ -211,6 +211,8 @@ public:
             deck->restore (pending);
             pending = {};
         }
+        seenPosition = settings.positionKnob;
+        seenSize = settings.sizeKnob;
         targets = settings.targets;
         targets.move (rumination::planeOf (drift));
         resets.start (settings.reset);
@@ -232,7 +234,7 @@ public:
     void process (float* left, float* right, int samples, const Settings& settings) noexcept
     {
         resets.take (settings.reset);
-        presses (settings);
+        presses (settings, samples);
         input.set (settings.inputDb, settings.inputMuted);
         targets = settings.targets;
 
@@ -320,19 +322,26 @@ public:
                 for (const auto* p : slice)
                     out (*p, p->defaultValue);
         }
-        if (const auto size = holdSize.exchange (-1.0, std::memory_order_acq_rel); size >= 0.0)
-        {
-            out (param::position1, static_cast<float> (holdPosition.load (std::memory_order_relaxed)));
-            out (param::size1, static_cast<float> (size));
-        }
+        const auto place = [&out] (double position, double size, std::atomic<double>& gavePart, std::atomic<double>& gaveLength) {
+            // Told to the audio thread first, so it knows the change isn't a turn of the knob.
+            if (position >= 0.0)
+            {
+                gavePart.store (position / 100.0, std::memory_order_release);
+                out (param::position1, static_cast<float> (position));
+            }
+            if (size >= 0.0)
+            {
+                gaveLength.store (size / 100.0, std::memory_order_release);
+                out (param::size1, static_cast<float> (size));
+            }
+        };
+        const auto heldPosition = holdPosition.exchange (-1.0, std::memory_order_acq_rel);
+        place (heldPosition, holdSize.exchange (-1.0, std::memory_order_acq_rel), gavePosition, gaveSize);
         if (const auto v = take (setGrain); v >= 0)
             out (param::grain1, grainPresets[static_cast<std::size_t> (v)]);
         // A loop Rec marked: Position and Size go to it.
         if (const auto size = markedSize.exchange (-1.0, std::memory_order_acq_rel); size >= 0.0)
-        {
-            out (param::position1, static_cast<float> (markedPosition.load (std::memory_order_relaxed)));
-            out (param::size1, static_cast<float> (size));
-        }
+            place (markedPosition.load (std::memory_order_relaxed), size, gavePosition, gaveSize);
     }
 
     // For the page, from the message thread. Places are seconds into the whole buffer (0 the oldest): the plugin sends
@@ -358,7 +367,8 @@ public:
         send ("mark", shownMark);         // Rec's start: armed, waiting for a hit, where it is (s into the buffer)
         send ("beats", shownBeats);       // SYNC: recording on to the bar, the host playing, the loop's beats (0: free), a
                                           // bar's, where in its bar it starts, and how long it will be; RTZ and Speed waiting
-                                          // for the next bar; and the grains at work
+                                          // for the next bar; the grains at work; and stopped by the host, 1 or -1 when its
+                                          // Play plays it again (-1 backwards), 2 when it holds a take until Play
         send ("wave", shownWave);
         send ("zoom", shownZoom);
     }
@@ -440,6 +450,14 @@ public:
         }
         withHost.store (0, std::memory_order_relaxed);
         opened.store (true, std::memory_order_release);
+        // What this copy was about to move belongs to what it had before.
+        for (auto* slot : { &setRec, &setPlay, &setRev, &setSlices, &setGrain })
+            slot->store (-1, std::memory_order_relaxed);
+        for (auto* slot : { &markedSize, &holdSize, &holdPosition })
+            slot->store (-1.0, std::memory_order_relaxed);
+        clearNow.store (false, std::memory_order_relaxed);
+        heldTake = recTurnedOff = false;
+        remark = true;   // Hold End starts again from the loop put back
         rumination::Deck::Saved kept;
         auto& saved = kept.tape;
         if (in.size() >= headerBytes && std::memcmp (in.data(), dataTag, 4) == 0)
@@ -499,7 +517,7 @@ private:
 
     // The presses, once a block, on the way down: the tape-deck transport (Rec, Play and Rev one at a time, Stop stopping
     // them, Rec let go of playing, Eject recording again), the count keys, the Grain presets. The page only shows them.
-    void presses (const Settings& s) noexcept
+    void presses (const Settings& s, int samples) noexcept
     {
         const auto pressed = [] (bool now, bool before) { return now && ! before; };
         if (opened.exchange (false, std::memory_order_acq_rel))
@@ -511,7 +529,10 @@ private:
         }
         const auto recLetGo = was.rec && ! s.rec;
         if (pressed (s.stop, was.stop) || pressed (s.rec, was.rec) || pressed (s.play, was.play) || pressed (s.rev, was.rev) || pressed (s.eject, was.eject))
+        {
             withHost.store (0, std::memory_order_relaxed);   // worked by hand
+            heldTake = false;
+        }
         if (pressed (s.stop, was.stop))
             moveTransport (s, 0, 0, 0);
         else if (pressed (s.rec, was.rec))
@@ -539,7 +560,7 @@ private:
         // Clear: this count's setup back to plain and unmuted (the page does the same with the window open).
         if (pressed (s.clear, was.clear))
             clearNow.store (true, std::memory_order_release);
-        holdTheEnd (s);
+        holdTheEnd (s, samples);
         for (std::size_t i = 0; i < grainKeys.size(); ++i)
             if (pressed (s.grain[i], was.grain[i]))
                 setGrain.store (static_cast<int> (i), std::memory_order_release);
@@ -557,6 +578,7 @@ private:
         if (s.sync && stops && moving)
         {
             withHost.store (s.rev ? -1 : s.play ? 1 : 0, std::memory_order_relaxed);
+            heldTake = s.rec;
             keys = {};
         }
         else if (const auto way = starts ? withHost.exchange (0, std::memory_order_relaxed) : 0; s.sync && way != 0 && ! moving)
@@ -578,32 +600,99 @@ private:
 
     // Hold End (the button, or Alt held on the page): Position moves the start and the end stays where it was when
     // Hold End went on (or where Size last put it). Parts of all that is recorded, as the window takes them.
-    void holdTheEnd (const Settings& s) noexcept
+    //   Free: Size is moved as Position moves.
+    //   On its beats: the deck keeps the end and picks the length (1, 2, 4... bars). Half a second after the last move, or let
+    //   go of, Position and Size are moved to the loop there is, so it is the same loop without Hold End.
+    // The knobs only move after the block, a while after in a host, so a change is a turn of a knob only if it isn't one of
+    // those moves arriving.
+    void holdTheEnd (const Settings& s, int samples) noexcept
     {
         const auto least = std::clamp (rumination::Window::shortest / std::max (0.05, recordedNow), 0.0, 0.5);
         const auto lengthOf = [least] (double size) { return least + std::clamp (size, 0.0, 1.0) * (1.0 - least); };
-        if (! s.holdEnd || remark)
+        const auto sizeOf = [least] (double length) { return std::clamp ((length - least) / std::max (1e-9, 1.0 - least), 0.0, 1.0); };
+        const auto turned = [] (double now, double before, const std::atomic<double>& gave) {
+            return std::abs (now - before) > 1e-9 && std::abs (now - gave.load (std::memory_order_acquire)) > 1e-5;
+        };
+        const auto positionTurned = turned (s.positionKnob, seenPosition, gavePosition), sizeTurned = turned (s.sizeKnob, seenSize, gaveSize);
+        const auto positionWas = seenPosition, sizeWas = seenSize;
+        seenPosition = s.positionKnob;
+        seenSize = s.sizeKnob;
+
+        if (pinFor > 0)
         {
-            holding = false;
-            remark = false;
+            pinFor -= samples;
+            if (positionTurned || pinFor <= 0 || std::abs (s.positionKnob - pinPosition) < 1e-5)
+                pinPosition = -1.0;
+            if (sizeTurned || pinFor <= 0 || std::abs (s.sizeKnob - pinSize) < 1e-5)
+                pinSize = -1.0;
+        }
+        if (remark)
+        {
+            remark = holding = endStale = false;
+            deckEnd = pinPosition = pinSize = -1.0;
+            untilSettle = pinFor = 0;
             return;
         }
-        if (! holding || std::abs (s.sizeKnob - lastSize) > 1e-6)
+        if (! s.holdEnd && ! holding)
+            return;
+
+        const auto half = static_cast<int> (0.5 * rate);
+        const auto settle = [&] (bool sizeToo) {
+            pinFor = half;
+            pinPosition = std::clamp (loopBegin - positionMoved, 0.0, 1.0);
+            holdPosition.store (pinPosition * 100.0, std::memory_order_release);
+            if (sizeToo)
+            {
+                pinSize = std::clamp (sizeOf (loopLength) - sizeMoved, 0.0, 1.0);
+                holdSize.store (pinSize * 100.0, std::memory_order_release);
+            }
+            deckEnd = -1.0;
+            untilSettle = 0;
+        };
+        if (! holding)
         {
             holding = true;
-            heldEnd = std::min (1.0, s.positionKnob + lengthOf (s.sizeKnob));
-            lastPosition = s.positionKnob;
-            lastSize = s.sizeKnob;
-            return;
+            endStale = false;
+            heldEnd = loopOnBeats ? loopBegin + loopLength : std::min (1.0, positionWas + lengthOf (sizeWas));
+            if (loopOnBeats && ! positionTurned && ! sizeTurned)
+                settle (true);
         }
-        if (std::abs (s.positionKnob - lastPosition) < 1e-9)
-            return;
-        const auto position = std::min (s.positionKnob, std::max (0.0, heldEnd - least));
-        const auto size = std::clamp ((heldEnd - position - least) / std::max (1e-9, 1.0 - least), 0.0, 1.0);
-        holdPosition.store (position * 100.0, std::memory_order_relaxed);
-        holdSize.store (size * 100.0, std::memory_order_release);
-        lastPosition = position;
-        lastSize = size;
+        if (sizeTurned)
+        {
+            // Size moves the end, from the start there is.
+            if (deckEnd >= 0.0)
+                settle (false);
+            heldEnd = std::min (1.0, s.positionKnob + lengthOf (s.sizeKnob));
+            endStale = true;
+            untilSettle = half;
+        }
+        if (positionTurned && loopOnBeats)
+        {
+            if (endStale)
+                heldEnd = loopBegin + loopLength;
+            endStale = false;
+            deckEnd = std::clamp (heldEnd, 0.0, 1.0);
+            holdPosition.store (-1.0, std::memory_order_relaxed);   // this turn is newer than a move still on its way
+            holdSize.store (-1.0, std::memory_order_relaxed);
+            untilSettle = half;
+        }
+        else if (positionTurned)
+        {
+            const auto position = std::min (s.positionKnob, std::max (0.0, heldEnd - least));
+            if (position < s.positionKnob)
+                holdPosition.store (position * 100.0, std::memory_order_release);
+            holdSize.store (sizeOf (heldEnd - position) * 100.0, std::memory_order_release);
+        }
+        else if (untilSettle > 0 && (untilSettle -= samples) <= 0 && loopOnBeats)
+            settle (true);
+        if (! s.holdEnd && ! positionTurned)   // let go of, once the deck has the last move
+        {
+            if (deckEnd >= 0.0 && loopOnBeats)
+                settle (true);
+            deckEnd = -1.0;
+            untilSettle = 0;
+            holding = false;
+        }
     }
 
     // Rec turned off here isn't Rec let go of: it doesn't start Play when it arrives.
@@ -632,6 +721,13 @@ private:
         d.sync = s.sync;
         d.position = at (atPosition) / 100.0;
         d.size = at (atSize) / 100.0;
+        positionMoved = d.position - s.positionKnob;
+        sizeMoved = d.size - s.sizeKnob;
+        if (pinPosition >= 0.0)
+            d.position = pinPosition + positionMoved;
+        if (pinSize >= 0.0)
+            d.size = pinSize + sizeMoved;
+        d.holdEnd = deckEnd;
         d.pitch = at (atPitch);
         d.speed = at (atSpeed);
         d.grain = at (atGrain);
@@ -659,6 +755,12 @@ private:
         if constexpr (debugLog)
             logTime (s, r, n);
         recordedNow = r.recorded;
+        loopOnBeats = r.beats > 0.0 && r.recorded > 0.0;
+        if (loopOnBeats)
+        {
+            loopBegin = 1.0 - (1.0 - r.begin) * bufferSeconds / r.recorded;
+            loopLength = r.size * bufferSeconds / r.recorded;
+        }
         recordedShown.store (r.recorded, std::memory_order_relaxed);
         sizeShown.store (std::pow (std::clamp (s.sizeKnob, 0.0, 1.0), 0.3), std::memory_order_relaxed);
         if (r.marked != lastMarked)
@@ -685,6 +787,8 @@ private:
         put (shownBeats[6], r.restarting ? 1.0 : 0.0);
         put (shownBeats[7], r.joining ? 1.0 : 0.0);
         put (shownBeats[8], r.stretching ? 1.0 : 0.0);
+        const auto again = withHost.load (std::memory_order_relaxed);
+        put (shownBeats[9], s.sync && again != 0 ? static_cast<double> (again) : s.sync && heldTake ? 2.0 : 0.0);
         debugValues[12].store (r.begin * bufferSeconds, std::memory_order_relaxed);
         debugValues[13].store (r.size * bufferSeconds, std::memory_order_relaxed);
         debugValues[14].store (r.recorded, std::memory_order_relaxed);
@@ -787,11 +891,21 @@ private:
     params::Resets<resetButtons.size()> resets { resetButtons };
     Settings was;
     bool prepared = false, wholeNext = true, recTurnedOff = false;
-    std::atomic<double> markedPosition { 0.0 }, markedSize { -1.0 }, holdPosition { 0.0 }, holdSize { -1.0 };
+    std::atomic<double> markedPosition { 0.0 }, markedSize { -1.0 }, holdPosition { -1.0 }, holdSize { -1.0 };
     std::atomic<double> recordedShown { 0.0 }, sizeShown { 1.0 };
     std::atomic<bool> clearNow { false };
-    double recordedNow = 0.0, heldEnd = 1.0, lastPosition = 0.0, lastSize = 1.0;
-    bool holding = false, remark = false;
+    double recordedNow = 0.0;
+    // Hold End (holdTheEnd): the end held, the knobs as the last block had them, and as takeMoves last put them.
+    double heldEnd = 1.0, seenPosition = 0.0, seenSize = 1.0;
+    std::atomic<double> gavePosition { -1.0 }, gaveSize { -1.0 };
+    bool holding = false, remark = false, endStale = false;
+    int untilSettle = 0, pinFor = 0;                 // samples
+    double deckEnd = -1.0;                           // the end as the deck is to hold it, on its beats
+    double pinPosition = -1.0, pinSize = -1.0;       // in place of the knobs until they have been moved there
+    double positionMoved = 0.0, sizeMoved = 0.0;     // by the modulation
+    double loopBegin = 0.0, loopLength = 1.0;        // the loop as it is, parts of all that is recorded
+    bool loopOnBeats = false;
+    bool heldTake = false;                           // the host's Stop ended a take, held until Play
     // Each count's setup (2, 4, 8, 16): every slice's settings as the parameters hold them, and the mutes. Kept with
     // the project (saveData).
     struct Bank
@@ -821,7 +935,7 @@ private:
     Values<4> shownPicture { 0.0f, 600.0f, 0.0f, 600.0f };
     Values<2> shownDrift {};
     Values<3> shownMark {};
-    Values<9> shownBeats {};
+    Values<10> shownBeats {};
     std::array<std::atomic<double>, 15> debugValues {};
     static constexpr std::size_t debugTimes = 25;
     std::array<std::atomic<double>, debugTimes> debugTime {};

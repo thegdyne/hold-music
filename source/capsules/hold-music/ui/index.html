@@ -368,13 +368,15 @@ const working = Lab.working(c, {
     balance: () => !playing() || (last && !last.on) ? "Balance works while a loop plays. Until then you hear the input in full." : ""
   },
   waits: {
+    play: () => last?.again === 1 && !playing() ? "Stopped by Logic: it plays again when Logic does." : "",
+    rev: () => last?.again === -1 && !playing() ? "Stopped by Logic: it plays backwards again when Logic does." : "",
     rtz: () => last?.restarting ? "RTZ: back to the start on the next bar." : "",
     speed_1: () => last?.joining ? "Speed is back at 1: the loop joins Logic again on the next bar." : ""
   },
   notes: {
     speed_1: () => steppedNow() ? "In time with Logic, Speed moves in steps that keep the beat: 0, 0.25, 0.5, 1 and 2, either way." : "",
-    size_1: () => turned() && last?.on && inTime() ? "On the beat, Size moves in whole bars, then beats, up to what was recorded." : "",
-    position_1: () => turned() && last?.on && inTime() ? "On the beat, Position moves a beat at a time, as far as what was recorded." : ""
+    size_1: () => turned() && !holding() && last?.on && inTime() ? "On the beat, Size moves in whole bars, then beats, up to what was recorded." : "",
+    position_1: () => turned() && last?.on && inTime() ? holding() ? "Hold End: the end stays, and the start moves so the loop is 1, 2, 4 or more whole bars." : "On the beat, Position moves a beat at a time, as far as what was recorded." : ""
   }
 });
 // What was said about one state goes when the transport leaves it.
@@ -419,6 +421,7 @@ function altHolds() {
   else if (!keys.alt && altTurnedOn) { altTurnedOn = false; c.hold_end.setNormalisedValue(0); }
 }
 c.hold_end.valueChangedEvent.addListener(holdChanged);
+c.hold_end.valueChangedEvent.addListener(() => { loopedAt = performance.now(); });   // the plugin moves the knobs to the loop then
 // Ctrl-click on a Mac would open a menu over the knob; with Hold End it is a drag instead.
 document.addEventListener("contextmenu", e => { if (e.ctrlKey) e.preventDefault(); });
 
@@ -496,6 +499,7 @@ canvas.addEventListener("pointermove", e => {
   else end = dragging.end = Math.min(Math.max(begin + BUFFER_LEAST, end + moved), 1);
   if (c.zoom.isOn()) c.edge.setScaledValue(dragging.which);
   if (dragging.which === 1) c["position_" + n].setScaledValue(Math.max(0, Math.min(1, (begin - first) / Math.max(1e-9, 1 - first))));
+  if (dragging.which === 1 && plugin && c.hold_end.isOn()) return;   // the plugin keeps the end
   c["size_" + n].setScaledValue(Math.max(0, Math.min(1, (end - begin - BUFFER_LEAST) / Math.max(1e-9, 1 - first - BUFFER_LEAST))));
 });
 canvas.addEventListener("pointerdown", e => {
@@ -504,6 +508,8 @@ canvas.addEventListener("pointerdown", e => {
   if (which) {
     const w = last.windows[last.focus];
     dragging = { which, window: last.focus + 1, x: p.x, begin: w.begin, end: w.begin + w.size, span: last.zoomTo - last.zoomFrom };
+    // On its beats, the start is dragged with the end held (Hold End, for as long as the drag), so the end stays put.
+    if (which === 1 && plugin && inTime() && !c.hold_end.isOn()) { dragging.holds = true; c.hold_end.setNormalisedValue(1); }
     canvas.setPointerCapture(e.pointerId);
     return;
   }
@@ -519,7 +525,7 @@ canvas.addEventListener("pointerdown", e => {
   const ws = Math.max(1e-6, last.wholeTo - last.wholeFrom), at = last.wholeFrom + (p.x - wholeArea.x) / wholeArea.w * ws;
   void at;
 });
-const letGo = () => { dragging = null; painting = null; };
+const letGo = () => { if (dragging?.holds) c.hold_end.setNormalisedValue(0); dragging = null; painting = null; };
 
 canvas.addEventListener("pointerup", letGo);
 canvas.addEventListener("pointercancel", letGo);
@@ -717,7 +723,7 @@ if (plugin) {
     // Places come in seconds into the buffer (finer than parts of it would arrive); the screen works in parts.
     const [beginS, sizeS, headS, heard, frozen, recorded, speed, ejected] = live.reading, p = live.picture.map(s => s / BUFFER);
     const [begin, size, head] = [beginS / BUFFER, sizeS / BUFFER, headS / BUFFER];
-    const mark = live.mark || [0, 0, BUFFER], [toBar, following, beats, bar, beatInBar, waitingBeats, restarting, joining, stretching] = live.beats || [0, 0, 0, 4, 0, 0, 0, 0, 0];
+    const mark = live.mark || [0, 0, BUFFER], [toBar, following, beats, bar, beatInBar, waitingBeats, restarting, joining, stretching, again] = live.beats || [0, 0, 0, 4, 0, 0, 0, 0, 0, 0];
     transport.host(following > 0.5);
     // The screen says EJECTED for about a tenth of a second after an Eject.
     if (ejects !== null && ejected !== ejects) ejectedUntil = performance.now() + 110;
@@ -729,7 +735,9 @@ if (plugin) {
       hint = "The buffer is empty and recording again. Play something, then press Rec to stop recording.";
     } else if (on && !c.play.isOn() && !c.rev.isOn()) {
       headline = "STOPPED";
-      hint = "Play goes forwards from the start of the window, Rev backwards from its end. Rec records again, from now.";
+      hint = again === 2 ? "Logic stopped, so the take ended on its last whole bar. Press Play to hear it."
+        : again ? "Stopped by Logic: it plays again when Logic does."
+        : "Press Play to hear it, or Rev for backwards. Logic starting won't play it. Rec records again, from now.";
     } else if (on) {
       headline = fw.heard ? (c.rev.isOn() ? "PLAYING BACKWARDS" : "PLAYING") : "PLAYING: LEVEL DOWN";
       hint = !fw.heard ? "Bring up Level to hear the window." : sliceCount() === 0 ? "Speed slows or reverses it without changing its pitch. Slices cuts it into parts you can turn off."
@@ -760,7 +768,7 @@ if (plugin) {
     last = { on, headline, hint, wave: live.wave, zoom: live.zoom, wholeFrom: p[0], wholeTo: p[1], zoomFrom: p[2], zoomTo: p[3], recorded,
       first: 1 - recorded / BUFFER, focus: 0, edge: Math.round(c.edge.getScaledValue()), speeds: [speed],
       grain: Math.round(c.grain_1.getScaledValue() * 1000), windows: [fw],
-      beats, bar: bar || 4, beatInBar, following: following > 0.5, heard: fw.heard, restarting: restarting > 0.5, joining: joining > 0.5, stretching: stretching > 0.5,
+      beats, bar: bar || 4, beatInBar, following: following > 0.5, heard: fw.heard, restarting: restarting > 0.5, joining: joining > 0.5, stretching: stretching > 0.5, again,
       startMark: !on && mark[0] + toBar > 0.5 ? { at: mark[2] / BUFFER, waiting: mark[1] > 0.5 } : null };
     // Size's value, shown while Rec moves it, follows the loop once the plugin has said how long it is.
     const showing = document.querySelector('[data-param="size_1"] .ctrl-label.val');
