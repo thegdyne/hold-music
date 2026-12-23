@@ -1,7 +1,7 @@
-==> test-host 22c14c0, 23 Dec 21:30
+==> test-host 7f3b4bc, 23 Dec 21:34
 ==> Building the test host
-Previous HEAD position was fb76ac8 Vintage set, rendered [skip ci]
-HEAD is now at 22c14c0 The whole library on one page [skip ci]
+Previous HEAD position was 22c14c0 The whole library on one page [skip ci]
+HEAD is now at 7f3b4bc Sketch: loads the vintage set, and its guide says how to use it [skip ci]
 -- Configuring juceaide
 -- Building juceaide
 -- Exporting juceaide
@@ -36,7 +36,7 @@ PROVED  expect nothing between beats: hears one 28 dB under the tone
           sound between beats, up to -34 dB of them, at bar 1 beat 4 (1.480 s)
 ALL PROVED
 ==> Playing Bad Channel as installed
-Bad Channel 0.1.0, AudioUnit, 23 Dec 2026 9:30:52pm
+Bad Channel 0.1.0, AudioUnit, 23 Dec 2026 9:34:57pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -57,7 +57,7 @@ PASS  Every plugin: a project loaded while it is playing
 
 6 passed, 1 failed
 ==> Playing Sloth No More as installed
-Sloth No More 0.1.0, AudioUnit, 23 Dec 2026 9:30:59pm
+Sloth No More 0.1.0, AudioUnit, 23 Dec 2026 9:35:05pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -77,7 +77,7 @@ PASS  Every plugin: a project loaded while it is playing
 
 7 passed, 0 failed
 ==> Playing Spectral Five as installed
-Spectral Five 0.2.0, AudioUnit, 23 Dec 2026 9:31:08pm
+Spectral Five 0.2.0, AudioUnit, 23 Dec 2026 9:35:13pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -98,7 +98,7 @@ PASS  Every plugin: a project loaded while it is playing
 
 6 passed, 1 failed
 ==> Playing ForeHead Looper as installed
-ForeHead Looper 1.2.0, AudioUnit, 23 Dec 2026 9:31:14pm
+ForeHead Looper 1.2.0, AudioUnit, 23 Dec 2026 9:35:19pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -117,4 +117,4 @@ PASS  Every plugin: a project loaded while it is playing
         note: turned off: Dly Wet On, Rev Wet On, H1 Loop, Slip Wet On; the project is 5 KB
 
 7 passed, 0 failed
-==> ALL PASSED: 22c14c0 The whole library on one page [skip ci]
+==> ALL PASSED: 7f3b4bc Sketch: loads the vintage set, and its guide says how to use it [skip ci]
