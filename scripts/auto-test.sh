@@ -1,30 +1,41 @@
 #!/usr/bin/env bash
 #
-# Tests the plugins on this Mac by itself. Start it once and leave it: it watches the three branches below, and tests what is
+# Tests the plugins on this Mac by itself. Start it once and leave it: it watches the branches below, and tests what is
 # new. What happened goes to the branch test-results, a file each, where Claude reads it. No Logic, nothing on GitHub's
 # machines. Ctrl-C stops it. A newer version of itself, once it has passed, takes over from it.
 #
-#   hold-music    hold-music-next          built, unit tested, installed and played
+#   each plugin   <its name>-next          built, unit tested, installed and played (hold-music-next, spectral-five-next):
+#                                          this one, and each of the others that is in ~/src
 #   open-starter  starter-next             built and unit tested: the library, before it goes to main
 #   open-starter  starter-play-tests-load  the test host: its tests proved, then the other plugins played as installed
 #
 # Usage: scripts/auto-test.sh           keeps going
 #        scripts/auto-test.sh --once    one round
 #
-# It works in folders of its own (~/src/hold-music-auto, ~/src/open-starter-auto), so nothing you have checked out moves.
+# It works in folders of its own (~/src/<its name>-auto, ~/src/open-starter-auto), so nothing you have checked out moves.
 # scripts/prove.txt: a commit with the new tests but not the fixes, then the tests that must fail on it, one a line:
 # unit tests, or play tests after "play: " (that commit is then built and installed, and the newest put back after).
 
 set -uo pipefail
 
-branch=hold-music-next
+home="${AUTO_TEST_HOME:-$(cd "$(dirname "$0")/.." && pwd)}"   # the results go to its test-results, whichever plugin they are of
 starter_branch=starter-next
 host_branch=starter-play-tests-load
-others=("Bad Channel" "Sloth No More" "Spectral Five" "ForeHead Looper")
-work="$HOME/src/hold-music-auto"
+others=("Bad Channel" "Sloth No More" "Spectral Five" "ForeHead Looper" "Hold Music")
 starter="$HOME/src/open-starter-next-auto"
 host="$HOME/src/open-starter-auto"
-log="$work.log"
+
+plugin() {   # its repo: the one the rounds below are of
+    repo="$1"
+    product=$(sed -n 's/^set(PRODUCT_NAME "\(.*\)")$/\1/p' "$repo/CMakeLists.txt" 2>/dev/null | head -n 1)
+    capsule=$(sed -n 's/^set(CAPSULE_DIR "${CMAKE_CURRENT_SOURCE_DIR}\/\(.*\)")$/\1/p' "$repo/CMakeLists.txt" 2>/dev/null | head -n 1)
+    [ -n "$product" ] && [ -n "$capsule" ] || return 1
+    slug=$(printf '%s' "$product" | tr '[:upper:] ' '[:lower:]-')
+    branch="$slug-next"
+    work="$HOME/src/$slug-auto"
+    log="$work.log"
+}
+plugin "$home" || { echo "error: no PRODUCT_NAME or CAPSULE_DIR in $home/CMakeLists.txt" >&2; exit 1; }
 
 say() { printf '==> %s\n' "$*" | tee -a "$log"; }
 
@@ -65,10 +76,11 @@ prove() {   # the new tests fail without the fixes
     done < <(tail -n +2 "$list")
     cp "$list" "$work.list"
     rm -rf "$work.scripts"
-    cp -R "$work/source/capsules/hold-music/playtests" "$work.scripts"
+    mkdir -p "$work.scripts"
+    cp "$work/$capsule/playtests"/*.txt "$work.scripts/" 2>/dev/null
     local all=$((${#names[@]} + ${#plays[@]}))
     say "Checking that the $all new tests fail without the fixes ($commit)"
-    folder "$home" "$work" "$commit" && unit_tests "$work" || { say "PROVE: couldn't build $commit"; return 0; }
+    folder "$repo" "$work" "$commit" && unit_tests "$work" || { say "PROVE: couldn't build $commit"; return 0; }
     for name in ${names[@]+"${names[@]}"}; do
         "$work/Builds/local/Tests" "${name//,/$comma}" >"$work.one" 2>&1   # a comma would be two names to Catch2
         cat "$work.one" >>"$log"
@@ -79,7 +91,7 @@ prove() {   # the new tests fail without the fixes
         wait_for_logic
         if (cd "$work" && scripts/build-local.sh) >>"$log" 2>&1; then
             printf '%s\n' "${plays[@]}" > "$work.only"
-            played "Hold Music" "$work.heard" --only "$work.only" "$work.scripts"/*.txt >"$work.one" 2>&1
+            played "$product" "$work.heard" --only "$work.only" "$work.scripts"/*.txt >"$work.one" 2>&1
             cat "$work.one" >>"$log"
             for name in "${plays[@]}"; do
                 if grep -qxF "FAIL  $name" "$work.one"; then good=$((good + 1))
@@ -95,11 +107,11 @@ prove() {   # the new tests fail without the fixes
 }
 
 round() {   # the commit
-    folder "$home" "$work" "$1" || { say "FAILED: couldn't check out $1"; return 1; }
+    folder "$repo" "$work" "$1" || { say "FAILED: couldn't check out $1"; return 1; }
     say "Building the test host"
     test_host || { say "FAILED: the test host doesn't build"; return 1; }
     prove
-    folder "$home" "$work" "$1" || { say "FAILED: couldn't check out $1"; return 1; }
+    folder "$repo" "$work" "$1" || { say "FAILED: couldn't check out $1"; return 1; }
     say "Building the unit tests"
     unit_tests "$work" || { say "FAILED: it doesn't build"; return 1; }
     say "Unit tests"
@@ -143,10 +155,11 @@ host_round() {   # the commit
     say "Building the test host"
     test_host || { say "FAILED: the test host doesn't build"; return 1; }
     say "Proving its tests"
-    played "Hold Music" "$work.heard" --prove 2>&1 | tee -a "$log" | grep -E "PROVED|MISSED"
+    played "$product" "$work.heard" --prove 2>&1 | tee -a "$log" | grep -E "PROVED|MISSED"
     [ "${PIPESTATUS[0]}" = 0 ] || status=1
     # The others are told, not judged: what they fail is a finding for their own lists.
     for name in "${others[@]}"; do
+        [ "$name" != "$product" ] || continue
         [ -d "$HOME/Library/Audio/Plug-Ins/Components/$name.component" ] || { say "$name isn't installed"; continue; }
         say "Playing $name as installed"
         played "$name" "$work.heard" 2>&1 | tee -a "$log" | grep -E "^FAIL|^        [^n]|passed"
@@ -171,8 +184,11 @@ publish() {   # what it is of: its log goes to test-results as <that>.txt, witho
 main() {
     [ "$(uname -s)" = "Darwin" ] || [ -n "${AUTO_TEST_ANYWHERE:-}" ] || { echo "error: this script only runs on macOS" >&2; exit 1; }
     PATH="$PATH:/opt/local/bin:/opt/homebrew/bin:/usr/local/bin"
-    home="${AUTO_TEST_HOME:-$(cd "$(dirname "$0")/.." && pwd)}"
-    local now="" tested="${AUTO_TESTED:-}" once="${1:-}"
+    local now="" tested="${AUTO_TESTED:-}" once="${1:-}" name other all=("$home")
+    for name in "${others[@]}"; do
+        other="$HOME/src/$(printf '%s' "$name" | tr '[:upper:] ' '[:lower:]-')"
+        [ "$name" = "$product" ] || [ ! -e "$other/.git" ] || all+=("$other")
+    done
     # one: what it is of, its repo, its branch, its round. Tests its newest commit if that hasn't been.
     one() {
         now=$(git -C "$2" rev-parse -q --short=7 --verify "origin/$3") || return 0
@@ -184,12 +200,16 @@ main() {
         if publish "$1"; then echo "==> Sent to Claude."
         else cp "$log" "$work.$1.log"; echo "==> Couldn't push the result. It is in $work.$1.log: send that."; fi
     }
-    echo "Watching. Leave this open. Ctrl-C stops it."
+    echo "Watching ${#all[@]} plugins. Leave this open. Ctrl-C stops it."
     while true; do
-        git -C "$home" fetch -q origin 2>/dev/null
+        for other in "${all[@]}"; do git -C "$other" fetch -q origin 2>/dev/null; done
         git -C "$HOME/src/open-starter" fetch -q origin 2>/dev/null
         one open-starter "$HOME/src/open-starter" "$starter_branch" starter_round
-        one hold-music "$home" "$branch" round
+        for other in "${all[@]}"; do
+            plugin "$other" || continue
+            one "$slug" "$repo" "$branch" round
+        done
+        plugin "$home"
         one test-host "$HOME/src/open-starter" "$host_branch" host_round
         [ "$once" != "--once" ] || return 0
         if grep -q "^main" "$work/scripts/auto-test.sh" 2>/dev/null && ! cmp -s "$work/scripts/auto-test.sh" "${BASH_SOURCE[0]}"; then

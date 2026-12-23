@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Two copies in a project no longer drift, or roll their Vary, together: each has its own seed.
+
 ## 0.1.0
 
 The first release.

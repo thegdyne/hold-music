@@ -6,6 +6,7 @@
 #include "../../library/rumination-lab/sound/Input.h"
 #include "../../library/rumination-lab/sound/Modulation.h"
 #include "../../library/rumination-lab/sound/Rossler.h"
+#include "../../library/rumination-lab/sound/Seed.h"
 #include "../../params/Resets.h"
 #include "Parameters.h"
 #include <algorithm>
@@ -134,6 +135,10 @@ struct Settings
 class Capsule
 {
 public:
+    // Each copy of the plugin has its own seed, so two in a project don't drift, or roll their Vary, together.
+    Capsule() : Capsule (rumination::freshSeed()) {}
+    explicit Capsule (std::uint32_t firstSeed) : seed (firstSeed) {}
+
     // A frozen buffer sounds on with nothing coming in. An hour, not infinity: release builds use fast maths, where
     // infinity isn't safe to pass on.
     static constexpr double tailSeconds = 3600.0;
@@ -202,8 +207,8 @@ public:
         input.prepare (rate, settings.inputDb, settings.inputMuted);
         if (! sameRate)
         {
-            deck->prepare (rate, rumination::tickSamples, bufferSeconds);
-            drift = {};
+            deck->prepare (rate, rumination::tickSamples, bufferSeconds, seed);
+            drift.start (seed);
             lastMarked = 0;
         }
         if (keeping)
@@ -443,7 +448,7 @@ public:
                     float value = 0.0f;
                     std::memcpy (&value, at, sizeof (value));
                     at += sizeof (value);
-                    v.store (std::isfinite (value) ? value : 0.0f, std::memory_order_relaxed);
+                    v.store (rumination::isSane (static_cast<double> (value)) ? value : 0.0f, std::memory_order_relaxed);
                 }
                 kept.off.store (off & 0xffffu, std::memory_order_relaxed);
                 kept.used.store (used, std::memory_order_release);
@@ -884,6 +889,7 @@ private:
         while (value > now && ! peak.compare_exchange_weak (now, value, std::memory_order_relaxed)) {}
     }
 
+    std::uint32_t seed;
     double rate = 48000.0;
     rumination::Input input;
     // Large (the buffer is two copies of 10 minutes), so on the heap.

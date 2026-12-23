@@ -59,7 +59,7 @@ float defaultOf (const std::string& id)
 // The plugin around the capsule: its parameters, which the capsule's own moves (takeMoves) change after each block.
 struct Rig
 {
-    std::unique_ptr<capsule::Capsule> capsule = std::make_unique<capsule::Capsule>();
+    std::unique_ptr<capsule::Capsule> capsule = std::make_unique<capsule::Capsule> (1u);   // a fixed seed: the same every run
     Values values;
     Values moved;   // everything the capsule has moved, last value
     double rate = 48000.0, time = 0.0;
@@ -360,7 +360,7 @@ TEST_CASE ("Hold Music: frozen, it is saved with the project and comes back froz
     REQUIRE (! data.empty());
 
     // A project opening: its data comes before the host prepares, here at 44.1 kHz, Rec off and Play on as saved.
-    auto again = std::make_unique<capsule::Capsule>();
+    auto again = std::make_unique<capsule::Capsule> (1u);
     again->loadData (data);
     const auto settings = settingsFrom ({ { "balance", 100.0f }, { "rec", 0.0f }, { "play", 1.0f } });
     again->prepare (44100.0, settings);

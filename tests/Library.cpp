@@ -15,6 +15,7 @@
 #include "../source/library/rumination-lab/sound/Onset.h"
 #include "../source/library/rumination-lab/sound/Reverb.h"
 #include "../source/library/rumination-lab/sound/Rossler.h"
+#include "../source/library/rumination-lab/sound/Seed.h"
 #include "../source/library/rumination-lab/sound/Sloths.h"
 #include "../source/library/rumination-lab/sound/Spaces.h"
 #include "../source/library/rumination-lab/sound/Slip.h"
@@ -105,6 +106,89 @@ TEST_CASE ("Library: the looper plays back what it recorded", "[library]")
     CHECK (whileRecording.peak < 0.001f);
     CHECK (after.sensible);
     CHECK (after.peak > 0.05f);
+}
+
+namespace
+{
+// A second of a steady 0.5 recorded, which goes on coming in, and head 1 playing it.
+struct SteadyLoop
+{
+    std::unique_ptr<rumination::Looper> looper = std::make_unique<rumination::Looper>();
+    rumination::Looper::Settings settings;
+
+    SteadyLoop()
+    {
+        looper->prepare (rate);
+        settings.heads[0].volume = 1.0f;
+        settings.heads[0].loop = true;
+        run (4800);
+        settings.record = true;
+        run (second);
+        settings.record = false;
+    }
+
+    struct Played
+    {
+        std::vector<float> out;
+        float from = 1.0f, to = 0.0f;   // where head 1 has been, parts of the loop
+    };
+    Played run (int samples)
+    {
+        Played played;
+        for (int i = 0; i < samples; ++i)
+        {
+            if (i % 32 == 0)
+                looper->update (settings);
+            played.out.push_back (looper->play ([] (std::size_t, float sample, bool) { return sample; }).left);
+            looper->record (0.5f, 0.5f);
+            looper->publish();
+            played.from = std::min (played.from, looper->headAt (0));
+            played.to = std::max (played.to, looper->headAt (0));
+        }
+        return played;
+    }
+};
+}
+
+TEST_CASE ("Library: a looper head's window starts at Position, and Size grows it to the right", "[library][looper]")
+{
+    SteadyLoop loop;
+    loop.settings.heads[0].position = 0.5f;
+    loop.settings.heads[0].size = 1.0f;
+    loop.run (second);
+    // Size at full: squeezed to what is left, the second half. It starts up to a 20 ms join early.
+    const auto half = loop.run (2 * second);
+    CHECK (half.from > 0.47f);
+    CHECK (half.from < 0.51f);
+    CHECK (half.to > 0.95f);
+
+    // Half the loop long, from a quarter in: up to three quarters.
+    loop.settings.heads[0].position = 0.25f;
+    loop.settings.heads[0].size = 0.86756f;
+    loop.run (second);
+    const auto middle = loop.run (2 * second);
+    CHECK (middle.from > 0.22f);
+    CHECK (middle.from < 0.26f);
+    CHECK (middle.to > 0.70f);
+    CHECK (middle.to < 0.76f);
+}
+
+TEST_CASE ("Library: a looper head fades in over 15 ms, and its joins are even on the whole loop and equal power on less", "[library][looper]")
+{
+    SteadyLoop loop;
+    const auto whole = loop.run (3 * second).out;
+    CHECK (whole[240] < 0.25f);   // 5 ms in
+    const auto [low, high] = std::minmax_element (whole.begin() + 800, whole.end());
+    CHECK (*low > 0.499f);        // three times round: no dip or swell
+    CHECK (*high < 0.501f);
+
+    // Different sound either side of a smaller window's join, so equal power: on a steady level that is 3 dB up, half way.
+    loop.settings.heads[0].position = 0.5f;
+    loop.run (second);
+    const auto part = loop.run (2 * second).out;
+    const auto loudest = *std::max_element (part.begin(), part.end());
+    CHECK (loudest > 0.70f);
+    CHECK (loudest < 0.71f);
 }
 
 TEST_CASE ("Library: the Lorenz sources move, and a capacitor fires", "[library]")
@@ -269,6 +353,44 @@ TEST_CASE ("Library: the spectral gate shuts, and the freeze holds after the sou
         }
         CHECK (shut.peak < 0.01f);
     }
+}
+
+TEST_CASE ("Library: a frozen spectrum is still held when a host prepares it again at the same rate", "[library][again]")
+{
+    rumination::Spectrum spectrum;
+    rumination::SpectralFreeze freeze;
+    spectrum.prepare (512);
+    freeze.prepare (512, rate);
+    const auto play = [&] (int samples, float level, bool holding) {
+        Heard heard;
+        freeze.set ({ .freeze = holding, .blend = 1.0f });
+        for (int i = 0; i < samples; ++i)
+        {
+            const auto in = level * std::sin (6.2831853f * 220.0f * static_cast<float> (i % 2400) / 48000.0f);
+            heard.add (spectrum.tick ({ in, in }, [&] (rumination::Bins left, rumination::Bins right) { freeze.apply (left, right); }));
+        }
+        return heard;
+    };
+    play (second / 2, 0.5f, false);
+    play (second / 10, 0.5f, true);
+    play (second / 2, 0.0f, true);
+    const auto before = play (second / 5, 0.0f, true).peak;
+    CHECK (before > 0.1f);
+
+    // The host's buffer size changes, or it restarts its audio.
+    spectrum.prepare (512);
+    freeze.prepare (512, rate);
+    play (second / 10, 0.0f, true);
+    const auto after = play (second / 5, 0.0f, true);
+    CHECK (after.sensible);
+    CHECK (after.peak > 0.5f * before);
+
+    // Let go of, it is gone, and nothing old comes back with the next freeze.
+    play (second / 10, 0.0f, false);
+    spectrum.prepare (512);
+    freeze.prepare (512, rate);
+    play (second / 10, 0.0f, true);
+    CHECK (play (second / 5, 0.0f, true).peak < 0.001f);
 }
 
 namespace
@@ -1984,4 +2106,74 @@ TEST_CASE ("Library: Deck, stopped is silent from the window, and the ceiling ne
     rig.run (0.5, true, 3.0f);
     CHECK (rig.peak > 0.9f);
     CHECK (rig.peak < 1.0f);
+}
+
+TEST_CASE ("Library: Deck, a broken value coming in never comes out, and is recorded as silence", "[library][broken]")
+{
+    // Not a number, made from its bits: a release build's fast maths has no other way to say it.
+    const auto broken = std::bit_cast<float> (std::uint32_t { 0x7fc00000 });
+    DeckRig rig;
+    rig.s.record = true;
+    auto sane = true;
+    for (int b = 0; b < 100; ++b)
+    {
+        std::ranges::fill (rig.inL, broken);
+        std::ranges::fill (rig.inR, broken);
+        rig.deck.set (rig.s);
+        rig.deck.process (rig.inL.data(), rig.inR.data(), rig.outL.data(), rig.outR.data(), 128);
+        for (std::size_t i = 0; i < 128; ++i)
+            sane = sane && rumination::isSane (static_cast<double> (rig.outL[i])) && rumination::isSane (static_cast<double> (rig.outR[i]));
+    }
+    CHECK (sane);
+
+    rumination::Buffer buffer;
+    buffer.prepare (rate, 1.0, 2);
+    for (int i = 0; i < second; ++i)
+        buffer.record ({ broken, broken });
+    std::array<float, 480> last {};
+    buffer.peaks (last, 0.99, 1.0);   // a column a sample, so from the sound itself
+    CHECK (*std::ranges::max_element (last) < 0.0001f);
+}
+
+TEST_CASE ("Library: each seed has its own rolls and its own place on the Rossler, and the same seed the same", "[library]")
+{
+    // Two seconds of a tone in four slices, whose levels are rolled anew each time round.
+    const auto rolled = [] (std::uint32_t seed) {
+        const auto deck = std::make_unique<rumination::Deck>();
+        deck->prepare (rate, 128, 10.0, seed);
+        rumination::Deck::Settings s;
+        s.slices = 4;
+        for (std::size_t k = 0; k < 4; ++k)
+            s.locks[k].levelVary = 1.0;
+        s.balance = 1.0;
+        std::vector<float> in (128), left (128), right (128), heard;
+        for (int b = 0; b < 3 * second / 128; ++b)
+        {
+            for (std::size_t i = 0; i < in.size(); ++i)
+                in[i] = 0.3f * std::sin (6.2831853f * 220.0f * static_cast<float> ((static_cast<std::size_t> (b) * 128 + i) % 2400) / 48000.0f);
+            s.record = b < second / 128;
+            s.play = ! s.record;
+            deck->set (s);
+            deck->process (in.data(), in.data(), left.data(), right.data(), 128);
+            heard.insert (heard.end(), left.begin(), left.end());
+        }
+        return heard;
+    };
+    const auto furthest = [] (const std::vector<float>& a, const std::vector<float>& b) {
+        auto most = 0.0f;
+        for (std::size_t i = 0; i < a.size(); ++i)
+            most = std::max (most, std::abs (a[i] - b[i]));
+        return most;
+    };
+    const auto first = rolled (1);
+    CHECK (furthest (first, rolled (1)) < 1.0e-6f);
+    CHECK (furthest (first, rolled (2)) > 0.01f);
+
+    rumination::Rossler a, b, again;
+    a.start (100);
+    b.start (400);
+    again.start (100);
+    CHECK (std::abs (a.outX() - again.outX()) < 1.0e-12);
+    CHECK (std::hypot (a.outX() - b.outX(), a.outY() - b.outY()) > 0.05);
+    CHECK (rumination::freshSeed() != rumination::freshSeed());
 }
