@@ -502,7 +502,12 @@ private:
     {
         const auto pressed = [] (bool now, bool before) { return now && ! before; };
         if (opened.exchange (false, std::memory_order_acq_rel))
-            was = s;   // a project opened: no key was pressed or let go of
+        {
+            // A project opened, and set these as they were saved: none was pressed or let go of.
+            was.rec = s.rec;
+            was.play = s.play;
+            was.rev = s.rev;
+        }
         const auto recLetGo = was.rec && ! s.rec;
         if (pressed (s.stop, was.stop) || pressed (s.rec, was.rec) || pressed (s.play, was.play) || pressed (s.rev, was.rev) || pressed (s.eject, was.eject))
             withHost.store (0, std::memory_order_relaxed);   // worked by hand
