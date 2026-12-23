@@ -221,7 +221,11 @@ public:
 
     // What the host says about time, before each block. The beats are kept beside the tape with SYNC on or off, so it can
     // be turned on after recording.
-    void setHostTime (const engine::HostTime& time) noexcept { deck->setHostTime (time); }
+    void setHostTime (const engine::HostTime& time) noexcept
+    {
+        deck->setHostTime (time);
+        hostPlaying = time.playing;
+    }
 
     // In place, stereo, a tick (32 samples) at a time: the modulation and the deck's settings each tick, so the host's
     // buffer size doesn't change the sound.
@@ -360,7 +364,8 @@ public:
 
     // Kept with the project: "HMB2", each count's setup (2, 4, 8, 16: whether used, the mutes, every slice's settings),
     // then, frozen, "HMB1", the rate, channels and frames and the samples (16-bit, interleaved, oldest
-    // first), then "HMB3", how many entries, and the beats they were recorded on (Timeline::Saved).
+    // first), then "HMB3", how many entries, and the beats they were recorded on (Timeline::Saved), then "HMB4" and whether
+    // the host's Stop stopped it (1, or 2 backwards).
     void saveData (std::vector<std::uint8_t>& out) const
     {
         out.resize (4 + banks.size() * bankBytes);
@@ -402,6 +407,9 @@ public:
         std::memcpy (at + 4, &entries, sizeof (entries));
         if (entries > 0)
             std::memcpy (at + 8, kept.beats.data(), kept.beats.size() * sizeof (rumination::Timeline::Saved));
+        const auto way = withHost.load (std::memory_order_relaxed);
+        out.insert (out.end(), hostTag, hostTag + 4);
+        out.push_back (static_cast<std::uint8_t> (way < 0 ? 2 : way));
     }
 
     // A project's setups and frozen audio, back: the audio put in the buffer frozen, now or when the host prepares
@@ -429,6 +437,8 @@ public:
             }
             in = in.subspan (4 + banks.size() * bankBytes);
         }
+        withHost.store (0, std::memory_order_relaxed);
+        opened.store (true, std::memory_order_release);
         rumination::Deck::Saved kept;
         auto& saved = kept.tape;
         if (in.size() >= headerBytes && std::memcmp (in.data(), dataTag, 4) == 0)
@@ -447,12 +457,19 @@ public:
                 // Its beats; a project from before them opens as a free loop.
                 in = in.subspan (headerBytes + count * sizeof (std::int16_t));
                 std::uint32_t entries = 0;
-                if (in.size() >= 8 && std::memcmp (in.data(), beatsTag, 4) == 0)
+                const auto hasBeats = in.size() >= 8 && std::memcmp (in.data(), beatsTag, 4) == 0;
+                if (hasBeats)
                     std::memcpy (&entries, in.data() + 4, sizeof (entries));
-                if (entries > 0 && (in.size() - 8) / sizeof (rumination::Timeline::Saved) >= entries)
+                if (hasBeats && (in.size() - 8) / sizeof (rumination::Timeline::Saved) >= entries)
                 {
-                    kept.beats.resize (entries);
-                    std::memcpy (kept.beats.data(), in.data() + 8, entries * sizeof (rumination::Timeline::Saved));
+                    if (entries > 0)
+                    {
+                        kept.beats.resize (entries);
+                        std::memcpy (kept.beats.data(), in.data() + 8, entries * sizeof (rumination::Timeline::Saved));
+                    }
+                    in = in.subspan (8 + entries * sizeof (rumination::Timeline::Saved));
+                    if (in.size() >= 5 && std::memcmp (in.data(), hostTag, 4) == 0)
+                        withHost.store (in[4] == 1 ? 1 : in[4] == 2 ? -1 : 0, std::memory_order_relaxed);
                 }
             }
         }
@@ -474,6 +491,7 @@ private:
     static constexpr const char* dataTag = "HMB1";
     static constexpr const char* banksTag = "HMB2";
     static constexpr const char* beatsTag = "HMB3";
+    static constexpr const char* hostTag = "HMB4";
     static constexpr std::size_t bankBytes = 1 + sizeof (std::uint32_t) + static_cast<std::size_t> (slots) * perSlice * sizeof (float);
     static constexpr std::size_t headerBytes = 24;
     static constexpr std::size_t columns = 800;
@@ -483,7 +501,11 @@ private:
     void presses (const Settings& s) noexcept
     {
         const auto pressed = [] (bool now, bool before) { return now && ! before; };
+        if (opened.exchange (false, std::memory_order_acq_rel))
+            was = s;   // a project opened: no key was pressed or let go of
         const auto recLetGo = was.rec && ! s.rec;
+        if (pressed (s.stop, was.stop) || pressed (s.rec, was.rec) || pressed (s.play, was.play) || pressed (s.rev, was.rev) || pressed (s.eject, was.eject))
+            withHost.store (0, std::memory_order_relaxed);   // worked by hand
         if (pressed (s.stop, was.stop))
             moveTransport (s, 0, 0, 0);
         else if (pressed (s.rec, was.rec))
@@ -498,6 +520,7 @@ private:
             recTurnedOff = false;
         if (pressed (s.eject, was.eject))
             moveTransport (s, 1, 0, 0);
+        followTransport (s);
         // A count key: the count being left keeps its setup (each slice's settings and the mutes), and the new one comes
         // back as it was left, or plain the first time.
         for (std::size_t i = 0; i < countKeys.size(); ++i)
@@ -515,6 +538,26 @@ private:
             if (pressed (s.grain[i], was.grain[i]))
                 setGrain.store (static_cast<int> (i), std::memory_order_release);
         was = s;
+    }
+
+    // With SYNC on, the host's Stop is Stop: a take ends on the bars it has, and is held. The host's Play plays again what
+    // its Stop stopped playing, from the first sample: the controls only move after the block.
+    void followTransport (const Settings& s) noexcept
+    {
+        keys = { s.rec, s.play, s.rev };
+        const auto stops = hostWas && ! hostPlaying, starts = ! hostWas && hostPlaying;
+        hostWas = hostPlaying;
+        const auto moving = s.rec || s.play || s.rev;
+        if (s.sync && stops && moving)
+        {
+            withHost.store (s.rev ? -1 : s.play ? 1 : 0, std::memory_order_relaxed);
+            keys = {};
+        }
+        else if (const auto way = starts ? withHost.exchange (0, std::memory_order_relaxed) : 0; s.sync && way != 0 && ! moving)
+            keys = { false, way > 0, way < 0 };
+        else
+            return;
+        moveTransport (s, 0, keys.play ? 1 : 0, keys.rev ? 1 : 0);
     }
 
     void keepBank (const Settings& s, std::size_t bank) noexcept
@@ -575,9 +618,9 @@ private:
         targets.move (rumination::planeOf (drift));
         const auto at = [&] (Moved which) { return targets.value (which); };
         rumination::Deck::Settings d;
-        d.record = s.rec;
-        d.play = s.play;
-        d.reverse = s.rev;
+        d.record = keys.rec;
+        d.play = keys.play;
+        d.reverse = keys.rev;
         d.rtz = s.rtz;
         d.eject = s.eject;
         d.sync = s.sync;
@@ -749,6 +792,16 @@ private:
     };
     std::array<Bank, 4> banks {};
     std::uint32_t lastMarked = 0;
+    // The host's transport: playing, and as it was; what its Stop stopped (1 playing, -1 backwards, 0 neither);
+    // and the keys as this block takes them.
+    struct Keys
+    {
+        bool rec = false, play = false, rev = false;
+    };
+    Keys keys;
+    bool hostPlaying = false, hostWas = false;
+    std::atomic<int> withHost { 0 };
+    std::atomic<bool> opened { false };
     std::atomic<int> setRec { -1 }, setPlay { -1 }, setRev { -1 }, setSlices { -1 }, setGrain { -1 };
     int untilPicture = 0;
 
