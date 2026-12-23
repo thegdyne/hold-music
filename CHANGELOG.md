@@ -24,7 +24,7 @@ The slice deck.
   touches modulation or the window.
 - FINE on the controller moves Position and Size about 2 ms a step, however long the recording. Hold End works from
   the controller with the window closed, and Alt held on the page.
-- **SYNC** (the last transport key, CC 88; lit in time, blinking while Logic is stopped): the loop keeps time with Logic, on the library's clock. Rec marks whole bars from a bar line;
+- **SYNC** (left of Rec, on at the start, CC 88; lit in time, blinking while Logic is stopped): the loop keeps time with Logic, on the library's clock. Rec marks whole bars from a bar line;
   let go of early, it records on to the bar. It follows starts, stops, cycles, jumps and tempo changes. Position steps in
   beats, Size in bars. It can be turned on after recording. Off: free, as before. The beats are saved with the project.
 - **Saved with the project**: every control, each slice's settings, and, frozen, the buffer itself.
