@@ -88,7 +88,7 @@
   <div class="panel-header">
     <div id="input"></div>
     <div class="nameplate">Hold Music</div>
-    <div style="gap:12px;"><div id="holdEndButton"></div><div id="zoomButton"></div><div id="fineButton"></div><div id="ccButton"></div><div id="output"></div></div>
+    <div style="gap:12px;"><div id="syncButton"></div><div id="holdEndButton"></div><div id="zoomButton"></div><div id="fineButton"></div><div id="ccButton"></div><div id="output"></div></div>
   </div>
 
   <div class="display" style="height: 500px;"><canvas id="screen" width="2400" height="960"></canvas></div>
@@ -173,6 +173,8 @@ const c = Lab.controls(Lab.withMods([
   // The slice deck: transport, slices, each slice's own settings, the clock (the library, deck.js)
   ...Lab.deck.controls(),
 
+  { id: "sync",        name: "Sync",      kind: "toggle", def: 0, cc: 88,
+    help: "Sync: on, the loop keeps time with Logic. Rec marks whole bars: let go of it a little early and it records on to the bar line, a little late and it ends on the bar just passed. When Logic starts, the loop starts with its bar; stopped, the loop plays on. Size steps in bars, Position in beats, Speed in steps. Off: free, marked on your hits. A loop recorded with Logic stopped has no beats and stays free" },
   { id: "zoom",        name: "Zoom",      kind: "toggle", def: 0, cc: 98,
     help: "Zoom: lit, the close-up goes right in on the window's start while you move Position, and on its end while you move Size, for a last close tweak. Off, it shows the whole window with its slices, so you can line them up against the hits. FINE (or Shift) makes the moves finer either way. Shift-click Position or Size to look at its edge without moving it (with Zoom off, for two seconds). Key: Z" },
   { id: "hold_end",    name: "Hold End",  kind: "toggle", def: 0, cc: 87,
@@ -223,20 +225,23 @@ let hover = 0, dragging = null, keeping = false;   // the screen's edge under th
 const seconds = v => v < 1 ? Math.round(v * 1000) + " ms" : v < 60 ? v.toFixed(v < 10 ? 2 : 1) + " s"
   : Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
 const BUFFER = 600;   // seconds: Lab's buffer, as long as it goes
-// With a beat grid (Tempo not at FREE), Speed steps through the values that keep the beat.
-const gridOn = () => false;   // v1 is free time only: the library's clock is parked
+// In time with Logic, Speed steps through the values that keep the beat. The plugin says what beats there are.
+const inTime = () => (last?.beats ?? 0) > 0;
+const steppedNow = () => inTime() && last.following;
+// A length in quarter notes, as bars where it is whole bars.
+const barsAndBeats = (beats, bar) => {
+  const bars = beats / bar, whole = Math.abs(bars - Math.round(bars)) < 0.01;
+  return whole ? Math.round(bars) + (Math.round(bars) === 1 ? " bar" : " bars") : +beats.toFixed(2) + (beats === 1 ? " beat" : " beats");
+};
 const SPEEDS = [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2];
 const stepped = v => SPEEDS.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
 for (const w of [1]) {
   c["pitch_" + w].text = () => { const n = Math.round(c["pitch_" + w].getScaledValue()); return (n > 0 ? "+" : "") + n + " st"; };
   c["size_" + w].text = () => {
     if (!last) return Math.round(c["size_" + w].getNormalisedValue() * 100) + "%";
-    const s = last.windows[w - 1].size * BUFFER;
-    if (!gridOn()) return seconds(s);
-    const beats = Math.round(s / (60 / c.tempo.getScaledValue()));
-    return beats % 4 === 0 ? beats / 4 + (beats === 4 ? " bar" : " bars") : beats + (beats === 1 ? " beat" : " beats");
+    return inTime() ? barsAndBeats(last.beats, last.bar) : seconds(last.windows[w - 1].size * BUFFER);
   };
-  c["speed_" + w].text = () => (gridOn() ? stepped(c["speed_" + w].getScaledValue()) : c["speed_" + w].getScaledValue()).toFixed(2) + "x";
+  c["speed_" + w].text = () => (steppedNow() ? stepped(c["speed_" + w].getScaledValue()) : c["speed_" + w].getScaledValue()).toFixed(2) + "x";
   c["grain_" + w].text = () => Math.round(c["grain_" + w].getScaledValue() * 1000) + " ms";
   // Shift-drag on Position and Size: a millisecond a pixel, however long the recording, so the start and end can be
   // put exactly on a hit. Position is a part of all that is recorded; Size a part (skewed) of what lies after the start.
@@ -315,6 +320,7 @@ const isChosen = k => selected() >= 0 && deckSlices.editing().includes(k);
 const sliceControls = deckSlices.sliceControls;
 put("holdEndButton", Lab.button(c.hold_end));
 put("zoomButton", Lab.button(c.zoom));
+put("syncButton", Lab.button(c.sync));
 put("spaceType", Lab.choice(c.space_type));
 for (const id of ["space_size", "space_decay", "space_tone"]) put("spaceRow", Lab.knob(c[id], { colour: "var(--cyan)" }));
 put("spaceReturn", Lab.fader(c.space_return));
@@ -523,6 +529,12 @@ function draw(t) {
     ctx.fillStyle = inside ? "rgba(242, 235, 217, 0.9)" : "rgba(242, 235, 217, 0.25)";
     ctx.fillRect(at, close.y + (close.h - tall) / 2, Math.max(1, bar - 1), tall);
   }
+  // In time: a line at each bar line inside the window.
+  if (t.beats > 0) {
+    ctx.fillStyle = "rgba(120, 205, 215, 0.55)";
+    for (let at = (t.bar - t.beatInBar) % t.bar; at < t.beats - 0.01; at += t.bar)
+      if (at > 0.01) ctx.fillRect(startX + (endX - startX) * at / t.beats - 1, close.y, 3, close.h);
+  }
   // Its slices: a line between each, and the off ones dark with a cross.
   const n = sliceCount(), bits = offBits();
   for (let s = 0; s < n; s++) {
@@ -585,7 +597,8 @@ function draw(t) {
   ctx.restore();
   ctx.fillStyle = `rgb(${colours[k][1]})`;
   const looking = ["", "   START (POSITION)", "   END (SIZE)"][t.edge];
-  ctx.fillText(`CLOSE-UP${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s   SPEED ${t.speeds[k].toFixed(2)}x   GRAIN ${t.grain} MS${n ? `   ${n} SLICES, ${[...Array(n).keys()].filter(s => (bits >> s) & 1).length} OFF` : ""}`, left, 322, wide);
+  const beats = t.beats > 0 ? ` (${barsAndBeats(t.beats, t.bar).toUpperCase()})` : "";
+  ctx.fillText(`CLOSE-UP${looking}   LENGTH ${(win.size * BUFFER).toFixed(3)} s${beats}   SPEED ${t.speeds[k].toFixed(2)}x   GRAIN ${t.grain} MS${n ? `   ${n} SLICES, ${[...Array(n).keys()].filter(s => (bits >> s) & 1).length} OFF` : ""}`, left, 322, wide);
   // Exactly where the edges are, under them, and the length between.
   const exact = part => { const v = (1 - part) * BUFFER; return v < 60 ? v.toFixed(3) + " s" : seconds(v); };
   ctx.font = mono(600, 30);
@@ -645,12 +658,12 @@ if (plugin) {
     if (changed.includes("out")) out.hit(live.out);
     if (changed.includes("in")) c.input_level.showPeak?.(live.in);
     if (changed.includes("moved")) Lab.showMoved(c, live.moved);
-    if (!["reading", "picture", "wave", "zoom", "drift", "mark"].some(name => changed.includes(name))) return;
+    if (!["reading", "picture", "wave", "zoom", "drift", "mark", "beats"].some(name => changed.includes(name))) return;
     if (!live.reading || !live.picture || !live.wave || !live.zoom || !live.drift) return;
     // Places come in seconds into the buffer (finer than parts of it would arrive); the screen works in parts.
     const [beginS, sizeS, headS, heard, frozen, recorded, speed, ejected] = live.reading, p = live.picture.map(s => s / BUFFER);
     const [begin, size, head] = [beginS / BUFFER, sizeS / BUFFER, headS / BUFFER];
-    const mark = live.mark || [0, 0, BUFFER];
+    const mark = live.mark || [0, 0, BUFFER], [toBar, following, beats, bar, beatInBar] = live.beats || [0, 0, 0, 4, 0];
     // The screen says EJECTED for about a tenth of a second after an Eject.
     if (ejects !== null && ejected !== ejects) ejectedUntil = performance.now() + 110;
     ejects = ejected;
@@ -666,12 +679,20 @@ if (plugin) {
       headline = fw.heard ? (c.rev.isOn() ? "PLAYING BACKWARDS" : "PLAYING") : "PLAYING: LEVEL DOWN";
       hint = !fw.heard ? "Bring up Level to hear the window." : sliceCount() === 0 ? "Speed slows or reverses it without changing its pitch. Slices cuts it into parts you can turn off."
         : "Pick a slice (its key, or click it here) and set its Chance, Pitch, Level, Retrig and Rev; Mute mutes it. Alt-drag here mutes several.";
+      if (fw.heard && c.sync.isOn() && !(beats > 0))
+        hint = "SYNC is on, but Logic wasn't playing all through this part, so it has no beats: it plays free.";
+      else if (fw.heard && beats > 0 && following < 0.5)
+        hint = "Logic is stopped: the loop plays on. It starts again on its bar when Logic does.";
+    } else if (toBar > 0.5) {
+      headline = "RECORDING TO THE BAR";
+      hint = "It records on to the bar line, then loops in time with Logic.";
     } else if (mark[0] > 0.5 && mark[1] > 0.5) {
       headline = "RECORDING: WAITING FOR A HIT";
       hint = "The loop will start on your first hit. Press Rec again on the downbeat to end it there and play it.";
     } else if (mark[0] > 0.5) {
       headline = "RECORDING FROM THE FIRST HIT";
-      hint = "The loop starts at the marker. Press Rec again on the downbeat to end it there and play it.";
+      hint = c.sync.isOn() && following > 0.5 ? "In time with Logic: press Rec again near the end of the last bar. The loop is whole bars."
+        : "The loop starts at the marker. Press Rec again on the downbeat to end it there and play it.";
     } else {
       headline = "RECORDING";
       hint = "It keeps the last 10 minutes. Rec again or Play stops recording and plays it; Stop holds it.";
@@ -679,7 +700,8 @@ if (plugin) {
     last = { on, headline, hint, wave: live.wave, zoom: live.zoom, wholeFrom: p[0], wholeTo: p[1], zoomFrom: p[2], zoomTo: p[3], recorded,
       first: 1 - recorded / BUFFER, focus: 0, edge: Math.round(c.edge.getScaledValue()), speeds: [speed],
       grain: Math.round(c.grain_1.getScaledValue() * 1000), windows: [fw],
-      startMark: !on && mark[0] > 0.5 ? { at: mark[2] / BUFFER, waiting: mark[1] > 0.5 } : null };
+      beats, bar: bar || 4, beatInBar, following: following > 0.5,
+      startMark: !on && mark[0] + toBar > 0.5 ? { at: mark[2] / BUFFER, waiting: mark[1] > 0.5 } : null };
     trail.push([live.drift[0], live.drift[1]]);
     if (trail.length > 150) trail.shift();
     draw(last);

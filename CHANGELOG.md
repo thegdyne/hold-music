@@ -3,7 +3,7 @@
 ## Unreleased
 
 Rebuilt from the Hold Music sketch v42 (`source/capsules/hold-music/handoff/prototype.html`) on the library's slice deck
-(`sound/Deck.h`, `page/deck.js`). Library from open-starter `starter-slice-deck`. The behaviour is the library README's
+(`sound/Deck.h`, `page/deck.js`). Library from open-starter `starter-clock`. The behaviour is the library README's
 The slice deck.
 
 - **A 10 minute buffer, always recording, in stereo**, worked like a tape deck: Rec, Stop, Play, Rev, RTZ and Eject,
@@ -24,7 +24,9 @@ The slice deck.
   touches modulation or the window.
 - FINE on the controller moves Position and Size about 2 ms a step, however long the recording. Hold End works from
   the controller with the window closed, and Alt held on the page.
-- Free time only: the deck's clock is parked for v1.1.
+- **SYNC** (header, CC 88): the loop keeps time with Logic, on the library's clock. Rec marks whole bars from a bar line;
+  let go of early, it records on to the bar. It follows starts, stops, cycles, jumps and tempo changes. Position steps in
+  beats, Size in bars. It can be turned on after recording. Off: free, as before. The beats are saved with the project.
 - **Saved with the project**: every control, each slice's settings, and, frozen, the buffer itself.
 - The transport, the count keys and the Grain keys work from a controller with the window closed. Picking slices and
   setting their knobs needs the window open.

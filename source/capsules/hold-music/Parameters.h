@@ -291,6 +291,7 @@ inline constexpr params::BoolParameter mixReset { "mix_reset", "Mix Reset", fals
 inline constexpr params::BoolParameter mixModReset { "mix_mod_reset", "Mix Reset Mod", false, 1 };
 inline constexpr params::BoolParameter fine { "fine", "Fine", false, 1 };
 inline constexpr params::BoolParameter zoom { "zoom", "Zoom", false, 1 };
+inline constexpr params::BoolParameter sync { "sync", "Sync", false, 1 };
 
 // Host parameter order: floats, then stepped, then bools. The framework's tests use the first knob: Position, whose
 // default (0) is exactly the bottom of its travel.
@@ -299,6 +300,6 @@ inline constexpr std::array floats {
 };
 inline constexpr std::array stepped { &slices1, &lockRetrig, &spaceType, &edge };
 inline constexpr std::array bools {
-    &inputMute, &rec, &stop, &play, &rev, &rtz, &eject, &count2, &count4, &count8, &count16, &mute, &all, &lockRev, &sliceClear, &sliceInvert, &lockReset, &lockResetAll, &holdEnd, &spaceReset, &spaceModReset, &grainTight, &grainNormal, &grainSmooth, &w1Reset, &w1ModReset, &mixReset, &mixModReset, &fine, &zoom
+    &inputMute, &rec, &stop, &play, &rev, &rtz, &eject, &count2, &count4, &count8, &count16, &mute, &all, &lockRev, &sliceClear, &sliceInvert, &lockReset, &lockResetAll, &holdEnd, &spaceReset, &spaceModReset, &grainTight, &grainNormal, &grainSmooth, &w1Reset, &w1ModReset, &mixReset, &mixModReset, &fine, &zoom, &sync
 };
 }

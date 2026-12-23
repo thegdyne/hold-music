@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../../engine/HostTime.h"
 #include "../../library/rumination-lab/sound/Deck.h"
 #include "../../library/rumination-lab/sound/Glide.h"
 #include "../../library/rumination-lab/sound/Input.h"
@@ -27,7 +28,8 @@
 // Hold Music: a buffer to put in front of anything. The standard input stage, then the library's slice deck
 // (rumination::Deck): one buffer always recording up to 10 minutes, worked like a tape deck, one window into it played
 // in grains (Speed apart from Pitch) and cut into slices, each with its own settings and Vary, the window's and the
-// slices' sends into a Space, Balance with the input and a ceiling. Free time only (the deck's clock is parked). The
+// slices' sends into a Space, Balance with the input and a ceiling. SYNC keeps it in time with the host (the library's
+// Clock.h, Timeline.h and Phase.h); off, it is free. The
 // window's knobs and Level, the Space's and Balance have an attenuverter, moved by one Rossler at Rate. Frozen, the
 // buffer is saved with the project and comes back frozen (saveData, loadData). The behaviour is the library README's
 // "The slice deck"; the page is ui/index.html, the sketch it came from handoff/prototype.html (v42).
@@ -118,7 +120,7 @@ struct Settings
     std::uint32_t off = 0;
     std::array<rumination::Window::Slice, slots> locks {};
     std::array<std::array<float, 13>, slots> lockValues {};   // the same, as the parameters hold them
-    bool clear = false, holdEnd = false;
+    bool clear = false, holdEnd = false, sync = false;
     double positionKnob = 0.0, sizeKnob = 1.0;                // as set, 0 to 1, before modulation
     Targets targets { modulated };   // the modulated controls as set, and their attenuverters
     double rate = 0.15;
@@ -175,6 +177,7 @@ public:
         }
         s.clear = isOn (param::lockResetAll);
         s.holdEnd = isOn (param::holdEnd);
+        s.sync = isOn (param::sync);
         s.positionKnob = static_cast<double> (get (param::position1)) / 100.0;
         s.sizeKnob = static_cast<double> (get (param::size1)) / 100.0;
         s.targets.read (get);
@@ -191,8 +194,8 @@ public:
         // on as it was, playing, with the Space's tail and the modulation where they were. At another rate, what is
         // frozen is kept, converted (Buffer::restore), and the rest starts again.
         const auto sameRate = prepared && std::abs (newRate - rate) <= 0.5;
-        rumination::Buffer::Saved keep;
-        const auto keeping = prepared && ! sameRate && deck->tape().saved (keep);
+        rumination::Deck::Saved keep;
+        const auto keeping = prepared && ! sameRate && deck->saved (keep);
         rate = newRate;
         input.prepare (rate, settings.inputDb, settings.inputMuted);
         if (! sameRate)
@@ -202,10 +205,10 @@ public:
             lastMarked = 0;
         }
         if (keeping)
-            deck->tape().restore (keep);
-        if (! pending.samples.empty())
+            deck->restore (keep);
+        if (! pending.tape.samples.empty())
         {
-            deck->tape().restore (pending);
+            deck->restore (pending);
             pending = {};
         }
         targets = settings.targets;
@@ -215,6 +218,10 @@ public:
         untilPicture = 0;
         prepared = true;
     }
+
+    // What the host says about time, before each block. The beats are kept beside the tape with SYNC on or off, so it can
+    // be turned on after recording.
+    void setHostTime (const engine::HostTime& time) noexcept { deck->setHostTime (time); }
 
     // In place, stereo, a tick (32 samples) at a time: the modulation and the deck's settings each tick, so the host's
     // buffer size doesn't change the sound.
@@ -344,12 +351,15 @@ public:
         send ("picture", shownPicture);   // whole from and to, close-up from and to (s)
         send ("drift", shownDrift);       // the Rossler's x and y
         send ("mark", shownMark);         // Rec's start: armed, waiting for a hit, where it is (s into the buffer)
+        send ("beats", shownBeats);       // SYNC: recording on to the bar, the host playing, the loop's beats (0: free), a
+                                          // bar's, and where in its bar it starts
         send ("wave", shownWave);
         send ("zoom", shownZoom);
     }
 
     // Kept with the project: "HMB2", each count's setup (2, 4, 8, 16: whether used, the mutes, every slice's settings),
-    // then, frozen, "HMB1", the rate, channels and frames and the samples (16-bit, interleaved, oldest first).
+    // then, frozen, "HMB1", the rate, channels and frames and the samples (16-bit, interleaved, oldest
+    // first), then "HMB3", how many entries, and the beats they were recorded on (Timeline::Saved).
     void saveData (std::vector<std::uint8_t>& out) const
     {
         out.resize (4 + banks.size() * bankBytes);
@@ -368,9 +378,10 @@ public:
                 at += sizeof (value);
             }
         }
-        rumination::Buffer::Saved saved;
-        if (! deck->tape().saved (saved))
+        rumination::Deck::Saved kept;
+        if (! deck->saved (kept))
             return;
+        const auto& saved = kept.tape;
         const auto frames = static_cast<std::uint64_t> (saved.samples.size() / static_cast<std::size_t> (saved.channels));
         const auto from = out.size();
         out.resize (from + headerBytes + saved.samples.size() * sizeof (std::int16_t));
@@ -381,6 +392,15 @@ public:
         std::memcpy (at + 12, &channels, sizeof (channels));
         std::memcpy (at + 16, &frames, sizeof (frames));
         std::memcpy (at + headerBytes, saved.samples.data(), saved.samples.size() * sizeof (std::int16_t));
+
+        const auto entries = static_cast<std::uint32_t> (kept.beats.size());
+        const auto after = out.size();
+        out.resize (after + 8 + kept.beats.size() * sizeof (rumination::Timeline::Saved));
+        at = out.data() + after;
+        std::memcpy (at, beatsTag, 4);
+        std::memcpy (at + 4, &entries, sizeof (entries));
+        if (entries > 0)
+            std::memcpy (at + 8, kept.beats.data(), kept.beats.size() * sizeof (rumination::Timeline::Saved));
     }
 
     // A project's setups and frozen audio, back: the audio put in the buffer frozen, now or when the host prepares
@@ -408,7 +428,8 @@ public:
             }
             in = in.subspan (4 + banks.size() * bankBytes);
         }
-        rumination::Buffer::Saved saved;
+        rumination::Deck::Saved kept;
+        auto& saved = kept.tape;
         if (in.size() >= headerBytes && std::memcmp (in.data(), dataTag, 4) == 0)
         {
             std::int32_t channels = 0;
@@ -422,6 +443,16 @@ public:
                 saved.channels = channels;
                 saved.samples.resize (count);
                 std::memcpy (saved.samples.data(), in.data() + headerBytes, count * sizeof (std::int16_t));
+                // Its beats; a project from before them opens as a free loop.
+                in = in.subspan (headerBytes + count * sizeof (std::int16_t));
+                std::uint32_t entries = 0;
+                if (in.size() >= 8 && std::memcmp (in.data(), beatsTag, 4) == 0)
+                    std::memcpy (&entries, in.data() + 4, sizeof (entries));
+                if (entries > 0 && (in.size() - 8) / sizeof (rumination::Timeline::Saved) >= entries)
+                {
+                    kept.beats.resize (entries);
+                    std::memcpy (kept.beats.data(), in.data() + 8, entries * sizeof (rumination::Timeline::Saved));
+                }
             }
         }
         if (saved.samples.empty())
@@ -430,9 +461,9 @@ public:
             return;
         }
         if (prepared)
-            deck->tape().restore (saved);
+            deck->restore (kept);
         else
-            pending = std::move (saved);
+            pending = std::move (kept);
     }
 
 private:
@@ -441,6 +472,7 @@ private:
 
     static constexpr const char* dataTag = "HMB1";
     static constexpr const char* banksTag = "HMB2";
+    static constexpr const char* beatsTag = "HMB3";
     static constexpr std::size_t bankBytes = 1 + sizeof (std::uint32_t) + static_cast<std::size_t> (slots) * perSlice * sizeof (float);
     static constexpr std::size_t headerBytes = 24;
     static constexpr std::size_t columns = 800;
@@ -547,7 +579,7 @@ private:
         d.reverse = s.rev;
         d.rtz = s.rtz;
         d.eject = s.eject;
-        d.clock.free = true;   // v1: free time only
+        d.sync = s.sync;
         d.position = at (atPosition) / 100.0;
         d.size = at (atSize) / 100.0;
         d.pitch = at (atPitch);
@@ -591,6 +623,11 @@ private:
         put (shownMark[0], r.armed ? 1.0 : 0.0);
         put (shownMark[1], r.waiting ? 1.0 : 0.0);
         put (shownMark[2], bufferSeconds - r.startAgo);
+        put (shownBeats[0], r.waitingForBar ? 1.0 : 0.0);
+        put (shownBeats[1], r.following ? 1.0 : 0.0);
+        put (shownBeats[2], r.beats);
+        put (shownBeats[3], r.barBeats);
+        put (shownBeats[4], r.beatInBar);
         debugValues[12].store (r.begin * bufferSeconds, std::memory_order_relaxed);
         debugValues[13].store (r.size * bufferSeconds, std::memory_order_relaxed);
         debugValues[14].store (r.recorded, std::memory_order_relaxed);
@@ -669,7 +706,7 @@ private:
     rumination::Input input;
     // Large (the buffer is two copies of 10 minutes), so on the heap.
     std::unique_ptr<rumination::Deck> deck = std::make_unique<rumination::Deck>();
-    rumination::Buffer::Saved pending;
+    rumination::Deck::Saved pending;
     rumination::Rossler drift;
     Targets targets { modulated };
     params::Resets<resetButtons.size()> resets { resetButtons };
@@ -699,6 +736,7 @@ private:
     Values<4> shownPicture { 0.0f, 600.0f, 0.0f, 600.0f };
     Values<2> shownDrift {};
     Values<3> shownMark {};
+    Values<5> shownBeats {};
     std::array<std::atomic<double>, 15> debugValues {};
     std::uint64_t debugTick = 0;
     Values<columns> shownWave {}, shownZoom {};

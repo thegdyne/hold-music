@@ -273,6 +273,7 @@
     {"id": "mix_mod_reset", "name": "Mix Reset Mod", "kind": "trigger", "cc": 97, "reaction": "momentary"},
     {"id": "fine", "name": "Fine", "kind": "toggle", "cc": 99, "reaction": "momentary"},
     {"id": "zoom", "name": "Zoom", "kind": "toggle", "cc": 98},
+    {"id": "sync", "name": "Sync", "kind": "toggle", "cc": 88},
     {"id": "position_1_mod", "name": "Position Mod", "kind": "continuous", "cc": null},
     {"id": "size_1_mod", "name": "Size Mod", "kind": "continuous", "cc": null},
     {"id": "pitch_1_mod", "name": "Pitch Mod", "kind": "continuous", "cc": null},
