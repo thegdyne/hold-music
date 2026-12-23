@@ -718,3 +718,143 @@ TEST_CASE ("Hold Music: SYNC with the host stopped marks on hits, as SYNC off", 
     rig.play (0.2, hits);
     CHECK (std::abs (windowOf (rig).second - 7.8) < 0.04);   // 2 s to 9.8 s, as played
 }
+
+namespace
+{
+std::vector<float> beatsOf (Rig& rig)
+{
+    std::vector<float> beats;
+    rig.capsule->live ([&] (const char* name, std::span<const float> list) {
+        if (std::string (name) == "beats")
+            beats = { list.begin(), list.end() };
+    });
+    beats.resize (16, -9.0f);
+    return beats;
+}
+}
+
+TEST_CASE ("Hold Music: a project loaded into a copy that is recording keeps its loop: its place, its length and its sound", "[capsule]")
+{
+    for (const auto hostPlays : { false, true })
+    {
+        CAPTURE (hostPlays);
+        auto saved = fourBarsInTime();
+        saved.play (0.5, silence);
+        const auto loop = windowOf (saved);
+        std::vector<std::uint8_t> kept;
+        saved.capsule->saveData (kept);
+
+        // Recording for five seconds, a hit marked as the start of its own loop.
+        Rig busy { { { "sync", 1.0f }, { "balance", 100.0f }, { "rec", 0.0f }, { "play", 0.0f } } };
+        busy.hostPlaying = hostPlays;
+        busy.play (1.0, hitsFrom (0.0));
+        busy.values["rec"] = 1.0f;
+        busy.play (5.0, hitsFrom (0.0));
+
+        busy.values = saved.values;
+        busy.capsule->loadData (kept);
+        busy.play (3.0, hitsFrom (0.0));
+        CHECK (busy.at ("rec") == 0.0f);
+        CHECK (busy.at ("play") == 1.0f);
+        CHECK (std::abs (busy.at ("position_1") - saved.at ("position_1")) < 0.001f);
+        CHECK (std::abs (busy.at ("size_1") - saved.at ("size_1")) < 0.001f);
+        CHECK (std::abs (windowOf (busy).first - loop.first) < 0.002);
+        CHECK (std::abs (windowOf (busy).second - loop.second) < 0.002);
+        CHECK (std::abs (beatsOf (busy)[2] - 16.0f) < 0.001f);
+        CHECK (loudest (busy.play (1.0, silence), 0.0, 1.0) > 0.2f);
+    }
+}
+
+TEST_CASE ("Hold Music: with SYNC, Hold End keeps the loop's end still and moves its start in whole 1, 2, 4 bars", "[capsule]")
+{
+    auto rig = fourBarsInTime();   // 8 s from the first beat of a bar
+    rig.play (0.5, silence);
+    const auto [begin, length] = windowOf (rig);
+    const auto end = begin + length;
+    REQUIRE (std::abs (length - 8.0) < 0.002);
+    std::map<std::string, std::vector<float>> shown;
+    rig.capsule->live ([&] (const char* name, std::span<const float> list) { shown[name] = { list.begin(), list.end() }; });
+    const auto beat = 0.5f / shown["reading"][5] * 100.0f;   // a beat, as Position counts
+
+    const auto check = [&] (double seconds) {
+        rig.play (0.2, silence);
+        const auto [from, long_] = windowOf (rig);
+        CHECK (std::abs (from + long_ - end) < 0.002);
+        CHECK (std::abs (long_ - seconds) < 0.002);
+        CHECK (std::abs (beatsOf (rig)[2] - static_cast<float> (seconds * 2.0)) < 0.001f);
+    };
+    rig.values["hold_end"] = 1.0f;
+    check (8.0);
+    const auto start = rig.at ("position_1");
+    rig.values["position_1"] = start + 1.0f * beat;
+    check (8.0);
+    rig.values["position_1"] = start + 5.0f * beat;
+    check (4.0);
+    rig.values["position_1"] = start + 11.0f * beat;
+    check (2.0);
+    rig.values["position_1"] = start + 5.0f * beat;
+    check (4.0);
+
+    // Left alone, Position and Size go to the loop there is, and it stays as it is.
+    rig.play (1.0, silence);
+    check (4.0);
+    CHECK (std::abs (rig.at ("position_1") - (start + 8.0f * beat)) < 0.05f);
+
+    // Moved and let go of at once, as the edge dragged on the screen is.
+    rig.values["position_1"] = start + 0.2f * beat;
+    rig.values["hold_end"] = 0.0f;
+    check (8.0);
+    rig.play (1.0, silence);
+    check (8.0);
+}
+
+TEST_CASE ("Hold Music: Hold End, its moves arriving late as a host's do, still ends where it did", "[capsule]")
+{
+    // Free, and what the capsule moves reaches the parameters only every few blocks.
+    auto rig = frozenNote();
+    rig.values["size_1"] = 40.0f;
+    rig.play (0.3, silence);
+    const auto [begin, length] = windowOf (rig);
+    rig.values["hold_end"] = 1.0f;
+    rig.play (0.05, silence);
+    std::vector<float> left (64), right (64);
+    for (int i = 1; i <= 40; ++i)
+    {
+        rig.values["position_1"] = static_cast<float> (i) * 0.5f;
+        rig.capsule->process (left.data(), right.data(), 64, settingsFrom (rig.values));
+        if (i % 4 == 0)
+            rig.capsule->takeMoves ([&rig] (const auto& p, float value) { rig.values[p.id] = value; });
+    }
+    rig.play (0.3, silence);
+    const auto [begin2, length2] = windowOf (rig);
+    CHECK (begin2 > begin + 0.1);
+    CHECK (std::abs (begin2 + length2 - begin - length) < 0.005);
+}
+
+TEST_CASE ("Hold Music: stopped by the host, it says whether the host's Play plays it again or it waits for Play", "[capsule]")
+{
+    auto rig = fourBarsInTime();
+    CHECK (beatsOf (rig)[9] == 0.0f);
+    rig.hostPlaying = false;
+    rig.play (0.2, silence);
+    CHECK (beatsOf (rig)[9] == 1.0f);   // plays again with the host
+    rig.hostPlaying = true;
+    rig.play (0.2, silence);
+    CHECK (beatsOf (rig)[9] == 0.0f);
+    rig.press ("stop");
+    rig.hostPlaying = false;
+    rig.play (0.2, silence);
+    CHECK (beatsOf (rig)[9] == 0.0f);   // stopped by hand
+
+    Rig take { { { "sync", 1.0f }, { "balance", 100.0f }, { "rec", 0.0f }, { "play", 0.0f } } };
+    take.hostPlaying = true;
+    take.play (1.9, hitsFrom (2.0));
+    take.values["rec"] = 1.0f;
+    take.play (5.1, hitsFrom (2.0));
+    take.hostPlaying = false;
+    take.play (0.2, silence);
+    CHECK (beatsOf (take)[9] == 2.0f);   // a take it ended: held
+    take.values["play"] = 1.0f;
+    take.play (0.2, silence);
+    CHECK (beatsOf (take)[9] == 0.0f);
+}

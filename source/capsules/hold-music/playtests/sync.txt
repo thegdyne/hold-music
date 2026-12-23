@@ -1,0 +1,233 @@
+# SYNC, as it is played in Logic. Run with open-starter's scripts/test-plugin.sh (its docs/PLAYTESTS.md has the steps).
+# Every test but the last was first a fault, or a check, in the play tests of 23 December 2026.
+
+not saved Edge
+
+test Rec, then Play, let go near the end of bar 4: 4 bars, in time
+input beats
+set Rec Off
+run 0.3 seconds
+set Rec On
+run 0.5 seconds
+play
+run 3.9 bars
+set Rec Off
+run 0.5 bars
+input off
+set Balance 100
+run 1 bar
+listen 9 bars
+expect loop 4 bars
+expect in time within 5 ms
+expect lined up with the song
+
+test Logic gives its old place first: the loop is still on the bar
+input beats
+set Rec Off
+run 0.3 seconds
+set Rec On
+run 0.5 seconds
+play from old bar 4.7
+run 3.9 bars
+set Rec Off
+run 0.5 bars
+input off
+set Balance 100
+run 1 bar
+listen 9 bars
+expect loop 4 bars
+expect in time within 5 ms
+expect lined up with the song
+
+test Let go at 4.7 bars, Logic cycling 4: 4 bars, never jumping
+input beats
+cycle 1 5
+set Rec Off
+run 0.3 seconds
+set Rec On
+run 0.5 seconds
+play
+run 4.7 bars
+set Rec Off
+run 0.5 bars
+input off
+set Balance 100
+run 1 bar
+listen 16 bars
+expect loop 4 bars
+expect in time within 5 ms
+expect lined up with the song
+
+test Let go at 7 bars: records on to 8
+input beats
+set Rec Off
+run 0.3 seconds
+set Rec On
+run 0.5 seconds
+play
+run 7 bars
+set Rec Off
+run 1.5 bars
+input off
+set Balance 100
+run 1 bar
+listen 17 bars
+expect loop 8 bars
+expect in time within 5 ms
+expect lined up with the song
+
+test SYNC turned on two bars later: the loop goes where it was recorded
+input beats
+set Sync Off
+set Rec Off
+play
+run 0.95 bars
+set Rec On
+run 4.1 bars
+set Rec Off
+run 2.2 bars
+input off
+set Balance 100
+set Sync On
+run 1 bar
+listen 9 bars
+expect loop 4 bars
+expect in time within 5 ms
+expect lined up with the song
+
+test Logic stopped, then played from another bar: the loop starts on the bar
+input beats
+set Rec Off
+run 0.3 seconds
+set Rec On
+play
+run 3.9 bars
+set Rec Off
+run 0.5 bars
+input off
+set Balance 100
+run 2 bars
+stop
+run 1 second
+at bar 9.5
+play from old bar 7.4
+run 1 bar
+listen 9 bars
+expect loop 4 bars
+expect in time within 5 ms
+expect on the bar
+
+test Tempo down to 100, up to 140, back to 120: the loop stays on the beat
+input beats
+set Rec Off
+run 0.3 seconds
+set Rec On
+play
+run 3.9 bars
+set Rec Off
+run 0.5 bars
+input off
+set Balance 100
+run 1 bar
+tempo 100
+run 1 bar
+listen 9 bars
+expect loop 4 bars
+expect in time within 10 ms
+tempo 140
+run 1 bar
+listen 9 bars
+expect loop 4 bars
+expect in time within 10 ms
+tempo 120
+run 1 bar
+listen 9 bars
+expect loop 4 bars
+expect in time within 5 ms
+expect lined up with the song
+
+test Position from end to end keeps the loop's length and its beats
+input beats
+set Rec Off
+play
+run 1.95 bars
+set Rec On
+run 4 bars
+set Rec Off
+run 0.5 bars
+input off
+set Balance 100
+run 1 bar
+set Position 0
+run 1 bar
+listen 9 bars
+expect loop 4 bars
+expect in time within 5 ms
+expect lined up with the song
+set Position 100
+run 1 bar
+listen 9 bars
+expect loop 4 bars
+expect in time within 5 ms
+expect lined up with the song
+
+test Speed to 0.5 and back to 1: in time again from the next bar
+input beats
+set Rec Off
+run 0.3 seconds
+set Rec On
+play
+run 3.9 bars
+set Rec Off
+run 0.5 bars
+input off
+set Balance 100
+run 1 bar
+set Speed 0.5
+run 2.3 bars
+set Speed 1
+run 2 bars
+listen 9 bars
+expect loop 4 bars
+expect in time within 5 ms
+expect lined up with the song
+
+test Saved, closed and opened again: the same loop, in time
+input beats
+set Rec Off
+run 0.3 seconds
+set Rec On
+play
+run 3.9 bars
+set Rec Off
+run 0.5 bars
+input off
+set Balance 100
+run 1 bar
+stop
+run 0.5 seconds
+reopen
+at bar 1
+play
+run 1 bar
+listen 9 bars
+expect loop 4 bars
+expect in time within 5 ms
+expect on the bar
+
+test Sixteen slices, nothing changed on them: the loop still in time
+input beats
+set Rec Off
+run 0.3 seconds
+set Rec On
+play
+run 3.9 bars
+set Rec Off
+run 0.5 bars
+input off
+set Balance 100
+set Slices 16
+run 1 bar
+listen 9 bars
+expect loop 4 bars
+expect in time within 5 ms

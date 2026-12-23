@@ -3,7 +3,8 @@ name: Build and test
 on:
   workflow_dispatch: # lets you run a build from the UI
   push:
-    branches: [main]
+    # Every working branch too, so nothing has to be tested by hand. Debug builds and the play test scripts alone don't build.
+    branches: [main, 'hold-music-**', '!hold-music-**debug', '!hold-music-playtests']
     paths-ignore: ['docs/**', '**.md']
   # No paths-ignore on PRs: the required "macOS" check must always report.
   # The "changes" job below skips the build for docs/.md-only PRs instead.
@@ -68,7 +69,7 @@ jobs:
     # which never satisfies the required "macOS" check.
     name: macOS
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       PLUGINVAL_BINARY: pluginval.app/Contents/MacOS/pluginval
       EXTRA_FLAGS: -G Ninja -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
@@ -162,3 +163,26 @@ jobs:
         with:
           name: ${{ env.ARTIFACT_NAME }}.zip
           path: "${{ env.ARTIFACTS_PATH }}/${{ env.ARTIFACT_NAME }}.zip"
+
+      # The AU installed for auval, played in a test host as a DAW would: source/capsules/*/playtests, and the test host's
+      # own. open-starter has the host (docs/PLAYTESTS.md there).
+      - name: Get the test host
+        uses: actions/checkout@v7
+        with:
+          repository: thegdyne/open-starter
+          ref: starter-play-tests-clicks
+          path: test-host
+          submodules: recursive
+
+      - name: Play tests
+        run: |
+          mkdir -p ~/Desktop
+          test-host/scripts/test-plugin.sh "$GITHUB_WORKSPACE"
+
+      - name: Upload what the play tests heard
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: play-tests
+          path: ~/Desktop/*play-tests*.zip
+          if-no-files-found: ignore
