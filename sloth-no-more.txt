@@ -1,0 +1,381 @@
+==> sloth-no-more 2bd0f4a, 24 Dec 18:22
+HEAD is now at 2bd0f4a 0.1.1: Light on Linux [package]
+[191/193] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics.mm.o
+==> Building the test host
+HEAD is now at a60cb33 The panel check fails a filter over a big part of a panel; the vintage set is light on Linux; scripts/roll-out.sh [skip ci]
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: ~/src/open-starter-auto/Builds/play-test
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+HEAD is now at 2bd0f4a 0.1.1: Light on Linux [package]
+==> Building the unit tests
+-- Version: 0.1.1
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (1.8s)
+-- Generating done (0.2s)
+-- Build files have been written to: ~/src/sloth-no-more-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[192/193] Linking CXX executable Tests
+==> Unit tests
+[1/2] Linking CXX executable Tests
+==> Unit tests
+Randomness seeded to: 2032573235
+===============================================================================
+All tests passed (13626 assertions in 78 test cases)
+
+Filters: [.write-controls-doc] [.write-controls-doc]
+Randomness seeded to: 2873162272
+===============================================================================
+All tests passed (2 assertions in 1 test case)
+
+==> docs/CONTROLS.md is up to date
+==> Building and installing the plugin
+==> Building 2bd0f4a 0.1.1: Light on Linux [package]
+-- Version: 0.1.1
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (1.7s)
+-- Generating done (0.2s)
+-- Build files have been written to: ~/src/sloth-no-more-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[1/66] Building CXX object modules/clap-juce-extensions/CMakeFiles/clap_juce_extensions.dir/src/extensions/clap-juce-extensions.cpp.o
+[2/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_2.c.o
+[3/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_Sheenbidi.c.o
+[4/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_3.c.o
+[5/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_1.c.o
+Randomness seeded to: 829843231
+===============================================================================
+All tests passed (13626 assertions in 78 test cases)
+
+Filters: [.write-controls-doc] [.write-controls-doc]
+Randomness seeded to: 2039276966
+===============================================================================
+All tests passed (2 assertions in 1 test case)
+
+==> docs/CONTROLS.md is up to date
+==> Building and installing the plugin
+==> Building 2bd0f4a 0.1.1: Light on Linux [package]
+-- Version: 0.1.1
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+[6/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libpng.c.o
+[7/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core_CompilationTime.cpp.o
+[8/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core_zlib.c.o
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+[9/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_lunasvg.c.o
+[10/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_2.cpp.o
+[11/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_ara.cpp.o
+[12/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_lv2_libs.cpp.o
+[13/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_events/juce_events.mm.o
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (2.5s)
+-- Generating done (0.2s)
+-- Build files have been written to: ~/src/sloth-no-more-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[14/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors/juce_audio_processors.mm.o
+[15/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_data_structures/juce_data_structures.mm.o
+[16/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_5.cpp.o
+[17/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_4.cpp.o
+[18/66] Building CXX object CMakeFiles/Pamplejuce.dir/modules/melatonin_inspector/melatonin_inspector.cpp.o
+[1/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_data_structures/juce_data_structures.mm.o
+[19/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o
+[20/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_extra/juce_gui_extra.mm.o
+[21/66] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o
+[22/66] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
+[23/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_3.cpp.o
+[24/66] Linking CXX static library modules/clap-juce-extensions/libclap_juce_extensions.a
+[25/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.mm.o
+[26/66] Copying OS X Content 'Pamplejuce_artefacts/Release/AU/Sloth No More.component/Contents/Resources/AppIcon.icns'
+[27/66] Copying OS X Content 'Pamplejuce_artefacts/Release/VST3/Sloth No More.vst3/Contents/Resources/AppIcon.icns'
+[28/66] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginProcessor.cpp.o
+[2/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors/juce_audio_processors.mm.o
+[29/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_basics/juce_audio_basics.mm.o
+[3/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.mm.o
+[4/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_5.cpp.o
+[30/66] Building VST3 manifest helper for Pamplejuce
+-- The CXX compiler identification is AppleClang 21.0.0.21000401
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: ~/src/sloth-no-more-auto/Builds/local/vst3_helpers/Pamplejuce
+[1/2] Building CXX object CMakeFiles/vst3_helper.dir~/src/sloth-no-more-auto/JUCE/modules/juce_audio_plugin_client/VST3/juce_VST3ManifestHelper.cpp.o
+[2/2] Linking CXX executable vst3_helper
+[5/53] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
+[6/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_4.cpp.o
+[7/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_basics/juce_audio_basics.mm.o
+[8/53] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o
+[9/53] Building CXX object CMakeFiles/Pamplejuce.dir/modules/melatonin_inspector/melatonin_inspector.cpp.o
+[31/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_utils/juce_audio_utils.mm.o
+[32/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics.mm.o
+[10/53] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o
+[11/53] Linking CXX static library modules/clap-juce-extensions/libclap_juce_extensions.a
+[12/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_extra/juce_gui_extra.mm.o
+[13/53] Copying OS X Content 'Pamplejuce_artefacts/Release/AU/Sloth No More.component/Contents/Resources/AppIcon.icns'
+[14/53] Copying OS X Content 'Pamplejuce_artefacts/Release/VST3/Sloth No More.vst3/Contents/Resources/AppIcon.icns'
+[15/53] Building VST3 manifest helper for Pamplejuce
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: ~/src/sloth-no-more-auto/Builds/local/vst3_helpers/Pamplejuce
+ninja: no work to do.
+[33/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core.mm.o
+[16/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_3.cpp.o
+[17/53] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginProcessor.cpp.o
+[34/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_dsp/juce_dsp.mm.o
+[35/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats.mm.o
+[18/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core.mm.o
+[19/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics.mm.o
+[20/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_utils/juce_audio_utils.mm.o
+[36/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_devices/juce_audio_devices.mm.o
+[21/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_dsp/juce_dsp.mm.o
+[22/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats.mm.o
+[23/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_devices/juce_audio_devices.mm.o
+[37/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o
+[38/66] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics.mm.o
+[39/66] Linking CXX static library "Pamplejuce_artefacts/Release/libSloth No More_SharedCode.a"
+[40/66] Generating Pamplejuce_artefacts/JuceLibraryCode/Pamplejuce_AU/PkgInfo
+[41/66] Generating Pamplejuce_artefacts/JuceLibraryCode/Pamplejuce_VST3/PkgInfo
+[42/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
+[43/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
+[44/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
+[45/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
+[46/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
+[47/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
+[48/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
+[49/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
+[24/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o
+[50/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
+[51/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
+[52/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
+[53/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
+[54/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
+[55/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
+[56/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
+[57/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
+[58/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
+[59/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
+[60/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
+[25/53] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics.mm.o
+[61/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
+[26/53] Linking CXX static library "Pamplejuce_artefacts/Release/libSloth No More_SharedCode.a"
+[27/53] Generating Pamplejuce_artefacts/JuceLibraryCode/Pamplejuce_AU/PkgInfo
+[28/53] Generating Pamplejuce_artefacts/JuceLibraryCode/Pamplejuce_VST3/PkgInfo
+[29/53] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
+[30/53] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
+[31/53] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
+[32/53] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
+[33/53] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
+[34/53] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
+[35/53] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
+[36/53] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
+[37/53] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
+[38/53] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
+[39/53] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
+[40/53] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
+[41/53] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
+[42/53] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
+[43/53] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
+[44/53] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
+[45/53] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
+[46/53] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
+[47/53] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
+[62/66] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
+[48/53] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
+[49/53] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
+[63/66] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
+[50/53] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
+[64/66] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Sloth No More.component/Contents/MacOS/Sloth No More"
+~/src/sloth-no-more-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Sloth No More.component: code has no resources but signature indicates they must be present
+-- Replacing invalid signature with ad-hoc signature
+~/src/sloth-no-more-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Sloth No More.component: replacing existing signature
+-- Destination ~/Library/Audio/Plug-Ins/Components/Sloth No More.component exists, overwriting
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/_CodeSignature
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/_CodeSignature/CodeResources
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/MacOS
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/MacOS/Sloth No More
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/Resources
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/Resources/AppIcon.icns
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/Info.plist
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/PkgInfo
+[51/53] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Sloth No More.component/Contents/MacOS/Sloth No More"
+~/src/sloth-no-more-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Sloth No More.component: code has no resources but signature indicates they must be present
+-- Replacing invalid signature with ad-hoc signature
+~/src/sloth-no-more-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Sloth No More.component: replacing existing signature
+-- Destination ~/Library/Audio/Plug-Ins/Components/Sloth No More.component exists, overwriting
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/_CodeSignature
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/_CodeSignature/CodeResources
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/MacOS
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/MacOS/Sloth No More
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/Resources
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/Resources/AppIcon.icns
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/Info.plist
+-- Installing: ~/Library/Audio/Plug-Ins/Components/Sloth No More.component/Contents/PkgInfo
+[65/66] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Sloth No More.vst3/Contents/MacOS/Sloth No More"
+~/src/sloth-no-more-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Sloth No More.vst3: code has no resources but signature indicates they must be present
+-- Replacing invalid signature with ad-hoc signature
+~/src/sloth-no-more-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Sloth No More.vst3: replacing existing signature
+removing moduleinfo.json
+creating ~/src/sloth-no-more-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Sloth No More.vst3/Contents/Resources/moduleinfo.json
+~/src/sloth-no-more-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Sloth No More.vst3: a sealed resource is missing or invalid
+-- Replacing invalid signature with ad-hoc signature
+~/src/sloth-no-more-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Sloth No More.vst3: replacing existing signature
+-- Destination ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3 exists, overwriting
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/_CodeSignature
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/_CodeSignature/CodeResources
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/MacOS
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/MacOS/Sloth No More
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/Resources
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/Resources/AppIcon.icns
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/Resources/moduleinfo.json
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/Info.plist
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/PkgInfo
+==> Installed ~/Library/Audio/Plug-Ins/Components/Sloth No More.component
+==> Installed ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3
+==> Running auval aumf SlNM Rmlb (try 1)
+==> PASS. Quit and reopen your DAW to load the new build.
+==> Play tests
+==> Building the test host
+[52/53] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Sloth No More.vst3/Contents/MacOS/Sloth No More"
+~/src/sloth-no-more-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Sloth No More.vst3: code has no resources but signature indicates they must be present
+-- Replacing invalid signature with ad-hoc signature
+~/src/sloth-no-more-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Sloth No More.vst3: replacing existing signature
+removing moduleinfo.json
+creating ~/src/sloth-no-more-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Sloth No More.vst3/Contents/Resources/moduleinfo.json
+-- Destination ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3 exists, overwriting
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/_CodeSignature
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/_CodeSignature/CodeResources
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/MacOS
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/MacOS/Sloth No More
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/Resources
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/Resources/AppIcon.icns
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/Resources/moduleinfo.json
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/Info.plist
+-- Installing: ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3/Contents/PkgInfo
+==> Installed ~/Library/Audio/Plug-Ins/Components/Sloth No More.component
+==> Installed ~/Library/Audio/Plug-Ins/VST3/Sloth No More.vst3
+==> Running auval aumf SlNM Rmlb (try 1)
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+==> Playing Sloth No More, installed 24 Dec 18:23, 0 script(s) of its own
+Sloth No More 0.1.1, AudioUnit, 24 Dec 2026 6:23:39pm
+      Every plugin: opens, and drums come through
+PASS  Every plugin: opens, and drums come through
+      Every plugin: any sample rate and block size
+==> PASS. Quit and reopen your DAW to load the new build.
+==> Play tests
+==> Building the test host
+PASS  Every plugin: any sample rate and block size
+      Every plugin: play, stop, cycle, jump, tempo, meter
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+==> Playing Sloth No More, installed 24 Dec 18:23, 0 script(s) of its own
+Sloth No More 0.1.1, AudioUnit, 24 Dec 2026 6:23:40pm
+      Every plugin: opens, and drums come through
+PASS  Every plugin: opens, and drums come through
+      Every plugin: any sample rate and block size
+PASS  Every plugin: play, stop, cycle, jump, tempo, meter
+      Every plugin: each control, end to end
+PASS  Every plugin: each control, end to end
+      Every plugin: controls thrown about at once
+PASS  Every plugin: any sample rate and block size
+      Every plugin: play, stop, cycle, jump, tempo, meter
+PASS  Every plugin: play, stop, cycle, jump, tempo, meter
+      Every plugin: each control, end to end
+PASS  Every plugin: each control, end to end
+      Every plugin: controls thrown about at once
+PASS  Every plugin: controls thrown about at once
+      Every plugin: a project saved and opened again
+PASS  Every plugin: controls thrown about at once
+      Every plugin: a project saved and opened again
+PASS  Every plugin: a project saved and opened again
+        note: switches not saved, fine if they are only presses: Freeze Mod Reset, Output Mod Reset, Kick
+      Every plugin: a project loaded while it is playing
+PASS  Every plugin: a project saved and opened again
+        note: switches not saved, fine if they are only presses: Freeze Mod Reset, Output Mod Reset, Kick
+      Every plugin: a project loaded while it is playing
+PASS  Every plugin: a project loaded while it is playing
+        note: turned off: Sloths On; the project is 2 KB
+
+7 passed, 0 failed
+==> ALL PASSED
+==> Making the release zip
+~/src/hold-music-auto.sh: line 137: scripts/package-mac.sh: No such file or directory
+==> FAILED: the release zip
+PASS  Every plugin: a project loaded while it is playing
+        note: turned off: Sloths On; the project is 2 KB
+
+7 passed, 0 failed
+==> ALL PASSED
+==> Making the release zip
+scripts/auto-test.sh: line 137: scripts/package-mac.sh: No such file or directory
+==> FAILED: the release zip
