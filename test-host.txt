@@ -1,13 +1,13 @@
-==> test-host 3a896ce, 24 Dec 09:56
+==> test-host a75b589, 24 Dec 14:03
 ==> Building the test host
-Previous HEAD position was 7f3b4bc Sketch: loads the vintage set, and its guide says how to use it [skip ci]
-HEAD is now at 3a896ce Vintage meter, rendered [skip ci]
+Previous HEAD position was 3a896ce Vintage meter, rendered [skip ci]
+HEAD is now at a75b589 Sketch: loads the new vintage parts, and its guide says how to use them [skip ci]
 -- Configuring juceaide
 -- Building juceaide
 -- Exporting juceaide
 -- Testing juceaide
 -- Finished setting up juceaide
--- Configuring done (0.5s)
+-- Configuring done (0.6s)
 -- Generating done (0.0s)
 -- Build files have been written to: ~/src/open-starter-auto/Builds/play-test
 [0/2] Re-checking globbed directories...
@@ -36,7 +36,7 @@ PROVED  expect nothing between beats: hears one 28 dB under the tone
           sound between beats, up to -34 dB of them, at bar 1 beat 4 (1.480 s)
 ALL PROVED
 ==> Playing Bad Channel as installed
-Bad Channel 0.1.0, AudioUnit, 24 Dec 2026 9:56:15am
+Bad Channel 0.1.0, AudioUnit, 24 Dec 2026 2:03:31pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -57,7 +57,7 @@ PASS  Every plugin: a project loaded while it is playing
 
 6 passed, 1 failed
 ==> Playing Sloth No More as installed
-Sloth No More 0.1.0, AudioUnit, 24 Dec 2026 9:56:22am
+Sloth No More 0.1.0, AudioUnit, 24 Dec 2026 2:03:38pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -77,7 +77,7 @@ PASS  Every plugin: a project loaded while it is playing
 
 7 passed, 0 failed
 ==> Playing Spectral Five as installed
-Spectral Five 0.2.0, AudioUnit, 24 Dec 2026 9:56:29am
+Spectral Five 0.2.0, AudioUnit, 24 Dec 2026 2:03:46pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -98,7 +98,7 @@ PASS  Every plugin: a project loaded while it is playing
 
 6 passed, 1 failed
 ==> Playing ForeHead Looper as installed
-ForeHead Looper 1.2.0, AudioUnit, 24 Dec 2026 9:56:35am
+ForeHead Looper 1.2.0, AudioUnit, 24 Dec 2026 2:03:52pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -117,4 +117,4 @@ PASS  Every plugin: a project loaded while it is playing
         note: turned off: Dly Wet On, Rev Wet On, H1 Loop, Slip Wet On; the project is 5 KB
 
 7 passed, 0 failed
-==> ALL PASSED: 3a896ce Vintage meter, rendered [skip ci]
+==> ALL PASSED: a75b589 Sketch: loads the new vintage parts, and its guide says how to use them [skip ci]
