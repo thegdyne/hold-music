@@ -1,6 +1,6 @@
-==> open-starter 677d59f, 24 Dec 14:20
-Previous HEAD position was bcaf4c8 A plugin's page can use the vintage set and embed only the pictures it names; stepped controls up to 24 positions; auto-test.sh knows Sine of Our Times
-HEAD is now at 677d59f MIDI map test: allows for a steeply curved first knob, where a float can't hold the bottom steps exactly
+==> open-starter fe95b01, 24 Dec 18:09
+Previous HEAD position was 677d59f MIDI map test: allows for a steeply curved first knob, where a float can't hold the bottom steps exactly
+HEAD is now at fe95b01 The panel check fails a filter over a big part of a panel; the vintage set is light on Linux; scripts/roll-out.sh
 ==> Building the library's unit tests
 -- Version: 0.2.0
 -- CMake version: 4.5.1
@@ -16,8 +16,6 @@ HEAD is now at 677d59f MIDI map test: allows for a steeply curved first knob, wh
 -- Finished setting up juceaide
 -- Building CLAP with CLAP_CXX_STANDARD=17
 -- CLAP version: 1.2.7
-PASS  Size down to 2 bars, 1 bar, 2 beats and 1 beat, and back to 4 bars: always in time
-      Recorded at 90, played at 80 and 110, and back at 90: in time
 -- Creating CLAP Pamplejuce_CLAP from Pamplejuce
 -- Setting Misbehaviour handler level to 'Ignore'
 -- Setting Checking handler level to 'Minimal'
@@ -25,25 +23,16 @@ PASS  Size down to 2 bars, 1 bar, 2 beats and 1 beat, and back to 4 bars: always
 -- Setting "Always split block" to OFF
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
--- Configuring done (1.7s)
+-- Configuring done (1.6s)
 -- Generating done (0.2s)
 -- Build files have been written to: ~/src/open-starter-next-auto/Builds/local
 [0/2] Re-checking globbed directories...
-[1/4] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
-[2/4] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
-PASS  Recorded at 90, played at 80 and 110, and back at 90: in time
-      RTZ: from the next bar the loop starts from its first beat, still in time
-PASS  RTZ: from the next bar the loop starts from its first beat, still in time
-      Speed 0.5: every beat heard is on a beat
-PASS  Speed 0.5: every beat heard is on a beat
-
-36 passed, 0 failed
-==> ALL PASSED
-==> ALL PASSED: 7d90954 auto-test.sh: the test host from open-starter main; no home folder or user name in the published logs
+[1/4] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
+[2/4] Building CXX object CMakeFiles/Tests.dir/source/PluginProcessor.cpp.o
 [3/4] Linking CXX executable Tests
 ==> Unit tests
-Randomness seeded to: 17477402
+Randomness seeded to: 2799393116
 ===============================================================================
 All tests passed (608591 assertions in 171 test cases)
 
-==> ALL PASSED: 677d59f MIDI map test: allows for a steeply curved first knob, where a float can't hold the bottom steps exactly
+==> ALL PASSED: fe95b01 The panel check fails a filter over a big part of a panel; the vintage set is light on Linux; scripts/roll-out.sh
