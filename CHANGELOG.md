@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
+- **Light on Linux:** the panel is drawn with far less work. On Linux it could lag, and take most of a processor core.
 - Two copies in a project no longer drift, or roll their Vary, together: each has its own seed.
 
 ## 0.1.0

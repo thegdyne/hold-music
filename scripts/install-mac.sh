@@ -15,7 +15,7 @@ set -euo pipefail
 # VERSION say, written out because the script runs on its own. Set VERSION for each release.
 REPO="thegdyne/hold-music"
 PRODUCT_NAME="Hold Music"
-VERSION="0.1.0"
+VERSION="0.1.1"
 AU_CODES="aumf HoMu Rmlb"   # type, plugin, manufacturer
 
 main() {
