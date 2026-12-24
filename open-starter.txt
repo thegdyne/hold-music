@@ -1,6 +1,6 @@
-==> open-starter 6d11337, 23 Dec 18:43
-Previous HEAD position was 88a2fc7 auto-test.sh: watches every plugin in ~/src, each on its own <name>-next [skip ci]
-HEAD is now at 6d11337 Play tests and debug sessions into main; a plugin can say how loud it is meant to get; no home folder or user name in the published logs
+==> open-starter bcaf4c8, 24 Dec 14:07
+Previous HEAD position was 6d11337 Play tests and debug sessions into main; a plugin can say how loud it is meant to get; no home folder or user name in the published logs
+HEAD is now at bcaf4c8 A plugin's page can use the vintage set and embed only the pictures it names; stepped controls up to 24 positions; auto-test.sh knows Sine of Our Times
 ==> Building the library's unit tests
 -- Version: 0.2.0
 -- CMake version: 4.5.1
@@ -23,30 +23,30 @@ HEAD is now at 6d11337 Play tests and debug sessions into main; a plugin can say
 -- Setting "Always split block" to OFF
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
--- Configuring done (1.6s)
--- Generating done (0.2s)
+-- Configuring done (1.7s)
+-- Generating done (0.1s)
 -- Build files have been written to: ~/src/open-starter-next-auto/Builds/local
 [0/2] Re-checking globbed directories...
-[1/18] Building CXX object CMakeFiles/Tests.dir/tests/DebugEvents.cpp.o
-[2/18] Building CXX object CMakeFiles/Tests.dir/tests/ArchitectureDocs.cpp.o
-[3/18] Building CXX object CMakeFiles/Tests.dir/tests/PluginBasics.cpp.o
-[4/18] Building CXX object CMakeFiles/Tests.dir/tests/StateAndLatency.cpp.o
-[5/18] Building CXX object CMakeFiles/Tests.dir/tests/StateData.cpp.o
-[6/18] Building CXX object CMakeFiles/Tests.dir/tests/PluginFoundation.cpp.o
-[7/18] Building CXX object CMakeFiles/Tests.dir/tests/EditorBurst.cpp.o
+[1/18] Building CXX object CMakeFiles/Tests.dir/tests/Resets.cpp.o
+[2/18] Building CXX object CMakeFiles/Tests.dir/tests/EditorBurst.cpp.o
+[3/18] Building CXX object CMakeFiles/Tests.dir/tests/StateData.cpp.o
+[4/18] Building CXX object CMakeFiles/Tests.dir/tests/PluginFoundation.cpp.o
+[5/18] Building CXX object CMakeFiles/Tests.dir/tests/PluginBasics.cpp.o
+[6/18] Building CXX object CMakeFiles/Tests.dir/tests/StateAndLatency.cpp.o
+[7/18] Building CXX object CMakeFiles/Tests.dir/tests/ArchitectureDocs.cpp.o
 [8/18] Building CXX object CMakeFiles/Tests.dir/tests/MidiThreads.cpp.o
-[9/18] Building CXX object CMakeFiles/Tests.dir/source/engine/DebugLog.cpp.o
-[10/18] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
-[11/18] Building CXX object CMakeFiles/Tests.dir/tests/WebParameterSync.cpp.o
-[12/18] Building CXX object CMakeFiles/Tests.dir/tests/MidiLearn.cpp.o
-[13/18] Building CXX object CMakeFiles/Tests.dir/tests/TypedValues.cpp.o
+[9/18] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
+[10/18] Building CXX object CMakeFiles/Tests.dir/tests/MidiLearn.cpp.o
+[11/18] Building CXX object CMakeFiles/Tests.dir/tests/TypedValues.cpp.o
+[12/18] Building CXX object CMakeFiles/Tests.dir/tests/WebParameterSync.cpp.o
+[13/18] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
 [14/18] Building CXX object CMakeFiles/Tests.dir/source/capsules/example/tests/OutputGainTests.cpp.o
 [15/18] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
 [16/18] Building CXX object CMakeFiles/Tests.dir/source/PluginProcessor.cpp.o
 [17/18] Linking CXX executable Tests
 ==> Unit tests
-Randomness seeded to: 766925835
+Randomness seeded to: 1944951032
 ===============================================================================
 All tests passed (608591 assertions in 171 test cases)
 
-==> ALL PASSED: 6d11337 Play tests and debug sessions into main; a plugin can say how loud it is meant to get; no home folder or user name in the published logs
+==> ALL PASSED: bcaf4c8 A plugin's page can use the vintage set and embed only the pictures it names; stepped controls up to 24 positions; auto-test.sh knows Sine of Our Times
