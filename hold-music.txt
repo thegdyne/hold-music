@@ -1,40 +1,21 @@
-==> hold-music 7d90954, 23 Dec 18:44
-Previous HEAD position was a250962 Each copy has its own seed; library from open-starter 88a2fc7; auto-test.sh watches every plugin
-HEAD is now at 7d90954 auto-test.sh: the test host from open-starter main; no home folder or user name in the published logs
+==> hold-music e2b707b, 24 Dec 18:25
+Previous HEAD position was 7d90954 auto-test.sh: the test host from open-starter main; no home folder or user name in the published logs
+HEAD is now at e2b707b 0.1.1: Light on Linux [package]
 ==> Building the test host
-Previous HEAD position was b8f621f Play tests: the load test turns off what is on as the plugin opens, and says what it saw
-HEAD is now at 6d11337 Play tests and debug sessions into main; a plugin can say how loud it is meant to get; no home folder or user name in the published logs
+HEAD is now at a60cb33 The panel check fails a filter over a big part of a panel; the vintage set is light on Linux; scripts/roll-out.sh [skip ci]
 -- Configuring juceaide
 -- Building juceaide
 -- Exporting juceaide
 -- Testing juceaide
 -- Finished setting up juceaide
--- Configuring done (0.4s)
+-- Configuring done (0.9s)
 -- Generating done (0.0s)
 -- Build files have been written to: ~/src/open-starter-auto/Builds/play-test
 [0/2] Re-checking globbed directories...
-[1/3] Building CXX object CMakeFiles/PlayTest.dir/Main.cpp.o
-In file included from ~/src/open-starter-auto/tools/play-test/Main.cpp:13:
-In file included from ~/src/open-starter-auto/tools/play-test/Script.h:3:
-In file included from ~/src/open-starter-auto/tools/play-test/Listen.h:3:
-In file included from ~/src/open-starter-auto/tools/play-test/Song.h:3:
-In file included from ~/src/open-starter-auto/JUCE/modules/juce_audio_processors/juce_audio_processors.h:64:
-In file included from ~/src/open-starter-auto/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.h:66:
-In file included from ~/src/open-starter-auto/JUCE/modules/juce_audio_basics/juce_audio_basics.h:114:
-~/src/open-starter-auto/JUCE/modules/juce_audio_basics/audio_play_head/juce_AudioPlayHead.h:57:13: warning: definition of implicit copy constructor for 'AudioPlayHead' is deprecated because it has a user-declared destructor [-Wdeprecated-copy-with-dtor]
-   57 |     virtual ~AudioPlayHead() = default;
-      |             ^
-~/src/open-starter-auto/tools/play-test/Song.h:11:7: note: in implicit copy constructor for 'juce::AudioPlayHead' first required here
-   11 | class Song final : public juce::AudioPlayHead
-      |       ^
-~/src/open-starter-auto/tools/play-test/Rig.h:212:22: note: in implicit copy constructor for 'playtest::Song' first required here
-  212 |         auto ahead = song;
-      |                      ^
-1 warning generated.
-[2/3] Linking CXX executable PlayTest_artefacts/Release/PlayTest
-HEAD is now at 7d90954 auto-test.sh: the test host from open-starter main; no home folder or user name in the published logs
+ninja: no work to do.
+HEAD is now at e2b707b 0.1.1: Light on Linux [package]
 ==> Building the unit tests
--- Version: 0.1.0
+-- Version: 0.1.1
 -- CMake version: 4.5.1
 -- CMAKE_BUILD_TYPE: Release
 -- Compiler: AppleClang 21.0.0.21000401
@@ -55,26 +36,81 @@ HEAD is now at 7d90954 auto-test.sh: the test host from open-starter main; no ho
 -- Setting "Always split block" to OFF
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
--- Configuring done (1.7s)
+-- Configuring done (2.7s)
 -- Generating done (0.2s)
 -- Build files have been written to: ~/src/hold-music-auto/Builds/local
 [0/2] Re-checking globbed directories...
-[1/3] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
-[2/3] Linking CXX executable Tests
+[1/103] Generating juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData8.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData9.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData12.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData13.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData14.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData15.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData16.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData17.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData18.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData19.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData20.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData21.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData22.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData23.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData24.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData25.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData26.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData27.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData28.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData29.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData30.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData31.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData32.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData33.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData34.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData35.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData36.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData37.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData38.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData39.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData40.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData41.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData42.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData43.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData44.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData45.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData46.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData47.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData48.cpp, juce_binarydata_CapsulePage/JuceLibraryCode/CapsulePage.h
+[2/58] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData10.cpp.o
+[3/58] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData1.cpp.o
+[4/58] Building CXX object CMakeFiles/CapsulePage.dir/juce_binarydata_CapsulePage/JuceLibraryCode/BinaryData11.cpp.o
+[5/58] Linking CXX static library libCapsulePage.a
+[6/58] Building CXX object CMakeFiles/Tests.dir/tests/Clock.cpp.o
+[7/58] Building CXX object CMakeFiles/Tests.dir/tests/Catch2Main.cpp.o
+[8/58] Building CXX object CMakeFiles/Tests.dir/tests/Resets.cpp.o
+[9/58] Building CXX object CMakeFiles/Tests.dir/tests/DeckClock.cpp.o
+[10/58] Building CXX object CMakeFiles/Tests.dir/tests/PageFiles.cpp.o
+[11/58] Building CXX object CMakeFiles/Tests.dir/tests/ArchitectureDocs.cpp.o
+[12/58] Building CXX object CMakeFiles/Tests.dir/tests/MidiThreads.cpp.o
+[13/58] Building CXX object CMakeFiles/Tests.dir/tests/PluginBasics.cpp.o
+[14/58] Building CXX object CMakeFiles/Tests.dir/tests/EditorBurst.cpp.o
+[15/58] Building CXX object CMakeFiles/Tests.dir/tests/PluginFoundation.cpp.o
+[16/58] Building CXX object CMakeFiles/Tests.dir/tests/MidiMap.cpp.o
+[17/58] Building CXX object CMakeFiles/Tests.dir/tests/MidiLearn.cpp.o
+[18/58] Building CXX object CMakeFiles/Tests.dir/modules/melatonin_inspector/melatonin_inspector.cpp.o
+[19/58] Building CXX object CMakeFiles/Tests.dir/tests/Library.cpp.o
+[20/58] Building CXX object CMakeFiles/Tests.dir/tests/StateData.cpp.o
+[21/58] Building CXX object CMakeFiles/Tests.dir/tests/StateAndLatency.cpp.o
+[22/58] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_Sheenbidi.c.o
+[23/58] Building CXX object CMakeFiles/Tests.dir/tests/TypedValues.cpp.o
+[24/58] Building CXX object CMakeFiles/Tests.dir/tests/WebParameterSync.cpp.o
+[25/58] Building CXX object CMakeFiles/Tests.dir/source/capsules/hold-music/tests/HoldMusic.cpp.o
+[26/58] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_2.c.o
+[27/58] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_1.c.o
+[28/58] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_3.c.o
+[29/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_2.cpp.o
+[30/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_core/juce_core_CompilationTime.cpp.o
+[31/58] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
+[32/58] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_core/juce_core_zlib.c.o
+[33/58] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_libpng.c.o
+[34/58] Building CXX object CMakeFiles/Tests.dir/source/PluginProcessor.cpp.o
+[35/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_data_structures/juce_data_structures.mm.o
+[36/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_4.cpp.o
+[37/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_ara.cpp.o
+[38/58] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_lunasvg.c.o
+[39/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_lv2_libs.cpp.o
+[40/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_events/juce_events.mm.o
+[41/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_5.cpp.o
+[42/58] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o
+[43/58] Building C object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o
+[44/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_3.cpp.o
+[45/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_processors/juce_audio_processors.mm.o
+[46/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.mm.o
+[47/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_utils/juce_audio_utils.mm.o
+[48/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_basics/juce_audio_basics.mm.o
+[49/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_extra/juce_gui_extra.mm.o
+[50/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_gui_basics/juce_gui_basics.mm.o
+[51/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_formats/juce_audio_formats.mm.o
+[52/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_core/juce_core.mm.o
+[53/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_dsp/juce_dsp.mm.o
+[54/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_audio_devices/juce_audio_devices.mm.o
+[55/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o
+[56/58] Building CXX object CMakeFiles/Tests.dir/JUCE/modules/juce_graphics/juce_graphics.mm.o
+[57/58] Linking CXX executable Tests
 ==> Unit tests
-Randomness seeded to: 1057796459
+Randomness seeded to: 1473504474
 ===============================================================================
 All tests passed (234203 assertions in 189 test cases)
 
 Filters: [.write-controls-doc] [.write-controls-doc]
-Randomness seeded to: 576494954
+Randomness seeded to: 97565885
 ===============================================================================
 All tests passed (2 assertions in 1 test case)
 
 ==> docs/CONTROLS.md is up to date
 ==> Building and installing the plugin
-==> Building 7d90954 auto-test.sh: the test host from open-starter main; no home folder or user name in the published logs
--- Version: 0.1.0
+==> Building e2b707b 0.1.1: Light on Linux [package]
+-- Version: 0.1.1
 -- CMake version: 4.5.1
 -- CMAKE_BUILD_TYPE: Release
 -- Compiler: AppleClang 21.0.0.21000401
@@ -99,14 +135,69 @@ All tests passed (2 assertions in 1 test case)
 -- Generating done (0.2s)
 -- Build files have been written to: ~/src/hold-music-auto/Builds/local
 [0/2] Re-checking globbed directories...
-[1/6] Building VST3 manifest helper for Pamplejuce
+[1/60] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_3.c.o
+[2/60] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_Sheenbidi.c.o
+[3/60] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_2.c.o
+[4/60] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libjpg_1.c.o
+[5/60] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_libpng.c.o
+[6/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core_CompilationTime.cpp.o
+[7/60] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core_zlib.c.o
+[8/60] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_lunasvg.c.o
+[9/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_2.cpp.o
+[10/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_ara.cpp.o
+[11/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_lv2_libs.cpp.o
+[12/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_events/juce_events.mm.o
+[13/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors/juce_audio_processors.mm.o
+[14/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_data_structures/juce_data_structures.mm.o
+[15/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_5.cpp.o
+[16/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_4.cpp.o
+[17/60] Building CXX object CMakeFiles/Pamplejuce.dir/modules/melatonin_inspector/melatonin_inspector.cpp.o
+[18/60] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o
+[19/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_extra/juce_gui_extra.mm.o
+[20/60] Building C object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o
+[21/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics_3.cpp.o
+[22/60] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
+[23/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.mm.o
+[24/60] Building VST3 manifest helper for Pamplejuce
 -- Configuring done (0.1s)
 -- Generating done (0.0s)
 -- Build files have been written to: ~/src/hold-music-auto/Builds/local/vst3_helpers/Pamplejuce
-ninja: no work to do.
-[2/6] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginEditor.cpp.o
-[3/6] Linking CXX static library "Pamplejuce_artefacts/Release/libHold Music_SharedCode.a"
-[4/6] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/MacOS/Hold Music"
+[1/2] Building CXX object CMakeFiles/vst3_helper.dir~/src/hold-music-auto/JUCE/modules/juce_audio_plugin_client/VST3/juce_VST3ManifestHelper.cpp.o
+[2/2] Linking CXX executable vst3_helper
+[25/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_basics/juce_audio_basics.mm.o
+[26/60] Building CXX object CMakeFiles/Pamplejuce.dir/source/PluginProcessor.cpp.o
+[27/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_gui_basics/juce_gui_basics.mm.o
+[28/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_utils/juce_audio_utils.mm.o
+[29/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_core/juce_core.mm.o
+[30/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_dsp/juce_dsp.mm.o
+[31/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_formats/juce_audio_formats.mm.o
+[32/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_audio_devices/juce_audio_devices.mm.o
+[33/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o
+[34/60] Building CXX object CMakeFiles/Pamplejuce.dir/JUCE/modules/juce_graphics/juce_graphics.mm.o
+[35/60] Linking CXX static library "Pamplejuce_artefacts/Release/libHold Music_SharedCode.a"
+[36/60] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
+[37/60] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
+[38/60] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
+[39/60] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
+[40/60] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
+[41/60] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
+[42/60] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
+[43/60] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
+[44/60] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
+[45/60] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
+[46/60] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
+[47/60] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
+[48/60] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
+[49/60] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
+[50/60] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
+[51/60] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
+[52/60] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
+[53/60] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
+[54/60] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
+[55/60] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
+[56/60] Building CXX object CMakeFiles/Pamplejuce_AU.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
+[57/60] Building CXX object CMakeFiles/Pamplejuce_VST3.dir/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
+[58/60] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/AU/Hold Music.component/Contents/MacOS/Hold Music"
 ~/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Hold Music.component: code has no resources but signature indicates they must be present
 -- Replacing invalid signature with ad-hoc signature
 ~/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/AU/Hold Music.component: replacing existing signature
@@ -121,12 +212,15 @@ ninja: no work to do.
 -- Installing: ~/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Resources/AppIcon.icns
 -- Installing: ~/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/Info.plist
 -- Installing: ~/Library/Audio/Plug-Ins/Components/Hold Music.component/Contents/PkgInfo
-[5/6] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/MacOS/Hold Music"
+[59/60] Linking CXX CFBundle shared module "Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/MacOS/Hold Music"
 ~/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: code has no resources but signature indicates they must be present
 -- Replacing invalid signature with ad-hoc signature
 ~/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: replacing existing signature
 removing moduleinfo.json
 creating ~/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3/Contents/Resources/moduleinfo.json
+~/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: a sealed resource is missing or invalid
+-- Replacing invalid signature with ad-hoc signature
+~/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Hold Music.vst3: replacing existing signature
 -- Destination ~/Library/Audio/Plug-Ins/VST3/Hold Music.vst3 exists, overwriting
 -- Installing: ~/Library/Audio/Plug-Ins/VST3/Hold Music.vst3
 -- Installing: ~/Library/Audio/Plug-Ins/VST3/Hold Music.vst3/Contents
@@ -147,8 +241,8 @@ creating ~/src/hold-music-auto/Builds/local/Pamplejuce_artefacts/Release/VST3/Ho
 ==> Building the test host
 [0/2] Re-checking globbed directories...
 ninja: no work to do.
-==> Playing Hold Music, installed 23 Dec 18:46, 4 script(s) of its own
-Hold Music 0.1.0, AudioUnit, 23 Dec 2026 6:46:26pm
+==> Playing Hold Music, installed 24 Dec 18:27, 4 script(s) of its own
+Hold Music 0.1.1, AudioUnit, 24 Dec 2026 6:27:44pm
       Every plugin: opens, and drums come through
 PASS  Every plugin: opens, and drums come through
       Every plugin: any sample rate and block size
@@ -226,4 +320,6 @@ PASS  Speed 0.5: every beat heard is on a beat
 
 36 passed, 0 failed
 ==> ALL PASSED
-==> ALL PASSED: 7d90954 auto-test.sh: the test host from open-starter main; no home folder or user name in the published logs
+==> Making the release zip
+error: scripts/install-mac.sh has another version
+==> FAILED: the release zip
