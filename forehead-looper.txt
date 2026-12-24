@@ -1,0 +1,145 @@
+==> forehead-looper 1eab521, 24 Dec 18:29
+==> Play tests
+HEAD is now at 1eab521 1.2.1: Light on Linux [package]
+==> Building the test host
+==> Building the test host
+HEAD is now at a60cb33 The panel check fails a filter over a big part of a panel; the vintage set is light on Linux; scripts/roll-out.sh [skip ci]
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+[0/2] Re-checking globbed directories...
+-- Finished setting up juceaide
+ninja: no work to do.
+==> Playing ForeHead Looper, installed 24 Dec 18:29, 0 script(s) of its own
+ForeHead Looper 1.2.1, AudioUnit, 24 Dec 2026 6:29:18pm
+      Every plugin: opens, and drums come through
+-- Configuring done (0.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: ~/src/open-starter-auto/Builds/play-test
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+HEAD is now at 1eab521 1.2.1: Light on Linux [package]
+PASS  Every plugin: opens, and drums come through
+      Every plugin: any sample rate and block size
+==> Building the unit tests
+-- Version: 1.2.1
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+PASS  Every plugin: any sample rate and block size
+      Every plugin: play, stop, cycle, jump, tempo, meter
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+PASS  Every plugin: play, stop, cycle, jump, tempo, meter
+      Every plugin: each control, end to end
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+PASS  Every plugin: each control, end to end
+      Every plugin: controls thrown about at once
+PASS  Every plugin: controls thrown about at once
+      Every plugin: a project saved and opened again
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (3.7s)
+-- Generating done (0.2s)
+-- Build files have been written to: ~/src/forehead-looper-auto/Builds/local
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+==> Unit tests
+PASS  Every plugin: a project saved and opened again
+        note: switches not saved, fine if they are only presses: C1 Trig, C3 Trig, C4 Trig, H3 Reset Knobs, Trig 1, Trig 3, Clear, H1 Reset Mods, H3 Reset Mods, Rec, Fine
+      Every plugin: a project loaded while it is playing
+PASS  Every plugin: a project loaded while it is playing
+        note: turned off: Dly Wet On, Rev Wet On, H1 Loop, Slip Wet On; the project is 5 KB
+
+7 passed, 0 failed
+==> ALL PASSED
+==> Making the release zip
+error: scripts/install-mac.sh has another version
+==> FAILED: the release zip
+Randomness seeded to: 3443989408
+===============================================================================
+All tests passed (368616 assertions in 79 test cases)
+
+Filters: [.write-controls-doc] [.write-controls-doc]
+Randomness seeded to: 2898358522
+===============================================================================
+All tests passed (2 assertions in 1 test case)
+
+==> docs/CONTROLS.md is up to date
+==> Building and installing the plugin
+==> Building 1eab521 1.2.1: Light on Linux [package]
+-- Version: 1.2.1
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (3.7s)
+-- Generating done (0.2s)
+-- Build files have been written to: ~/src/forehead-looper-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[1/2] Building VST3 manifest helper for Pamplejuce
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: ~/src/forehead-looper-auto/Builds/local/vst3_helpers/Pamplejuce
+ninja: no work to do.
+==> Installed ~/Library/Audio/Plug-Ins/Components/ForeHead Looper.component
+==> Installed ~/Library/Audio/Plug-Ins/VST3/ForeHead Looper.vst3
+==> Running auval aumf Fhlp Rmlb (try 1)
+==> PASS. Quit and reopen your DAW to load the new build.
+==> Play tests
+==> Building the test host
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+==> Playing ForeHead Looper, installed 24 Dec 18:29, 0 script(s) of its own
+ForeHead Looper 1.2.1, AudioUnit, 24 Dec 2026 6:29:37pm
+      Every plugin: opens, and drums come through
+PASS  Every plugin: opens, and drums come through
+      Every plugin: any sample rate and block size
+PASS  Every plugin: any sample rate and block size
+      Every plugin: play, stop, cycle, jump, tempo, meter
+PASS  Every plugin: play, stop, cycle, jump, tempo, meter
+      Every plugin: each control, end to end
+PASS  Every plugin: each control, end to end
+      Every plugin: controls thrown about at once
+PASS  Every plugin: controls thrown about at once
+      Every plugin: a project saved and opened again
+PASS  Every plugin: a project saved and opened again
+        note: switches not saved, fine if they are only presses: C1 Trig, C3 Trig, C4 Trig, H3 Reset Knobs, Trig 1, Trig 3, Clear, H1 Reset Mods, H3 Reset Mods, Rec, Fine
+      Every plugin: a project loaded while it is playing
+PASS  Every plugin: a project loaded while it is playing
+        note: turned off: Dly Wet On, Rev Wet On, H1 Loop, Slip Wet On; the project is 5 KB
+
+7 passed, 0 failed
+==> ALL PASSED
+==> Making the release zip
+error: scripts/install-mac.sh has another version
+==> FAILED: the release zip
