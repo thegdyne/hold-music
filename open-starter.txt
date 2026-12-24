@@ -1,16 +1,6 @@
-==> open-starter a60cb33, 24 Dec 18:17
-Warning: you are leaving 2 commits behind, not connected to
-any of your branches:
-
-  fe95b01 The panel check fails a filter over a big part of a panel; the vintage set is light on Linux; scripts/roll-out.sh
-  23593a2 Light on Linux
-
-If you want to keep them by creating a new branch, this may be a good time
-to do so with:
-
- git branch <new-branch-name> fe95b01
-
-HEAD is now at a60cb33 The panel check fails a filter over a big part of a panel; the vintage set is light on Linux; scripts/roll-out.sh [skip ci]
+==> open-starter 144be85, 24 Dec 18:29
+Previous HEAD position was a60cb33 The panel check fails a filter over a big part of a panel; the vintage set is light on Linux; scripts/roll-out.sh [skip ci]
+HEAD is now at 144be85 roll-out.sh: a release's version everywhere it is; weight.sh and auto-test.sh find the desktop over ssh [skip ci]
 ==> Building the library's unit tests
 -- Version: 0.2.0
 -- CMake version: 4.5.1
@@ -33,15 +23,94 @@ HEAD is now at a60cb33 The panel check fails a filter over a big part of a panel
 -- Setting "Always split block" to OFF
 -- Setting "Use JUCE parameter ranges" to OFF
 -- Copy After Build
--- Configuring done (1.6s)
+-- Configuring done (1.7s)
 -- Generating done (0.2s)
 -- Build files have been written to: ~/src/open-starter-next-auto/Builds/local
 [0/2] Re-checking globbed directories...
 [1/3] Building CXX object CMakeFiles/Tests.dir/source/PluginEditor.cpp.o
+Randomness seeded to: 4123115772
+===============================================================================
+All tests passed (234203 assertions in 189 test cases)
+
+Filters: [.write-controls-doc] [.write-controls-doc]
+Randomness seeded to: 2488566445
+===============================================================================
+All tests passed (2 assertions in 1 test case)
+
+==> docs/CONTROLS.md is up to date
+==> Building and installing the plugin
+==> Building e2b707b 0.1.1: Light on Linux [package]
+-- Version: 0.1.1
+-- CMake version: 4.5.1
+-- CMAKE_BUILD_TYPE: Release
+-- Compiler: AppleClang 21.0.0.21000401
+-- System: Darwin arm64
+-- Generator: Ninja
+-- CPM: Adding package Catch2@3.8.1 (v3.8.1)
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- Building CLAP with CLAP_CXX_STANDARD=17
+-- CLAP version: 1.2.7
+-- Creating CLAP Pamplejuce_CLAP from Pamplejuce
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Copy After Build
+-- Configuring done (1.8s)
+-- Generating done (0.2s)
+-- Build files have been written to: ~/src/hold-music-auto/Builds/local
+[0/2] Re-checking globbed directories...
+[1/2] Building VST3 manifest helper for Pamplejuce
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: ~/src/hold-music-auto/Builds/local/vst3_helpers/Pamplejuce
+ninja: no work to do.
+==> Installed ~/Library/Audio/Plug-Ins/Components/Hold Music.component
+==> Installed ~/Library/Audio/Plug-Ins/VST3/Hold Music.vst3
+==> Running auval aumf HoMu Rmlb (try 1)
+==> PASS. Quit and reopen your DAW to load the new build.
+==> Play tests
 [2/3] Linking CXX executable Tests
 ==> Unit tests
-Randomness seeded to: 1928218214
+==> Building the test host
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+==> Playing Hold Music, installed 24 Dec 18:27, 4 script(s) of its own
+Hold Music 0.1.1, AudioUnit, 24 Dec 2026 6:30:23pm
+      Every plugin: opens, and drums come through
+PASS  Every plugin: opens, and drums come through
+      Every plugin: any sample rate and block size
+PASS  Every plugin: any sample rate and block size
+      Every plugin: play, stop, cycle, jump, tempo, meter
+PASS  Every plugin: play, stop, cycle, jump, tempo, meter
+      Every plugin: each control, end to end
+PASS  Every plugin: each control, end to end
+      Every plugin: controls thrown about at once
+PASS  Every plugin: controls thrown about at once
+      Every plugin: a project saved and opened again
+PASS  Every plugin: a project saved and opened again
+        note: switches not saved, fine if they are only presses: RTZ, Fine, Stop, Eject, Space Reset, Slice Invert, Mix Reset, Cut into 4, Cut into 8, Grain Tight, Hold End, Cut into 16, Space Reset Mod
+      Every plugin: a project loaded while it is playing
+PASS  Every plugin: a project loaded while it is playing
+        note: turned off: Rec, Sync; the project is 494 KB
+      Clicks: a tone, the loop coming round
+PASS  Clicks: a tone, the loop coming round
+      Clicks: a tone, slices on and off
+PASS  Clicks: a tone, slices on and off
+      Clicks: a tone, Position moved
+PASS  Clicks: a tone, Position moved
+      Clicks: a tone, the tempo changed
+Randomness seeded to: 1714814586
 ===============================================================================
 All tests passed (608591 assertions in 171 test cases)
 
-==> ALL PASSED: a60cb33 The panel check fails a filter over a big part of a panel; the vintage set is light on Linux; scripts/roll-out.sh [skip ci]
+==> ALL PASSED: 144be85 roll-out.sh: a release's version everywhere it is; weight.sh and auto-test.sh find the desktop over ssh [skip ci]
+PASS  Clicks: a tone, the tempo changed
+      Clicks: a tone, Stop and Play
+PASS  Clicks: a tone, Stop and Play
+      Clicks: beats, the loop coming round
