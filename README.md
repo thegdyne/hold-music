@@ -52,6 +52,8 @@ yours through the side chain:
 
 ## Make a loop
 
+There is a full guide, from first loop to what every part does: [docs/GUIDE.md](docs/GUIDE.md).
+
 It opens recording, with **SYNC** on.
 
 1. Start your DAW from the beginning of the part you want.

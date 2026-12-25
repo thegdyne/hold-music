@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" width="400" height="560" role="img" aria-label="Signal flow: Input is always recorded into the buffer. The window plays part of it, cut into slices, through Gain, Pan and Level, with a send to Space. Balance sets the loop against the input" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', Helvetica, Arial, sans-serif">
+<defs><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker></defs>
+<rect width="400" height="560" rx="8" fill="#ffffff"/>
+<rect x="110" y="16" width="180" height="50" rx="7" fill="none" stroke="#8c959f" stroke-width="1.25"/>
+<text x="120" y="37" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Input</text>
+<text x="120" y="55" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="start">level and In Mute</text>
+<path d="M200 66V102" fill="none" stroke="#8c959f" stroke-width="1.5" marker-end="url(#g)"/>
+<text x="208" y="89" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="start">always</text>
+<rect x="110" y="104" width="180" height="50" rx="7" fill="none" stroke="#8c959f" stroke-width="1.25"/>
+<text x="120" y="125" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">The recording</text>
+<text x="120" y="143" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="start">the last ten minutes</text>
+<path d="M200 154V190" fill="none" stroke="#8c959f" stroke-width="1.5" marker-end="url(#g)"/>
+<text x="208" y="177" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="start">Rec marks the loop</text>
+<rect x="96" y="192" width="208" height="67" rx="7" fill="#fff8ea" stroke="#a86a00" stroke-width="1.25"/>
+<text x="106" y="213" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Window</text>
+<text x="106" y="231" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="start">Position, Size, Speed,</text>
+<text x="106" y="248" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="start">Pitch, Grain</text>
+<path d="M200 259V285" fill="none" stroke="#8c959f" stroke-width="1.5" marker-end="url(#g)"/>
+<rect x="96" y="287" width="208" height="50" rx="7" fill="none" stroke="#8c959f" stroke-width="1.25"/>
+<text x="106" y="308" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Slices</text>
+<text x="106" y="326" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="start">each with its own settings</text>
+<path d="M200 337V363" fill="none" stroke="#8c959f" stroke-width="1.5" marker-end="url(#g)"/>
+<rect x="96" y="365" width="208" height="33" rx="7" fill="none" stroke="#8c959f" stroke-width="1.25"/>
+<text x="106" y="386" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Gain, Pan, Level</text>
+<path d="M250 398V426" fill="none" stroke="#8c959f" stroke-width="1.5" marker-end="url(#g)"/>
+<text x="258" y="417" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="start">FX Send</text>
+<rect x="196" y="428" width="166" height="33" rx="7" fill="none" stroke="#8c959f" stroke-width="1.25"/>
+<text x="206" y="449" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Space</text>
+<path d="M140 398V492" fill="none" stroke="#8c959f" stroke-width="1.5" marker-end="url(#g)"/>
+<text x="132" y="450" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="end">loop</text>
+<path d="M279 461V477H200V492" fill="none" stroke="#8c959f" stroke-width="1.5" marker-end="url(#g)"/>
+<path d="M110 41H34V517H94" fill="none" stroke="#8c959f" stroke-width="1.5" marker-end="url(#g)"/>
+<text x="42" y="300" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="start">you</text>
+<rect x="96" y="494" width="208" height="50" rx="7" fill="none" stroke="#8c959f" stroke-width="1.25"/>
+<text x="106" y="515" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Balance</text>
+<text x="106" y="533" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="start">the loop against you</text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 196" width="400" height="196" role="img" aria-label="Two takes in time with the DAW. REC pressed a little before bar 8 ends: it records on to the bar line. Pressed a little after: the loop goes back to it. Both loops are 8 bars" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', Helvetica, Arial, sans-serif">
+<defs><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker></defs>
+<rect width="400" height="196" rx="8" fill="#ffffff"/>
+<text x="20" y="26" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Pressed early: it records on to the bar</text>
+<path d="M20.0 38.0L20.0 68.0" fill="none" stroke="#8c959f" stroke-width="2" stroke-linejoin="round" opacity="1"/>
+<path d="M56.0 38.0L56.0 68.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M92.0 38.0L92.0 68.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M128.0 38.0L128.0 68.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M164.0 38.0L164.0 68.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M200.0 38.0L200.0 68.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M236.0 38.0L236.0 68.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M272.0 38.0L272.0 68.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M308.0 38.0L308.0 68.0" fill="none" stroke="#8c959f" stroke-width="2" stroke-linejoin="round" opacity="1"/>
+<path d="M344.0 38.0L344.0 68.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M380.0 38.0L380.0 68.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<rect x="20.0" y="44.0" width="288.0" height="18.0" rx="2" fill="#f4b84866" stroke="#a86a00" opacity="1"/>
+<text x="26" y="58" font-size="12.5" font-weight="600" fill="#a86a00" text-anchor="start">8 bar loop</text>
+<circle cx="293.59999999999997" cy="53" r="6" fill="#c2452a"/>
+<text x="293.59999999999997" y="84" font-size="12.5" font-weight="600" fill="#c2452a" text-anchor="middle">REC</text>
+<text x="20" y="114" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Pressed late: it goes back to the bar</text>
+<path d="M20.0 126.0L20.0 156.0" fill="none" stroke="#8c959f" stroke-width="2" stroke-linejoin="round" opacity="1"/>
+<path d="M56.0 126.0L56.0 156.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M92.0 126.0L92.0 156.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M128.0 126.0L128.0 156.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M164.0 126.0L164.0 156.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M200.0 126.0L200.0 156.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M236.0 126.0L236.0 156.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M272.0 126.0L272.0 156.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M308.0 126.0L308.0 156.0" fill="none" stroke="#8c959f" stroke-width="2" stroke-linejoin="round" opacity="1"/>
+<path d="M344.0 126.0L344.0 156.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<path d="M380.0 126.0L380.0 156.0" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linejoin="round" opacity="1"/>
+<rect x="20.0" y="132.0" width="288.0" height="18.0" rx="2" fill="#f4b84866" stroke="#a86a00" opacity="1"/>
+<text x="26" y="146" font-size="12.5" font-weight="600" fill="#a86a00" text-anchor="start">8 bar loop</text>
+<circle cx="322.40000000000003" cy="141" r="6" fill="#c2452a"/>
+<text x="322.40000000000003" y="172" font-size="12.5" font-weight="600" fill="#c2452a" text-anchor="middle">REC</text>
+</svg>
