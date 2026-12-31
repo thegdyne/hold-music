@@ -270,15 +270,24 @@ public:
         tickPeak = std::max (peakLeft, peakRight);
         input.publish();
 
-        // The pictures, about 30 times a second, the whole and the close-up in turn so no one block reads both.
+        // The pictures, about 30 times a second, the whole and the close-up in turn so no one block reads both. Reading
+        // them is most of what this plugin does, so with the window closed it is once in 2 seconds: enough to open it on a
+        // picture that is nearly right even where the host has stopped the sound. Opened, both are drawn straight away.
+        const auto open = seen.load (std::memory_order_relaxed);
+        if (open && ! wasSeen)
+            untilPicture = 0;
+        wasSeen = open;
         untilPicture -= samples;
         if (untilPicture <= 0)
         {
-            untilPicture += static_cast<int> (rate / 60.0);
+            untilPicture += static_cast<int> (open ? rate / 60.0 : rate);
             picture (settings, wholeNext);
             wholeNext = ! wholeNext;
         }
     }
+
+    // Whether the window is open and showing the pictures. Message thread.
+    void pageOpen (bool open) noexcept { seen.store (open, std::memory_order_relaxed); }
 
     // FINE held on the controller: Position and Size move about 2 ms a step (a 128-step knob), however long the
     // recording is; every other knob 12 times finer, as everywhere.
@@ -937,6 +946,8 @@ private:
     std::atomic<bool> opened { false };
     std::atomic<int> setRec { -1 }, setPlay { -1 }, setRev { -1 }, setSlices { -1 }, setGrain { -1 };
     int untilPicture = 0;
+    std::atomic<bool> seen { false };
+    bool wasSeen = false;
 
     Values<2> shownPeaks {};
     Values<modulated.size()> shownMoved {};

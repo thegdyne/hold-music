@@ -184,6 +184,8 @@ namespace
 //   void takeMoves (out)                         calls out (parameter, value) after each process, for
 //                                                  controls the capsule moves itself
 //   void live (out)                                calls out (name, span of floats) for its page
+//   void pageOpen (bool)                         told on the message thread when its page starts and stops taking what
+//                                                  live gives, so pictures only the page sees are made only then
 //   void saveData (std::vector<std::uint8_t>&) const   its own data, saved with the project after the
 //                                                  parameters (engine/StateData.h): on the message thread
 //   void loadData (std::span<const std::uint8_t>)  given that back when a project opens (empty if it
@@ -208,6 +210,8 @@ template <typename C>
 concept MovesControls = requires (C& c) { c.takeMoves ([] (const auto&, float) {}); };
 template <typename C>
 concept ShowsLive = requires (C& c) { c.live ([] (const char*, std::span<const float>) {}); };
+template <typename C>
+concept KnowsPage = requires (C& c) { c.pageOpen (true); };
 template <typename C>
 concept KeepsData = requires (C& c, const C& k, std::vector<std::uint8_t>& out) {
     k.saveData (out);
@@ -357,6 +361,15 @@ void passMoves (C& c, Set&& set) noexcept
         c.takeMoves (set);
     else
         juce::ignoreUnused (c, set);
+}
+
+template <typename C>
+void tellPageOpen (C& c, bool open)
+{
+    if constexpr (KnowsPage<C>)
+        c.pageOpen (open);
+    else
+        juce::ignoreUnused (c, open);
 }
 
 template <typename C>
@@ -606,6 +619,8 @@ PluginProcessor::LiveValues PluginProcessor::liveValues()
     collectLive (dsp, list);
     return list;
 }
+
+void PluginProcessor::pageOpen (bool open) { tellPageOpen (dsp, open); }
 
 int PluginProcessor::getNumPrograms()
 {

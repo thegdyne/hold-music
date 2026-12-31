@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Lighter:** the waveform is drawn as it was with the window open, and hardly at all with it closed. That was most of what the plugin
+  did, and nearly all of its slowest moments. Finding its 285 controls takes far less too. It sounds the same.
+- **Linux:** a message to the panel is always sent whole. One cut short could kill the panel.
+
 ## 0.1.1
 
 - **Light on Linux:** the panel is drawn with far less work. On Linux it could lag, and take most of a processor core.

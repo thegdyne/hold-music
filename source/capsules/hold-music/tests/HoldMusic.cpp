@@ -924,3 +924,50 @@ TEST_CASE ("Hold Music: stopped by the host, it says whether the host's Play pla
     take.play (0.2, silence);
     CHECK (beatsOf (take)[9] == 0.0f);
 }
+
+TEST_CASE ("Hold Music: the pictures are drawn as fast as ever with the window open, slowly with it closed, and at once as it opens", "[capsule]")
+{
+    // A steady tone, louder in steps, so every new picture differs from the last. The sound is the same all the while.
+    const auto wave = [] (Rig& rig) {
+        std::vector<float> shown;
+        rig.capsule->live ([&] (const char* name, std::span<const float> list) {
+            if (std::string (name) == "wave" || std::string (name) == "zoom")
+                shown.insert (shown.end(), list.begin(), list.end());
+        });
+        return shown;
+    };
+    const Input rising = [] (double t) { return 0.05 * (1.0 + t) * std::sin (2.0 * std::numbers::pi * 220.0 * t); };
+    Rig open, closed;
+    open.capsule->pageOpen (true);
+    auto same = true;
+    const auto changes = [&] (Rig& rig, double seconds) {
+        auto count = 0;
+        auto last = wave (rig);
+        for (int i = 0; i < static_cast<int> (seconds * 100.0); ++i)
+        {
+            rig.play (0.01, rising);
+            const auto now = wave (rig);
+            count += now != last ? 1 : 0;
+            last = now;
+        }
+        return count;
+    };
+    CHECK (changes (open, 4.0) > 150);
+    const auto slow = changes (closed, 4.0);
+    CHECK (slow >= 2);
+    CHECK (slow <= 5);
+    for (int i = 0; i < 100; ++i)
+        same = same && open.play (0.01, rising) == closed.play (0.01, rising);
+    CHECK (same);
+
+    // Opened: both pictures are now's within 40 ms, a frame of the page or so.
+    closed.capsule->pageOpen (true);
+    open.play (0.04, silence);
+    closed.play (0.04, silence);
+    const auto a = wave (open), b = wave (closed);
+    REQUIRE (a.size() == b.size());
+    auto furthest = 0.0f;
+    for (std::size_t i = 0; i < a.size(); ++i)
+        furthest = std::max (furthest, std::abs (a[i] - b[i]));
+    CHECK (furthest < 0.05f);
+}
